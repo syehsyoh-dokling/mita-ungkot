@@ -118,7 +118,7 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
             <p key={k} className={c.rule_triggered ? "error" : "small"}>
               <b>{t(({ wave_height: "season_wave_height", wind: "season_wind", sst: "season_sst", chlorophyll: "season_chlorophyll" } as const)[k as "sst"] ?? "seasonNormal")}</b>: {c.forecast_max ?? c.observed} · {t("seasonNormal")} {c.normal_median}
               {c.normal_p90 !== undefined && ` (P90 ${c.normal_p90})`} · {c.years[0]}–{c.years[1]}
-              {c.band && ` · ${c.band}`}{c.above_p90 && ` · ${t("seasonAbove")}`}{c.rule_triggered && ` · ${t("seasonBlocked")}`}
+              {c.band && ` · ${t((`band_${c.band}`) as "band_normal")}`}{c.above_p90 && ` · ${t("seasonAbove")}`}{c.rule_triggered && ` · ${t("seasonBlocked")}`}
             </p>
           ))}
         </div>
