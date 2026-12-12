@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { makeProjector } from "./geo";
+import { useI18n } from "./i18n";
 import type { Candidate, GeoJSON, Position } from "./types";
 
 interface Props {
@@ -31,11 +32,12 @@ export function SeaMap({ bbox, land, origin, candidates = [], recommendedId, ves
     () => rings(land).map((r) => "M" + r.map(([lon, lat]) => `${proj.x(lon).toFixed(1)},${proj.y(lat).toFixed(1)}`).join("L") + "Z").join(""),
     [land, proj],
   );
+  const { t } = useI18n();
   const best = candidates.find((c) => c.id === recommendedId);
   const line = (pts: [number, number][]) => pts.map(([la, lo]) => `${proj.x(lo).toFixed(1)},${proj.y(la).toFixed(1)}`).join(" ");
 
   return (
-    <svg className="map" viewBox={`0 0 ${proj.width} ${proj.height.toFixed(0)}`} role="img" aria-label="map">
+    <svg className="map" viewBox={`0 0 ${proj.width} ${proj.height.toFixed(0)}`} role="img" aria-label={t("mapTitle")}>
       <rect width={proj.width} height={proj.height} className="sea" />
       <path d={landPath} className="land" />
       {candidates.map((c) => (

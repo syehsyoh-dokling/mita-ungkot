@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from ..i18n import text
+from ..i18n import gear_text, text
 
 Model = Callable[[dict[str, Any], dict[str, Any], list[dict[str, str]]], dict[str, Any]]
 
@@ -41,13 +41,13 @@ def template_model(request: dict[str, Any], evidence: dict[str, Any], feedback: 
     gear = cand["gear_by_species"][main]
     species = [s for s in cand["species"] if set(cand["gear_by_species"][s]) & set(gear)]
     steps = [
-        text("depart", lang, when=_local(evidence["depart_time"], tz), lat=cand["lat"], lon=cand["lon"], zone=cand["id"]),
+        text("depart", lang, when=_local(evidence["depart_time"], tz), lat=cand["lat"], lon=cand["lon"]),
         text("distance", lang, nm=fuel["distance_one_way_nm"], out=fuel["hours_out"], back=fuel["hours_back"]),
         text("fuel", lang, req=fuel["fuel_required_l"], reserve=fuel["fuel_reserve_l"]),
         text(
             "gear",
             lang,
-            gear=", ".join(g.replace("_", " ") for g in gear),
+            gear=", ".join(gear_text(g, lang) for g in gear),
             species=", ".join(names[s] for s in species),
         ),
         text("sea", lang, wave=sea["max_wave_m"], wind=sea["max_wind_ms"], limit=sea["effective_limit_wave_m"]),

@@ -34,7 +34,6 @@ export function PasswordField({ value, onChange, placeholder, autoComplete, id, 
 
 /** Sign-in and registration state, shared by the account page and the front page. */
 export function useAuthForm({ remember = true, onDone }: { remember?: boolean; onDone?: () => void } = {}) {
-  const { t } = useI18n();
   const { signIn } = useSession();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
@@ -42,7 +41,7 @@ export function useAuthForm({ remember = true, onDone }: { remember?: boolean; o
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [agree, setAgree] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
 
   const switchMode = (m: "in" | "up") => { setMode(m); setError(null); };
@@ -51,8 +50,8 @@ export function useAuthForm({ remember = true, onDone }: { remember?: boolean; o
     e.preventDefault();
     setError(null);
     if (mode === "up") {
-      if (password !== confirm) { setError(t("passwordMismatch")); return; }
-      if (!agree) { setError(t("mustAgree")); return; }
+      if (password !== confirm) { setError("passwordMismatch"); return; }
+      if (!agree) { setError("mustAgree"); return; }
     }
     setBusy(true);
     try {
@@ -60,9 +59,8 @@ export function useAuthForm({ remember = true, onDone }: { remember?: boolean; o
       signIn(res.access_token, res.user, remember);
       onDone?.();
     } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      const status = err instanceof ApiError ? err.status : -1;
-      setError(status === 0 ? t("noteApi") : status === 401 ? t("badLogin") : status === 409 ? t("emailTaken") : message);
+      // on this form a refused sign-in means the email or password is wrong
+      setError(err instanceof ApiError && err.status === 401 ? "badLogin" : err);
     } finally {
       setBusy(false);
     }

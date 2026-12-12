@@ -1,149 +1,186 @@
-import { useEffect, useState } from "react";
-import { api, ApiError, hasToken } from "../api";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { api, hasToken } from "../api";
 import { Icon } from "../brand";
-import { Banner, DataChips, ErrorNote, Proof } from "../components";
-import { useI18n } from "../i18n";
-import { useNavigate } from "react-router-dom";
-import { SeaMap } from "../SeaMap";
+import { DataChips, ErrorNote, Proof } from "../components";
+import { isoDate } from "../departure";
+import { useI18n, type Key } from "../i18n";
+import { blockerCodes, code, fishList, fishName, num, wording, zoneName } from "../names";
 import { useSession } from "../state";
-import type { AdviceBody, GeoJSON, Outcome, PackSummary } from "../types";
+import type { AdviceBody, Outcome } from "../types";
 
-export function Result({ pack, outcome, request, hideMap = false }: { pack: PackSummary; outcome: Outcome; request: AdviceBody; hideMap?: boolean }) {
-  const { t } = useI18n();
+interface Props {
+  outcome: Outcome;
+  request: AdviceBody;
+  /** distinct places on the map: with suitable habitat, and of those, worth visiting */
+  places: number;
+  visit: number;
+  radiusKm: number;
+  onOtherTime: () => void;
+  onSeeMap: () => void;
+}
+
+/** The answer in one card: the verdict, why, two numbers and one button. Everything behind it is folded away. */
+export function Result({ outcome, request, places, visit, radiusKm, onOtherTime, onSeeMap }: Props) {
+  const { t, lang } = useI18n();
   const { user } = useSession();
   const go = useNavigate();
-  const [land, setLand] = useState<GeoJSON | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const ev = outcome.evidence;
   const ans = outcome.answer;
   const rec = ev.candidates.find((c) => c.id === ev.recommended_id);
+  const kind = outcome.status === "refused" ? "refused" : ans?.decision === "go" ? "go" : "nogo";
+  const causes = blockerCodes(outcome);
+  const { steps, caveats } = wording(outcome, request.lang, lang, t);
+  const n = (v: number) => num(v, lang);
 
-  useEffect(() => {
-    api.basemap(pack.id).then(setLand).catch(() => undefined);
-  }, [pack.id]);
+  const reason = kind === "go" ? t("goReason") : causes.length ? code(t, "why", causes[0]) : t(kind === "refused" ? "refusedReason" : "sumOther");
+  const summary = kind === "go"
+    ? rec?.fuel ? t("sumGo", { fish: fishList(rec.species, t, ev.species_names), nm: n(rec.fuel.distance_one_way_nm) }) : ""
+    : kind === "refused" ? t("sumRefused")
+    : !ev.candidates.length && causes.some((c) => c === "data_stale" || c === "layer_missing") ? t("sumData")
+    : !places ? t("sumNone", { r: radiusKm })
+    : t(causes[0] === "unsafe_weather" || causes[0] === "official_warning" ? "sumSea" : causes[0] === "out_of_fuel_range" ? "sumFuel" : causes[0] === "forecast_not_covering" ? "sumForecast" : "sumOther");
 
   const saveAndPackage = async () => {
     setBusy(true);
     setError(null);
-    setNote(null);
     try {
-      const mission = await api.createMission(`${rec ? ev.species_names[rec.species[0]] : "Trip"} ${new Date().toLocaleDateString()}`, request);
+      const name = `${rec ? fishName(rec.species[0], t, ev.species_names[rec.species[0]]) : t("tripWord")} ${isoDate(new Date())}`;
+      const mission = await api.createMission(name, { ...request, lang });
       go(`/offline?m=${mission.id}`);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : String(e));
+      setError(e);
     } finally {
       setBusy(false);
     }
   };
 
-  const kind = outcome.status === "refused" ? "refused" : ans?.decision === "go" ? "go" : "nogo";
-  const label = kind === "refused" ? t("refused") : kind === "go" ? t("go") : t("noGo");
-
   return (
-    <section className="card result" aria-live="polite">
-      <Banner kind={kind}>
-        <strong>{label}</strong>
-        {outcome.status === "answered" && <small>{t("verified")}{outcome.model === "template_fallback" ? ` · ${t("fallbackModel")}` : ""}</small>}
-      </Banner>
+    <section className="h-card rec result" aria-live="polite">
+      <h2><Icon name="spark" />{t("recTitle")}</h2>
 
-      {outcome.warnings.length > 0 && (
-        <Banner kind="warn"><strong>{t("warnings")}</strong>{outcome.warnings.map((w, i) => <small key={i}>{w.issuer}: {w.text}</small>)}</Banner>
+      <div className={`rec-verdict ${kind}`} role="status">
+        <b><Icon name={kind === "go" ? "check" : "warn"} size={24} />{t(kind === "go" ? "vGo" : kind === "refused" ? "vRefused" : "vNoGo")}</b>
+        <p>{reason}</p>
+      </div>
+
+      {outcome.warnings.map((w, i) => (
+        <blockquote className="rec-warning" key={i} role="alert">
+          <b><Icon name="warn" size={18} />{t("officialQuote", { issuer: w.issuer })}</b>
+          <p dir="auto">“{w.text}”</p>
+        </blockquote>
+      ))}
+
+      <div className="rec-tiles">
+        <div className={places ? "good" : "none"}><Icon name="fish" size={20} /><b>{places}</b><span>{t("tileHabitat")}</span></div>
+        <div className={visit ? "good" : "bad"}><Icon name="shield" size={20} /><b>{visit}</b><span>{t("tileFeasible")}</span></div>
+      </div>
+      {summary && <p className="rec-summary">{summary}</p>}
+
+      <dl className="rec-rows">
+        <div><dt>{t("rowConfidence")}</dt><dd className={`conf ${ev.confidence}`}>{t(`conf_${ev.confidence}` as Key)}</dd></div>
+        <div><dt>{t("rowZones")}</dt><dd>{t("zonesCount", { n: ev.candidates.length })}</dd></div>
+      </dl>
+
+      {kind !== "go" ? (
+        <button type="button" className="rec-main" onClick={onOtherTime}><Icon name="calendar" size={18} />{t("otherTime")}</button>
+      ) : user || hasToken() ? (
+        <button type="button" className="rec-main" onClick={saveAndPackage} disabled={busy}><Icon name="download" size={18} />{t("savePack")}</button>
+      ) : (
+        <p className="h-warn">{t("signInNeeded")}: <Link to="/account">{t("signIn")}</Link></p>
       )}
-
-      <DataChips data={ev.data} />
-      <p className="muted">{t("confidence")}: <b>{t(`conf_${ev.confidence}` as never)}</b></p>
-
-      {!hideMap && <SeaMap bbox={pack.bbox} land={land} origin={ev.origin} candidates={ev.candidates} recommendedId={ev.recommended_id} />}
-
-      {ans && ans.decision === "go" && rec?.fuel && (
-        <dl className="facts">
-          <div><dt>{t("distance")}</dt><dd>{rec.fuel.distance_one_way_nm} nm</dd></div>
-          <div><dt>{t("fuel")}</dt><dd>{rec.fuel.fuel_required_l} / {rec.fuel.tank_l} L</dd></div>
-          <div><dt>{t("totalTime")}</dt><dd>{rec.fuel.hours_total}</dd></div>
-          {rec.safety?.max_wave_m !== undefined && <div><dt>{t("waves")}</dt><dd>{rec.safety.max_wave_m} m</dd></div>}
-          {rec.safety?.max_wind_ms !== undefined && <div><dt>{t("wind")}</dt><dd>{rec.safety.max_wind_ms} m/s</dd></div>}
-          <div><dt>{t("habitat")}</dt><dd>{Math.round(rec.habitat_score * 100)}%</dd></div>
-        </dl>
-      )}
-
-      {ev.itinerary && ev.itinerary.stops.length > 0 && ans?.decision === "go" && (
-        <div className="card tint">
-          <h3>{t("itineraryTitle", { n: ev.itinerary.achieved, r: ev.itinerary.requested })}</h3>
-          <ol>
-            {ev.itinerary.stops.map((s) => (
-              <li key={s.id}>{s.species.map((x) => ev.species_names[x] ?? x).join(", ")} · {Math.round(s.habitat_score * 100)}% · {s.straight_leg_nm} nm</li>
-            ))}
-          </ol>
-          <dl className="facts">
-            <div><dt>{t("fuel")}</dt><dd>{ev.itinerary.fuel.fuel_required_l} / {ev.itinerary.fuel.tank_l} L</dd></div>
-            <div><dt>{t("totalTime")}</dt><dd>{ev.itinerary.fuel.hours_total}</dd></div>
-            <div><dt>{t("radiusLabel")}</dt><dd>{ev.radius_km} km</dd></div>
-          </dl>
-          {ev.itinerary.not_possible.length > 0 && (
-            <p className="muted small">{t("fewerStops")}: {ev.itinerary.not_possible.map((x) => `${x.id ? x.id + " " : ""}${x.reason}`).join("; ")}</p>
-          )}
-        </div>
-      )}
-
-      {ans && (
-        <>
-          <h3>{t("steps")}</h3>
-          <ol>{ans.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-          {ans.decision === "no_go" && <p className="muted">{t("reasons")}: {ans.reasons.join(", ")}</p>}
-          {ans.caveats.length > 0 && <><h3>{t("caveats")}</h3><ul className="caveats">{ans.caveats.map((c, i) => <li key={i}>{c}</li>)}</ul></>}
-        </>
-      )}
-
-      {outcome.refusal && (
-        <>
-          <p>{outcome.refusal.message}</p>
-          <ul>{outcome.refusal.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
-        </>
-      )}
-
-      {ev.candidates.length > 0 && (
-        <details>
-          <summary>{t("zones")} ({ev.candidates.filter((c) => c.feasible).length}/{ev.candidates.length} {t("feasible")})</summary>
-          <p className="muted">{t("habitatNote")}</p>
-          <table>
-            <tbody>
-              {ev.candidates.map((c) => (
-                <tr key={c.id} className={c.feasible ? "" : "dim"}>
-                  <td>{c.id}</td><td>{Math.round(c.habitat_score * 100)}%{c.species_scores && <small className="muted"> · {Object.entries(c.species_scores).map(([k, v]) => `${(ev.species_names[k] ?? k).split(" (")[0]} ${Math.round(v * 100)}%`).join(", ")}</small>}</td>
-                  <td>{c.feasible ? t("feasible") : c.blockers.join(", ")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      )}
-
-      {ans?.decision === "go" && (
-        <div className="actions">
-          {user || hasToken() ? (
-            <button className="primary" onClick={saveAndPackage} disabled={busy}><Icon name="download" /> {t("saveMission")} + {t("downloadPkg")}</button>
-          ) : <p className="muted">{t("signInNeeded")}</p>}
-        </div>
-      )}
-      {note && <p className="ok-note">{note}</p>}
       <ErrorNote error={error} />
-      {rec?.climate && Object.keys(rec.climate).length > 0 && (
-        <div className="card tint">
-          <h3>{t("seasonTitle")}</h3>
-          <p className="muted small">{t("seasonLead")}</p>
-          {Object.entries(rec.climate).map(([k, c]) => (
-            <p key={k} className={c.rule_triggered ? "error" : "small"}>
-              <b>{t(({ wave_height: "season_wave_height", wind: "season_wind", sst: "season_sst", chlorophyll: "season_chlorophyll" } as const)[k as "sst"] ?? "seasonNormal")}</b>: {c.forecast_max ?? c.observed} · {t("seasonNormal")} {c.normal_median}
-              {c.normal_p90 !== undefined && ` (P90 ${c.normal_p90})`} · {c.years[0]}–{c.years[1]}
-              {c.band && ` · ${t((`band_${c.band}`) as "band_normal")}`}{c.above_p90 && ` · ${t("seasonAbove")}`}{c.rule_triggered && ` · ${t("seasonBlocked")}`}
-            </p>
-          ))}
+      <button type="button" className="rec-second" onClick={onSeeMap}><Icon name="map" size={18} />{t("seeMap")}</button>
+
+      <details className="rec-details">
+        <summary><Icon name="shield" size={18} /><span>{t("detailsTitle")}</span><Icon name="chevron" size={18} className="h-turn" /></summary>
+        <div>
+          <h3>{t("dataFresh")}</h3>
+          <DataChips data={ev.data} />
+          {outcome.status === "answered" && <p className="rec-note"><Icon name="check" size={14} /> {t("verified")}{outcome.model === "template_fallback" ? ` · ${t("fallbackModel")}` : ""}</p>}
+
+          {kind === "nogo" && causes.length > 1 && (
+            <>
+              <h3>{t("reasons")}</h3>
+              <ul>{causes.map((c) => <li key={c}>{code(t, "why", c)}</li>)}</ul>
+            </>
+          )}
+          {kind === "refused" && (
+            <ul>
+              {causes.map((c) => <li key={c}>{code(t, "why", c)}</li>)}
+              <li>{t("w_refusedChecks")}</li>
+            </ul>
+          )}
+
+          {kind === "go" && rec?.fuel && (
+            <>
+              <h3>{t("tripFacts")}</h3>
+              <dl className="facts">
+                <div><dt>{t("distance")}</dt><dd>{n(rec.fuel.distance_one_way_nm)} {t("unitNm")}</dd></div>
+                <div><dt>{t("fuel")}</dt><dd>{n(rec.fuel.fuel_required_l)} / {n(rec.fuel.tank_l)} L</dd></div>
+                <div><dt>{t("totalTime")}</dt><dd>{n(rec.fuel.hours_total)}</dd></div>
+                {rec.safety?.max_wave_m !== undefined && <div><dt>{t("waves")}</dt><dd>{n(rec.safety.max_wave_m)} m</dd></div>}
+                {rec.safety?.max_wind_ms !== undefined && <div><dt>{t("wind")}</dt><dd>{n(rec.safety.max_wind_ms)} m/s</dd></div>}
+                <div><dt>{t("habitat")}</dt><dd>{Math.round(rec.habitat_score * 100)}%</dd></div>
+              </dl>
+              <h3>{t("steps")}</h3>
+              <ol>{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+            </>
+          )}
+
+          {kind === "go" && ev.itinerary && (ev.itinerary.stops.length > 1 || ev.itinerary.not_possible.length > 0) && (
+            <>
+              <h3>{t("itineraryTitle", { n: ev.itinerary.achieved, r: ev.itinerary.requested })}</h3>
+              <ol>
+                {ev.itinerary.stops.map((s) => (
+                  <li key={s.id}>{fishList(s.species, t, ev.species_names)} · {Math.round(s.habitat_score * 100)}% · {n(s.straight_leg_nm)} {t("unitNm")}</li>
+                ))}
+              </ol>
+              {ev.itinerary.stops.length > 1 && <p>{t("fuel")}: {n(ev.itinerary.fuel.fuel_required_l)} / {n(ev.itinerary.fuel.tank_l)} L · {t("totalTime")}: {n(ev.itinerary.fuel.hours_total)}</p>}
+              {ev.itinerary.not_possible.length > 0 && (
+                <p className="rec-note">{t("fewerStops")}: {ev.itinerary.not_possible.map((x) => `${x.id ? `${zoneName(x.id, t)}, ` : ""}${code(t, "np", x.reason)}`).join("; ")}</p>
+              )}
+            </>
+          )}
+
+          {caveats.length > 0 && <><h3>{t("caveats")}</h3><ul>{caveats.map((c, i) => <li key={i}>{c}</li>)}</ul></>}
+
+          {ev.candidates.length > 0 && (
+            <>
+              <h3>{t("zones")} ({ev.candidates.filter((c) => c.feasible).length}/{ev.candidates.length} {t("feasible")})</h3>
+              <table>
+                <tbody>
+                  {ev.candidates.map((c) => (
+                    <tr key={c.id} className={c.feasible ? "" : "dim"}>
+                      <td>{zoneName(c.id, t)}</td><td>{Math.round(c.habitat_score * 100)}%</td>
+                      <td>{c.feasible ? t("feasible") : c.blockers.map((b) => code(t, "np", b)).join(", ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+
+          {rec?.climate && Object.keys(rec.climate).length > 0 && (
+            <>
+              <h3>{t("seasonTitle")}</h3>
+              <p className="rec-note">{t("seasonLead")}</p>
+              {Object.entries(rec.climate).map(([k, c]) => (
+                <p key={k} className={c.rule_triggered ? "error" : ""}>
+                  <b>{code(t, "season", k)}</b>: {n((c.forecast_max ?? c.observed) as number)} · {t("seasonNormal")} {n(c.normal_median)}
+                  {c.normal_p90 !== undefined && ` (P90 ${n(c.normal_p90)})`} · {c.years[0]}–{c.years[1]}
+                  {c.band && ` · ${t(`band_${c.band}` as Key)}`}{c.above_p90 && ` · ${t("seasonAbove")}`}{c.rule_triggered && ` · ${t("seasonBlocked")}`}
+                </p>
+              ))}
+            </>
+          )}
+          <Proof trace={outcome.trace} verification={ev.verification} registry={outcome.registry} />
         </div>
-      )}
-      <Proof trace={outcome.trace} verification={ev.verification} registry={outcome.registry} />
-      <p className="muted small">{t("notForNav")}</p>
+      </details>
+
+      <p className="rec-disclaimer">{t("notForNav")}</p>
     </section>
   );
 }

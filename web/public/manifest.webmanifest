@@ -1,7 +1,7 @@
 {
   "name": "Mita Ungkot",
   "short_name": "Mita Ungkot",
-  "description": "Verified, offline-capable fishing-trip advisor for small-scale fishers",
+  "description": "Saran melaut yang diperiksa untuk nelayan kecil, tetap jalan tanpa sinyal",
   "id": "/",
   "start_url": "/",
   "scope": "/",

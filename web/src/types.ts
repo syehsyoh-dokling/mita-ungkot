@@ -35,7 +35,7 @@ export interface Blocker { code: string; message: string }
 export interface DataState { status: string; age_days?: number; time_end?: string | null }
 export interface Receipt { id: string; quantity: string; unit: string; primary: { engine: string; value: unknown }; secondary: { engine: string; value: unknown } | null; difference: number | null; status: string; extra?: { sandbox_id?: string } }
 export interface Evidence {
-  radius_km?: number; itinerary?: Itinerary;
+  radius_km?: number; itinerary?: Itinerary; region_limited?: unknown;
   recommended_id: string | null; candidates: Candidate[]; blockers: Blocker[]; confidence: "high" | "medium" | "low";
   data: Record<string, DataState>; species_names: Record<string, string>; origin: Position; depart_time: string; timezone: string;
   verification?: { status: string; counts: { agree: number; disagree: number; unavailable: number }; receipts: Receipt[]; engines: { primary: string; secondary: string[] }; sandbox?: { status: string; reason?: string; sandbox_id?: string; provider?: string } };

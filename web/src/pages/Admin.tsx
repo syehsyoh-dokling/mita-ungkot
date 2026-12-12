@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { api } from "../api";
+import { api, ApiError } from "../api";
 import { ErrorNote } from "../components";
 import { useI18n, type Key } from "../i18n";
+import { code, num, providerName, regionName, when, zoneName } from "../names";
 import { useSession } from "../state";
 import type { AdminUser, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, HistoryItem, Country, IntegrationsView, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
-
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Sign-in for root and superadmin accounts (end users sign in from the regular app). */
 export function AdminLogin() {
@@ -13,16 +12,16 @@ export function AdminLogin() {
   const { signIn } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     try {
       const res = await api.login(email, password);
-      if (res.user.role === "enduser") { setError(t("notAdmin")); return; }
+      if (res.user.role === "enduser") { setError("notAdmin"); return; }
       signIn(res.access_token, res.user);
     } catch (err) {
-      setError(msg(err));
+      setError(err instanceof ApiError && err.status === 401 ? "badLogin" : err);
     }
   };
   return (
@@ -78,10 +77,10 @@ function Shell({ title, tabs }: { title: Key; tabs: Tab[] }) {
 
 // ------------------------------------------------------------------ overview
 function OverviewPanel({ country }: { country?: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [data, setData] = useState<Overview | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { api.admin.overview(country).then(setData).catch((e) => setError(msg(e))); }, [country]);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => { api.admin.overview(country).then(setData).catch(setError); }, [country]);
   if (!data) return <ErrorNote error={error} />;
   return (
     <>
@@ -105,15 +104,15 @@ function OverviewPanel({ country }: { country?: string }) {
       <section className="card">
         <h3>{t("dataPacks")}</h3>
         {data.packs.map((p) => (
-          <div key={p.pack}><b>{p.pack}</b> <span className="muted small">{p.built_at?.slice(0, 10)}</span>
-            <div className="chips">{Object.entries(p.layers).map(([k, v]) => <span key={k} className={`chip ${v}`}>{k} · {t(v as Key)}</span>)}</div>
+          <div key={p.pack}><b>{regionName({ id: p.pack }, t, lang)}</b> <span className="muted small">{p.built_at?.slice(0, 10)}</span>
+            <div className="chips">{Object.entries(p.layers).map(([k, v]) => <span key={k} className={`chip ${v}`}>{code(t, "layer", k)} · {v === "ok" || v === "missing" ? t(v) : code(t, "st", v)}</span>)}</div>
           </div>
         ))}
       </section>
       <section className="card">
         <h3>{t("recentActivity")}</h3>
         {data.recent.length === 0 ? <p className="muted">{t("empty")}</p> : (
-          <table><tbody>{data.recent.map((r, i) => <tr key={i}><td>{r.at.slice(0, 16).replace("T", " ")}</td><td>{r.action}</td><td className="muted">{r.detail}</td></tr>)}</tbody></table>
+          <table><tbody>{data.recent.map((r, i) => <tr key={i}><td>{r.at.slice(0, 16).replace("T", " ")}</td><td>{code(t, "act", r.action)}</td><td className="muted" title={t("systemSaid")}><bdi lang="en">{r.detail}</bdi></td></tr>)}</tbody></table>
         )}
       </section>
     </>
@@ -131,8 +130,8 @@ function LlmPanel() {
   const [apiKey, setApiKey] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<LlmTestResult | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<Key | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const current = providers.find((p) => p.id === provider);
 
   const load = useCallback(async () => {
@@ -145,7 +144,7 @@ function LlmPanel() {
       setBaseUrl(list[0]?.base_url ?? ""); setModel(list[0]?.models[0] ?? "");
     }
   }, []);
-  useEffect(() => { load().catch((e) => setError(msg(e))); }, [load]);
+  useEffect(() => { load().catch(setError); }, [load]);
 
   const choose = (id: string) => {
     const p = providers.find((x) => x.id === id);
@@ -153,12 +152,12 @@ function LlmPanel() {
   };
   const run = async (fn: () => Promise<void>) => {
     setBusy(true); setError(null); setNote(null);
-    try { await fn(); } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+    try { await fn(); } catch (e) { setError(e); } finally { setBusy(false); }
   };
   const form = () => ({ provider, base_url: baseUrl, model, ...(apiKey ? { api_key: apiKey } : {}) });
   const save = () => run(async () => {
     setSaved(await api.admin.saveLlm(form()));
-    setApiKey(""); setNote(t("saveFirst"));
+    setApiKey(""); setNote("saveFirst");
   });
   const test = () => run(async () => setResult(await api.admin.testLlm(form())));
   const remove = () => run(async () => { await api.admin.deleteLlm(); setResult(null); await load(); });
@@ -169,10 +168,10 @@ function LlmPanel() {
       <p className="muted small">{t("llmNote")}</p>
       <label>{t("provider")}
         <select value={provider} onChange={(e) => choose(e.target.value)} aria-label={t("provider")}>
-          {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          {providers.map((p) => <option key={p.id} value={p.id}>{p.id === "custom" || p.id === "ollama" ? code(t, "prov", p.id) : p.name}</option>)}
         </select>
       </label>
-      {current?.note && <p className="muted small">{current.note}</p>}
+      {(current?.id === "anthropic" || current?.id === "custom") && <p className="muted small">{code(t, "note", current.id)}</p>}
       <label>{t("baseUrl")}<input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://…/v1" /></label>
       <label>{t("model")}
         <input list="models" value={model} onChange={(e) => setModel(e.target.value)} />
@@ -190,11 +189,11 @@ function LlmPanel() {
         <button className="secondary" disabled={busy} onClick={test}>{busy ? t("testing") : t("testConn")}</button>
         {saved?.configured && <button className="danger" disabled={busy} onClick={remove}>{t("removeLlm")}</button>}
       </div>
-      {note && <p className="ok-note">{note}</p>}
-      {result && <p className={result.ok ? "ok-note" : "error"} role="status">{result.ok ? t("testOk") : t("testFail")}: {result.message}</p>}
+      {note && <p className="ok-note">{t(note)}</p>}
+      {result && <p className={result.ok ? "ok-note" : "error"} role="status">{result.ok ? t("testOk") : t("testFail")}. {!result.ok && <>{t("providerSaid")}: <q lang="en">{result.message}</q></>}</p>}
       {saved?.configured && (
         <p className="small muted">
-          {saved.provider} · {saved.model} · {saved.test_ok == null ? t("notTested") : saved.test_ok ? t("testOk") : `${t("testFail")}: ${saved.test_message}`}
+          {saved.provider} · {saved.model} · {saved.test_ok == null ? t("notTested") : saved.test_ok ? t("testOk") : <>{t("testFail")}. {t("providerSaid")}: <q lang="en">{saved.test_message}</q></>}
         </p>
       )}
       <ErrorNote error={error} />
@@ -207,8 +206,8 @@ function LanguageEditor({ country, onSaved }: { country: Country; onSaved: () =>
   const { t } = useI18n();
   const [langs, setLangs] = useState<Lang[]>(country.languages);
   const [def, setDef] = useState<Lang>(country.default_lang);
-  const [note, setNote] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<Key | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const toggle = (l: Lang) => {
     const next = langs.includes(l) ? langs.filter((x) => x !== l) : [...langs, l];
     if (next.length === 0) return;
@@ -217,7 +216,7 @@ function LanguageEditor({ country, onSaved }: { country: Country; onSaved: () =>
   };
   const save = async () => {
     setError(null); setNote(null);
-    try { await api.admin.patchCountry(country.code, { languages: langs, default_lang: def }); setNote(t("updated")); onSaved(); } catch (e) { setError(msg(e)); }
+    try { await api.admin.patchCountry(country.code, { languages: langs, default_lang: def }); setNote("updated"); onSaved(); } catch (e) { setError(e); }
   };
   return (
     <section className="card">
@@ -232,7 +231,7 @@ function LanguageEditor({ country, onSaved }: { country: Country; onSaved: () =>
       </label>
       <div className="row"><button className="primary" onClick={save}>{t("saveLanguages")}</button></div>
       <p className="small muted">{t("statEndusers")}: {country.endusers} · {t("statSupers")}: {country.superadmins}</p>
-      {note && <p className="ok-note">{note}</p>}
+      {note && <p className="ok-note">{t(note)}</p>}
       <ErrorNote error={error} />
     </section>
   );
@@ -240,8 +239,8 @@ function LanguageEditor({ country, onSaved }: { country: Country; onSaved: () =>
 
 function LanguagesPanel() {
   const [countries, setCountries] = useState<Country[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback(() => api.admin.countries().then(setCountries).catch((e) => setError(msg(e))), []);
+  const [error, setError] = useState<unknown>(null);
+  const load = useCallback(() => api.admin.countries().then(setCountries).catch(setError), []);
   useEffect(() => { void load(); }, [load]);
   return <>{countries.map((c) => <LanguageEditor key={`${c.code}-${c.languages.join()}-${c.default_lang}`} country={c} onSaved={load} />)}<ErrorNote error={error} /></>;
 }
@@ -255,9 +254,9 @@ function CountriesPanel() {
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPass, setAdminPass] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
-  const load = useCallback(() => api.admin.countries().then(setCountries).catch((e) => setError(msg(e))), []);
+  const [error, setError] = useState<unknown>(null);
+  const [note, setNote] = useState<Key | null>(null);
+  const load = useCallback(() => api.admin.countries().then(setCountries).catch(setError), []);
   useEffect(() => { void load(); }, [load]);
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -267,9 +266,9 @@ function CountriesPanel() {
         code, name, languages: ["en"], default_lang: "en",
         ...(adminEmail ? { superadmin: { name: adminName, email: adminEmail, password: adminPass } } : {}),
       });
-      setCode(""); setName(""); setAdminName(""); setAdminEmail(""); setAdminPass(""); setNote(t("updated"));
+      setCode(""); setName(""); setAdminName(""); setAdminEmail(""); setAdminPass(""); setNote("updated");
       await load();
-    } catch (err) { setError(msg(err)); }
+    } catch (err) { setError(err); }
   };
   return (
     <>
@@ -286,7 +285,7 @@ function CountriesPanel() {
           <label>{t("superadminPassword")}<input type="password" minLength={8} value={adminPass} onChange={(e) => setAdminPass(e.target.value)} autoComplete="new-password" /></label>
         </div>
         <button className="primary">{t("createCountry")}</button>
-        {note && <p className="ok-note">{note}</p>}
+        {note && <p className="ok-note">{t(note)}</p>}
         <ErrorNote error={error} />
       </form>
     </>
@@ -301,8 +300,8 @@ function LanguagesPanelList({ countries, reload }: { countries: Country[]; reloa
 function UsersPanel() {
   const { t } = useI18n();
   const [rows, setRows] = useState<AdminUser[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { api.admin.users().then(setRows).catch((e) => setError(msg(e))); }, []);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => { api.admin.users().then(setRows).catch(setError); }, []);
   if (!rows) return <ErrorNote error={error} />;
   return (
     <section className="card">
@@ -324,11 +323,11 @@ function IntegrationsPanel() {
   const [view, setView] = useState<IntegrationsView | null>(null);
   const [out, setOut] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { api.admin.integrations().then(setView).catch((e) => setError(msg(e))); }, []);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => { api.admin.integrations().then(setView).catch(setError); }, []);
   const run = async (fn: () => Promise<Record<string, unknown>>) => {
     setBusy(true); setError(null); setOut(null);
-    try { setOut(JSON.stringify(await fn(), null, 2)); } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+    try { setOut(JSON.stringify(await fn(), null, 2)); } catch (e) { setError(e); } finally { setBusy(false); }
   };
   const flag = (on: boolean, yes: Key, no: Key) => <span className={`pill ${on ? "on" : "off"}`}>{t(on ? yes : no)}</span>;
   return (
@@ -350,7 +349,8 @@ function IntegrationsPanel() {
         <button className="secondary" disabled={busy || !view?.sandcovery.configured} onClick={() => run(api.admin.scTest)}>{t("scTest")}</button>
         {!view?.sandcovery.configured && <p className="muted small">{t("scNeedKey")}</p>}
       </section>
-      {out && <pre className="card small" style={{ overflow: "auto", maxHeight: 320 }}>{out}</pre>}
+      {out && <p className="muted small">{t("systemSaid")}:</p>}
+      {out && <pre lang="en" className="card small" style={{ overflow: "auto", maxHeight: 320 }}>{out}</pre>}
       <ErrorNote error={error} />
     </>
   );
@@ -358,17 +358,17 @@ function IntegrationsPanel() {
 
 // ------------------------------------------------------------------ API keys
 function KeysPanel() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [rows, setRows] = useState<ApiKeyRow[]>([]);
   const [name, setName] = useState("");
   const [rate, setRate] = useState(120);
   const [fresh, setFresh] = useState<ApiKeyRow | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback(() => { api.admin.apiKeys().then(setRows).catch((e) => setError(msg(e))); }, []);
+  const [error, setError] = useState<unknown>(null);
+  const load = useCallback(() => { api.admin.apiKeys().then(setRows).catch(setError); }, []);
   useEffect(load, [load]);
   const create = async (e: React.FormEvent) => {
     e.preventDefault(); setError(null);
-    try { setFresh(await api.admin.createKey(name, rate)); setName(""); load(); } catch (err) { setError(msg(err)); }
+    try { setFresh(await api.admin.createKey(name, rate)); setName(""); load(); } catch (err) { setError(err); }
   };
   return (
     <>
@@ -385,11 +385,11 @@ function KeysPanel() {
       </form>
       <section className="card">
         <table>
-          <thead><tr><th>{t("keyName")}</th><th>Key</th><th>{t("keyRate")}</th><th>{t("keyCalls")}</th><th>{t("keyLastUsed")}</th><th /></tr></thead>
+          <thead><tr><th>{t("keyName")}</th><th>{t("colKey")}</th><th>{t("keyRate")}</th><th>{t("keyCalls")}</th><th>{t("keyLastUsed")}</th><th /></tr></thead>
           <tbody>{rows.map((k) => (
             <tr key={k.id}>
               <td>{k.name}</td><td><code>{k.prefix}…</code></td><td>{k.rate_per_min}</td><td>{k.calls}</td>
-              <td>{k.last_used_at ? new Date(k.last_used_at).toLocaleString() : t("keyNever")}</td>
+              <td>{k.last_used_at ? when(k.last_used_at, lang) : t("keyNever")}</td>
               <td>{k.revoked ? <span className="pill off">{t("keyRevoked")}</span> : <button className="secondary" onClick={async () => { await api.admin.revokeKey(k.id); load(); }}>{t("keyRevoke")}</button>}</td>
             </tr>
           ))}</tbody>
@@ -401,22 +401,22 @@ function KeysPanel() {
 
 // ------------------------------------------------------------------ archive
 function ArchivePanel() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [stats, setStats] = useState<ArchiveStats | null>(null);
   const [recent, setRecent] = useState<HistoryItem[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   useEffect(() => {
-    api.admin.archiveStats().then(setStats).catch((e) => setError(msg(e)));
-    api.admin.archive(20).then((p) => setRecent(p.items)).catch((e) => setError(msg(e)));
+    api.admin.archiveStats().then(setStats).catch(setError);
+    api.admin.archive(20).then((p) => setRecent(p.items)).catch(setError);
   }, []);
   const download = async (full: boolean) => {
     try {
       const url = URL.createObjectURL(await api.admin.exportArchive(full));
       const a = document.createElement("a"); a.href = url; a.download = "mitaungkot-archive.jsonl"; a.click(); URL.revokeObjectURL(url);
-    } catch (e) { setError(msg(e)); }
+    } catch (e) { setError(e); }
   };
-  const dist = (title: string, m: Record<string, number>) => (
-    <div><b>{title}</b>{Object.keys(m).length === 0 ? <p className="muted small">—</p> : <ul className="small">{Object.entries(m).map(([k, v]) => <li key={k}>{k}: {v}</li>)}</ul>}</div>
+  const dist = (title: string, m: Record<string, number>, name: (k: string) => string) => (
+    <div><b>{title}</b>{Object.keys(m).length === 0 ? <p className="muted small">—</p> : <ul className="small">{Object.entries(m).map(([k, v]) => <li key={k}>{name(k)}: {v}</li>)}</ul>}</div>
   );
   return (
     <>
@@ -425,10 +425,10 @@ function ArchivePanel() {
         {stats && (
           <div className="row">
             <div><b>{t("archTotal")}</b><div className="metric">{stats.total}</div></div>
-            {dist(t("archBySource"), stats.by_source)}
-            {dist(t("archByDecision"), stats.by_decision)}
-            {dist(t("archByZone"), stats.by_zone)}
-            {dist(t("archStale"), stats.stale_layer_mentions)}
+            {dist(t("archBySource"), stats.by_source, (k) => code(t, "src", k))}
+            {dist(t("archByDecision"), stats.by_decision, (k) => code(t, "st", k))}
+            {dist(t("archByZone"), stats.by_zone, (k) => zoneName(k, t))}
+            {dist(t("archStale"), stats.stale_layer_mentions, (k) => code(t, "layer", k))}
           </div>
         )}
         <div className="row">
@@ -440,9 +440,9 @@ function ArchivePanel() {
       <section className="card">
         <h3>{t("archRecent")}</h3>
         <table>
-          <thead><tr><th>Time</th><th>{t("archBySource")}</th><th>{t("histDecision")}</th><th>Zone</th><th>{t("histVerified")}</th></tr></thead>
+          <thead><tr><th>{t("colTime")}</th><th>{t("archBySource")}</th><th>{t("histDecision")}</th><th>{t("colZone")}</th><th>{t("histVerified")}</th></tr></thead>
           <tbody>{recent.map((r) => (
-            <tr key={r.id}><td>{new Date(r.created_at).toLocaleString()}</td><td>{r.source}</td><td>{r.decision ?? r.status}</td><td>{r.zone_id ?? "—"}</td><td>{r.verification?.status ?? "—"}</td></tr>
+            <tr key={r.id}><td>{when(r.created_at, lang)}</td><td>{code(t, "src", r.source)}</td><td>{code(t, "st", r.decision ?? r.status)}</td><td>{r.zone_id ? zoneName(r.zone_id, t) : "—"}</td><td>{r.verification?.status ? code(t, "st", r.verification.status) : "—"}</td></tr>
           ))}</tbody>
         </table>
       </section>
@@ -452,14 +452,14 @@ function ArchivePanel() {
 
 // ------------------------------------------------------------------ backups and baseline
 function OpsPanel() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [backups, setBackups] = useState<BackupRow[]>([]);
   const [state, setState] = useState<BaselineState | null>(null);
   const [years, setYears] = useState(20);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const load = useCallback(() => {
-    api.admin.backups().then(setBackups).catch((e) => setError(msg(e)));
-    api.admin.baseline().then(setState).catch((e) => setError(msg(e)));
+    api.admin.backups().then(setBackups).catch(setError);
+    api.admin.baseline().then(setState).catch(setError);
   }, []);
   useEffect(load, [load]);
   useEffect(() => {
@@ -471,9 +471,9 @@ function OpsPanel() {
     try {
       const url = URL.createObjectURL(await api.admin.downloadBackup(name));
       const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
-    } catch (e) { setError(msg(e)); }
+    } catch (e) { setError(e); }
   };
-  const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); load(); } catch (e) { setError(msg(e)); } };
+  const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); load(); } catch (e) { setError(e); } };
   return (
     <>
       <section className="card">
@@ -482,7 +482,7 @@ function OpsPanel() {
         <button className="primary" onClick={() => act(api.admin.backupNow)}>{t("backupNow")}</button>
         <table>
           <tbody>{backups.map((b) => (
-            <tr key={b.name}><td><code>{b.name}</code></td><td>{(b.bytes / 1024).toFixed(0)} KiB</td><td>{new Date(b.created_at).toLocaleString()}</td><td><button className="secondary" onClick={() => download(b.name)}>{t("backupDownload")}</button></td></tr>
+            <tr key={b.name}><td><code>{b.name}</code></td><td>{(b.bytes / 1024).toFixed(0)} KiB</td><td>{when(b.created_at, lang)}</td><td><button className="secondary" onClick={() => download(b.name)}>{t("backupDownload")}</button></td></tr>
           ))}</tbody>
         </table>
       </section>
@@ -493,7 +493,7 @@ function OpsPanel() {
         {state && state.stored.length > 0 && (
           <table>
             <tbody>{state.stored.map((r) => (
-              <tr key={`${r.pack}-${r.variable}`}><td>{r.pack}</td><td>{r.variable}</td><td>{r.years[0]}–{r.years[1]} ({r.year_count})</td><td>{r.valid_cells} cells</td><td className="small">{r.provider}</td></tr>
+              <tr key={`${r.pack}-${r.variable}`}><td>{regionName({ id: r.pack }, t, lang)}</td><td>{code(t, "layer", r.variable)}</td><td>{r.years[0]}–{r.years[1]} ({r.year_count})</td><td>{t("cellsCount", { n: num(r.valid_cells, lang) })}</td><td className="small">{providerName(r.provider, lang)}</td></tr>
             ))}</tbody>
           </table>
         )}
@@ -501,8 +501,9 @@ function OpsPanel() {
           <label>{t("baselineYears")}<input type="number" min={1} max={45} value={years} onChange={(e) => setYears(Number(e.target.value))} /></label>
           <button className="primary" disabled={state?.run.running} onClick={() => act(() => api.admin.baselineIngest("id-aceh", years))}>{t("baselineStart")}</button>
         </div>
-        {state?.run.running && <p className="ok-note">{t("baselineRunning")}: {state.run.variable ?? "…"} ({state.run.done.join(", ") || "—"})</p>}
-        {state && state.run.errors.length > 0 && <pre className="small" style={{ overflow: "auto", maxHeight: 160 }}>{state.run.errors.join("\n")}</pre>}
+        {state?.run.running && <p className="ok-note">{t("baselineRunning")}: {state.run.variable ? code(t, "layer", state.run.variable) : "…"} ({state.run.done.map((v) => code(t, "layer", v)).join(", ") || "—"})</p>}
+        {state && state.run.errors.length > 0 && <p className="muted small">{t("systemSaid")}:</p>}
+        {state && state.run.errors.length > 0 && <pre lang="en" className="small" style={{ overflow: "auto", maxHeight: 160 }}>{state.run.errors.join("\n")}</pre>}
         <ErrorNote error={error} />
       </section>
     </>

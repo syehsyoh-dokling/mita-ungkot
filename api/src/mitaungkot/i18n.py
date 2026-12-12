@@ -57,8 +57,8 @@ BLOCKERS: dict[str, dict[Lang, str]] = {
 
 TEXT: dict[str, dict[Lang, str]] = {
     "depart": {
-        "id": "Berangkat {when} menuju titik {lat:.4f}, {lon:.4f} (zona {zone}).",
-        "en": "Depart {when} for point {lat:.4f}, {lon:.4f} (zone {zone}).",
+        "id": "Berangkat {when} menuju titik {lat:.4f}, {lon:.4f}.",
+        "en": "Depart {when} for point {lat:.4f}, {lon:.4f}.",
     },
     "around_land": {"id": "Rute memutari daratan lewat titik: {points}.", "en": "The route goes around land via: {points}."},
     "distance": {
@@ -129,12 +129,41 @@ CHECKS: dict[str, dict[Lang, str]] = {
 }
 
 
+#: data layer and gear ids -> words a person reads, so that no code or other language leaks into a sentence
+LAYERS: dict[str, dict[Lang, str]] = {
+    "sst": {"id": "suhu permukaan laut", "en": "sea surface temperature"},
+    "chlorophyll": {"id": "klorofil", "en": "chlorophyll"},
+    "bathymetry": {"id": "kedalaman laut", "en": "sea depth"},
+    "reference": {"id": "tabel acuan", "en": "reference tables"},
+    "marine_forecast": {"id": "prakiraan cuaca laut", "en": "marine forecast"},
+}
+
+GEARS: dict[str, dict[Lang, str]] = {
+    "pancing_ulur": {"id": "pancing ulur", "en": "handline"},
+    "pancing_tonda": {"id": "pancing tonda", "en": "troll line"},
+    "jaring_insang": {"id": "jaring insang", "en": "gillnet"},
+    "pukat_cincin": {"id": "pukat cincin", "en": "purse seine"},
+    "rawai_tuna": {"id": "rawai tuna", "en": "tuna longline"},
+    "huhate": {"id": "huhate", "en": "pole and line"},
+    "bagan": {"id": "bagan", "en": "lift net"},
+}
+
+
+def gear_text(gear: str, lang: Lang = DEFAULT_LANG) -> str:
+    return GEARS.get(gear, {}).get(lang, gear.replace("_", " "))
+
+
+def _named(fmt: dict[str, object], lang: Lang) -> dict[str, object]:
+    layer = fmt.get("layer")
+    return {**fmt, "layer": LAYERS.get(layer, {}).get(lang, layer)} if isinstance(layer, str) else fmt
+
+
 def blocker_text(code: str, lang: Lang = DEFAULT_LANG, **fmt: object) -> str:
-    return BLOCKERS[code][lang].format(**fmt)
+    return BLOCKERS[code][lang].format(**_named(fmt, lang))
 
 
 def text(key: str, lang: Lang = DEFAULT_LANG, **fmt: object) -> str:
-    return TEXT[key][lang].format(**fmt)
+    return TEXT[key][lang].format(**_named(fmt, lang))
 
 
 def check_text(check: str, lang: Lang = DEFAULT_LANG) -> str:

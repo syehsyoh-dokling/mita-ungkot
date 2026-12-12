@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "./i18n";
 
 /** The Mitaungkot mark: compass ring, boat with flag, signal arcs over a map pin, waves. Drawn here so it scales and works offline. */
 export function LogoMark({ size = 72 }: { size?: number }) {
@@ -18,13 +19,12 @@ export function LogoMark({ size = 72 }: { size?: number }) {
   );
 }
 
-export function Logo({ size = 64, stacked = false, tagline = true }: { size?: number; stacked?: boolean; tagline?: boolean }) {
+export function Logo({ size = 64, stacked = false }: { size?: number; stacked?: boolean }) {
   return (
     <div className={`logo ${stacked ? "stacked" : ""}`}>
       <LogoMark size={size} />
       <div className="logo-text">
         <span className="wordmark">MITAUNGKOT</span>
-        {tagline && <span className="tagline">Smart Fishing. Even Beyond Connectivity.</span>}
       </div>
     </div>
   );
@@ -66,6 +66,7 @@ export function SeaFooter() {
 }
 
 const PATHS: Record<string, string> = {
+  spark: "M10 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 3v4M16 5h4",
   home: "M3 11l9-8 9 8M5 10v10h14V10",
   map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
@@ -114,11 +115,12 @@ export function IconTile({ name, tone = "teal" }: { name: string; tone?: "teal" 
 }
 
 export function Screen({ title, lead, children, back }: { title?: string; lead?: string; children: ReactNode; back?: () => void }) {
+  const { t } = useI18n();
   return (
     <section className="screen">
       {(title || back) && (
         <div className="screen-head">
-          {back && <button className="round" onClick={back} aria-label="back"><Icon name="arrow" className="flip" /></button>}
+          {back && <button className="round" onClick={back} aria-label={t("goBack")}><Icon name="arrow" className="flip" /></button>}
           <div>
             {title && <h2>{title}</h2>}
             {lead && <p className="lead">{lead}</p>}

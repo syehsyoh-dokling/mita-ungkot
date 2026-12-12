@@ -4,7 +4,8 @@ import { api } from "../api";
 import { Icon, IconTile, Screen } from "../brand";
 import { ErrorNote } from "../components";
 import { bearingDeg, compassPoint, haversineKm } from "../geo";
-import { useI18n } from "../i18n";
+import { useI18n, type Key } from "../i18n";
+import { code, compass, fishList, fishName, locale, missionName, wording } from "../names";
 import { enqueue, loadPackage, loadQueue, markDone, packageExpired, removeFromQueue, stopsOf, waypointsOf } from "../offline";
 import { SeaMap } from "../SeaMap";
 import { useSession } from "../state";
@@ -28,8 +29,8 @@ export function Navigate() {
   const [fish, setFish] = useState("");
   const [notes, setNotes] = useState("");
   const [arrivedAt, setArrivedAt] = useState<Date | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [done, setMsg] = useState<[Key, Record<string, number>?] | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [ack, setAck] = useState<Record<number, boolean>>({});
   const [decisionNote, setDecisionNote] = useState("");
   const watch = useRef<number | null>(null);
@@ -44,6 +45,7 @@ export function Navigate() {
     return () => { if (watch.current !== null) navigator.geolocation.clearWatch(watch.current); };
   }, []);
 
+  const msg = done && t(done[0], done[1]);
   const points = useMemo(() => (pkg ? waypointsOf(pkg) : []), [pkg]);
   const expired = pkg ? packageExpired(pkg) : null;
 
@@ -57,7 +59,7 @@ export function Navigate() {
 
   const ev = pkg.outcome.evidence;
   const rec = ev.candidates.find((c) => c.id === ev.recommended_id);
-  const zoneName = rec ? rec.species.map((s) => ev.species_names[s] ?? s).join(", ") : "";
+  const zoneFish = rec ? fishList(rec.species, t, ev.species_names) : "";
   const n = points.length;
   const last = index >= n - 1;
   const from: Position = fix ?? ev.origin;
@@ -65,8 +67,9 @@ export function Navigate() {
   const labelOf = (i: number) => {
     const s = stopAt.get(i);
     if (!s) return `${t("pointWord")} ${i + 1} — ${t("viaPoint")}`;
-    const names = (ev.itinerary?.stops.find((x) => x.id === s.id)?.species ?? rec?.species ?? []).map((x) => ev.species_names[x] ?? x).join(", ");
-    return s.of > 1 ? `${t("pointWord")} ${i + 1} — ${t("stopLabel", { n: s.n, of: s.of })} ${names}` : `${t("pointWord")} ${i + 1} — ${zoneName || t("fishingZone")}`;
+    const names = (ev.itinerary?.stops.find((x) => x.id === s.id)?.species ?? rec?.species ?? []);
+    const fishNames = fishList(names, t, ev.species_names);
+    return s.of > 1 ? `${t("pointWord")} ${i + 1} — ${t("stopLabel", { n: s.n, of: s.of })} ${fishNames}` : `${t("pointWord")} ${i + 1} — ${zoneFish || t("fishingZone")}`;
   };
   const dist = (i: number, base: Position = from) => haversineKm(base.lat, base.lon, points[i][0], points[i][1]);
   const bearing = (i: number) => bearingDeg(from.lat, from.lon, points[i][0], points[i][1]);
@@ -75,7 +78,7 @@ export function Navigate() {
   const brg = bearing(index);
   const refresh = () => setQueue(loadQueue());
   const fmt = (x: number) => x.toFixed(1).replace(".", lang === "id" ? "," : ".");
-  const clock = (d: Date) => d.toLocaleTimeString(lang === "id" ? "id-ID" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+  const clock = (d: Date) => d.toLocaleTimeString(locale(lang), { hour: "2-digit", minute: "2-digit" });
 
   const map = (
     <SeaMap bbox={pkg.pack.bbox} land={pkg.basemap} origin={ev.origin} candidates={ev.candidates} recommendedId={ev.recommended_id} vessel={fix} next={target ?? null} />
@@ -87,7 +90,7 @@ export function Navigate() {
     </div>
   );
 
-  const caveats = pkg.outcome.answer?.caveats ?? [];
+  const { caveats } = wording(pkg.outcome, pkg.mission.request.lang, lang, t);
   const planSaysGo = pkg.outcome.answer?.decision === "go";
   const allAcknowledged = caveats.every((_, i) => ack[i]);
   const record = (approved: boolean) => enqueue({
@@ -105,10 +108,10 @@ export function Navigate() {
   const logCatch = (e: React.FormEvent) => {
     e.preventDefault();
     const weight = parseFloat(kg.replace(",", "."));
-    if (!(weight > 0)) { setError(t("enterWeight")); return; }
+    if (!(weight > 0)) { setError("enterWeight"); return; }
     setError(null);
     enqueue({ kind: "catch", mission_id: pkg.mission.id, payload: { weight_kg: weight, species: fish || undefined, notes: notes || undefined, point: index, fix } });
-    setKg(""); setFish(""); setNotes(""); refresh(); setMsg(t("savedOffline"));
+    setKg(""); setFish(""); setNotes(""); refresh(); setMsg(["savedOffline"]);
   };
   const sync = async () => {
     setError(null); setMsg(null);
@@ -116,10 +119,10 @@ export function Navigate() {
       const res = await api.syncTrips(queue);
       removeFromQueue(queue.map((q) => q.id));
       markDone(pkg.mission.id);
-      setMsg(t("syncOk", { n: res.received, d: res.duplicates }));
+      setMsg(["syncOk", { n: res.received, d: res.duplicates }]);
       refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(e);
     }
   };
   const kindLabel = (k: TripEvent["kind"]) => (k === "catch" ? t("kindCatch") : k === "arrival" ? t("kindArrival") : k === "departure" ? t("kindDeparture") : k === "return" ? t("kindReturn") : t("kindNote"));
@@ -129,17 +132,17 @@ export function Navigate() {
   if (view === "start") {
     return (
       <Screen title={t("startNavTitle")} back={() => go("/missions")}>
-        {expired && <p className="error" role="alert">{t("packageOld", { layer: expired })}</p>}
+        {expired && <p className="error" role="alert">{t("packageOld", { layer: code(t, "layer", expired) })}</p>}
         <div className="grid-2">
           <div className="card">{map}</div>
           <div className="card">
             <div className="item" style={{ borderBottom: 0 }}>
               <IconTile name="fish" />
-              <div className="grow"><h3>{pkg.mission.name}</h3>{status}</div>
+              <div className="grow"><h3>{missionName(pkg.mission.name, t)}</h3>{status}</div>
             </div>
             <div className="pick-row on" onClick={() => setView("active")}>
               <IconTile name="gps" />
-              <div className="grow"><b>{labelOf(index)}</b><span className="muted small"><Icon name="pin" size={14} /> {fmt(km)} km · {t("bearing")} {Math.round(brg)}° ({compassPoint(brg)})</span></div>
+              <div className="grow"><b>{labelOf(index)}</b><span className="muted small"><Icon name="pin" size={14} /> {fmt(km)} km · {t("bearing")} {Math.round(brg)}° ({compass(compassPoint(brg), t)})</span></div>
               <Icon name="chevron" />
             </div>
             <button className="secondary" onClick={() => { setPickIndex(index); setView("pick"); }}><Icon name="layers" size={18} /> {t("chooseOther")}</button>
@@ -167,14 +170,14 @@ export function Navigate() {
     return (
       <Screen title={t("gpsNavTitle")}>
         {status}
-        {expired && <p className="error" role="alert">{t("packageOld", { layer: expired })}</p>}
+        {expired && <p className="error" role="alert">{t("packageOld", { layer: code(t, "layer", expired) })}</p>}
         <div className="grid-2">
           <div className="card">{map}</div>
           <div className="card" style={{ background: "transparent", border: 0, boxShadow: "none", padding: 0 }}>
             <p style={{ textAlign: "center", margin: 0 }}><span className="pill teal">{t("pointOf", { i: index + 1, n })}</span></p>
             <div className="metrics">
               <div><small><Icon name="pin" size={14} /> {t("distLabel")}</small><b>{fmt(km)}</b> <small>km</small></div>
-              <div><small><Icon name="navigate" size={14} /> {t("bearing")}</small><b>{Math.round(brg)}°</b> <small>{compassPoint(brg)}</small></div>
+              <div><small><Icon name="navigate" size={14} /> {t("bearing")}</small><b>{Math.round(brg)}°</b> <small>{compass(compassPoint(brg), t)}</small></div>
               <div><small><Icon name="gps" size={14} /> {t("speedLabel")}</small><b>{speed !== null && speed >= 0 ? fmt(speed * KNOT) : "—"}</b> <small>{t("knots")}</small></div>
             </div>
             {!fix && <p className="muted small" style={{ textAlign: "center" }}>{t("distanceFromOrigin")}</p>}
@@ -251,7 +254,7 @@ export function Navigate() {
             <div className="field"><Icon name="pin" /><input readOnly value={`${labelOf(index)}  ·  ${target[0].toFixed(4)}, ${target[1].toFixed(4)}`} /></div>
           </label>
           <label>{t("fishType")}
-            <div className="field"><Icon name="fish" /><select value={fish} onChange={(e) => setFish(e.target.value)}><option value="">{t("chooseFish")}</option>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select></div>
+            <div className="field"><Icon name="fish" /><select value={fish} onChange={(e) => setFish(e.target.value)}><option value="">{t("chooseFish")}</option>{options.map((o) => <option key={o} value={o}>{fishName(Object.keys(ev.species_names).find((id) => ev.species_names[id] === o) ?? "", t, o)}</option>)}</select></div>
           </label>
           <label>{t("weightKg")}
             <div className="field"><Icon name="scale" /><input inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} placeholder={t("enterWeight")} /></div>
@@ -271,7 +274,7 @@ export function Navigate() {
     <Screen title={t("syncTitle")} lead={t("syncLead")} back={() => setView("active")}>
       <div className="card tint item" style={{ borderBottom: 0 }}>
         <IconTile name="note" />
-        <div><h3>{t("recordsReady", { n: queue.length })}</h3><span className="muted small">{t("missionLabel")}: {pkg.mission.name}</span></div>
+        <div><h3>{t("recordsReady", { n: queue.length })}</h3><span className="muted small">{t("missionLabel")}: {missionName(pkg.mission.name, t)}</span></div>
       </div>
       <div className="card">
         <h3>{t("recordList")}</h3>
@@ -280,7 +283,7 @@ export function Navigate() {
           <div className="item" key={q.id}>
             <IconTile name={kindIcon(q.kind)} />
             <div className="grow"><b>{t("setWord")} {i + 1} — {kindLabel(q.kind)}</b>
-              <span className="muted small"><Icon name="calendar" size={13} /> {new Date(q.recorded_at).toLocaleString(lang === "id" ? "id-ID" : "en-GB")}</span></div>
+              <span className="muted small"><Icon name="calendar" size={13} /> {new Date(q.recorded_at).toLocaleString(locale(lang))}</span></div>
             <span className="pill on"><span className="dot" />{t("readyToSend")}</span>
           </div>
         ))}

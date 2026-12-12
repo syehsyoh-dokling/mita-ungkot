@@ -3,22 +3,21 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
+import { code, num, when, zoneName } from "../names";
 import { useSession } from "../state";
 import type { HistoryItem } from "../types";
 
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
 function Entry({ item, onChanged }: { item: HistoryItem; onChanged: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [full, setFull] = useState<Record<string, unknown> | null>(null);
   const [text, setText] = useState("");
   const [tags, setTags] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const toggle = async () => {
     setOpen(!open);
     if (!open && !full) {
-      try { setFull((await api.historyEntry(item.id)).outcome); } catch (e) { setError(msg(e)); }
+      try { setFull((await api.historyEntry(item.id)).outcome); } catch (e) { setError(e); }
     }
   };
   const add = async (e: React.FormEvent) => {
@@ -26,20 +25,20 @@ function Entry({ item, onChanged }: { item: HistoryItem; onChanged: () => void }
     try {
       await api.addContext(item.id, text, tags.split(",").map((x) => x.trim()).filter(Boolean));
       setText(""); setTags(""); onChanged();
-    } catch (err) { setError(msg(err)); }
+    } catch (err) { setError(err); }
   };
   const o = item.request.origin;
-  const stale = Object.entries(item.data_state).map(([k, v]) => `${k}: ${v.age_days ?? "?"} d`).join(" · ");
+  const stale = Object.entries(item.data_state).map(([k, v]) => `${code(t, "layer", k)}: ${v.age_days === undefined ? "?" : num(v.age_days, lang, 1)} ${t("days")}`).join(" · ");
   return (
     <div className="card">
       <div className="item">
         <div className="grow">
-          <b>{new Date(item.created_at).toLocaleString()}</b>
-          <span className="muted small"> {o ? `${o.lat.toFixed(3)}, ${o.lon.toFixed(3)}` : ""} · {item.source}</span>
+          <b>{when(item.created_at, lang)}</b>
+          <span className="muted small"> {o ? `${o.lat.toFixed(3)}, ${o.lon.toFixed(3)}` : ""} · {code(t, "src", item.source)}</span>
           <div className="chips">
-            <span className={`pill ${item.decision === "go" ? "on" : "off"}`}>{item.decision ?? item.status}</span>
-            {item.zone_id && <span className="pill">{item.zone_id}</span>}
-            {item.verification?.status && <span className="pill">{item.verification.status}</span>}
+            <span className={`pill ${item.decision === "go" ? "on" : "off"}`}>{code(t, "st", item.decision ?? item.status)}</span>
+            {item.zone_id && <span className="pill">{zoneName(item.zone_id, t)}</span>}
+            {item.verification?.status && <span className="pill">{code(t, "st", item.verification.status)}</span>}
           </div>
         </div>
         <button className="secondary" onClick={toggle}>{open ? t("historyHide") : t("historyOpen")}</button>
@@ -79,8 +78,8 @@ export function History() {
   const { user } = useSession();
   const [items, setItems] = useState<HistoryItem[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const load = () => { api.history(50).then((p) => { setItems(p.items); setTotal(p.total); }).catch((e) => setError(msg(e))); };
+  const [error, setError] = useState<unknown>(null);
+  const load = () => { api.history(50).then((p) => { setItems(p.items); setTotal(p.total); }).catch(setError); };
   useEffect(() => { if (user) load(); }, [user]);
   if (!user) return <section className="screen"><div className="card"><Link to="/account">{t("signIn")}</Link></div></section>;
   return (

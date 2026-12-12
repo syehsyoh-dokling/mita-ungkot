@@ -6,6 +6,7 @@ import { Icon } from "../brand";
 import { haversineKm } from "../geo";
 import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
+import { errorText, fishList, fishName, locale, portName, regionName, vesselName } from "../names";
 import { contains, regionFor } from "../region";
 import { useSession } from "../state";
 import type { AdviceBody, GeoJSON, Lang, Outcome, PackSummary, Port, Position, RegionAt } from "../types";
@@ -48,16 +49,15 @@ function ask(body: AdviceBody): Promise<Outcome> {
 }
 
 function coordinates(p: Position, lang: Lang) {
-  const number = (v: number) => Math.abs(v).toLocaleString(lang === "id" ? "id-ID" : "en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const number = (v: number) => Math.abs(v).toLocaleString(locale(lang), { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   const [north, south, east, west] = lang === "id" ? ["LU", "LS", "BT", "BB"] : ["N", "S", "E", "W"];
   return `${number(p.lat)}° ${p.lat >= 0 ? north : south}, ${number(p.lon)}° ${p.lon >= 0 ? east : west}`;
 }
 
-const kilometres = (km: number, lang: Lang) => `${km.toLocaleString(lang === "id" ? "id-ID" : "en-US", { maximumFractionDigits: km < 10 ? 1 : 0 })} km`;
-const portName = (p: Port) => p.name.split(",")[0];
+const kilometres = (km: number, lang: Lang) => `${km.toLocaleString(locale(lang), { maximumFractionDigits: km < 10 ? 1 : 0 })} km`;
 
 /** Zones of several species can sit on the same water: show each place once. */
-function pinsFrom(outcome: Outcome, label: (n: number) => string): Pin[] {
+function pinsFrom(outcome: Outcome, label: (n: number) => string, fishOf: (ids: string[]) => string): Pin[] {
   const ev = outcome.evidence;
   const open = outcome.status === "answered" && outcome.answer?.decision === "go";
   const ranked = [...ev.candidates].sort((a, b) =>
@@ -67,7 +67,7 @@ function pinsFrom(outcome: Outcome, label: (n: number) => string): Pin[] {
   let n = 0;
   return places.map((c) => {
     const ok = open && c.feasible;
-    const fish = c.species.map((s) => ev.species_names[s] ?? s).join(", ");
+    const fish = fishOf(c.species);
     if (ok) n++;
     return { lat: c.lat, lon: c.lon, ok, main: ok && c.id === ev.recommended_id, n: ok ? n : undefined, label: ok ? label(n) : "", title: `${ok ? label(n) + ": " : ""}${fish}` };
   });
@@ -85,7 +85,7 @@ export function Plan() {
   const [form, setForm] = useState({ ...memo });
   const [busy, setBusy] = useState(pending !== null);
   const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const { fix, choice, manual, region, vessel, species, day, date, time, hours, radius, stops } = form;
   const pack = regionFor(packs, region, fix);
   const departDate = dateOf(day, date);
@@ -144,7 +144,7 @@ export function Plan() {
         if (seq !== latest) return;
         pending = null;
         setBusy(false);
-        setError(err instanceof ApiError && err.status === 0 ? "offline" : err instanceof Error ? err.message : String(err));
+        setError(err);
       },
     );
   }, [setLast]);
@@ -225,14 +225,15 @@ export function Plan() {
   const changed = !!answer && !!current && same(current) !== same(answer.request);
   const picked = answer?.outcome.departure_choice;
   const asked: AdviceBody | null = answer && picked ? { ...answer.request, depart_time: picked.chosen, depart_candidates: undefined } : answer?.request ?? null;
-  const clock = (iso: string) => new Date(iso).toLocaleString(lang === "id" ? "id-ID" : "en-US", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const clock = (iso: string) => new Date(iso).toLocaleString(locale(lang), { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const shownRadius = answer?.request.radius_km ?? radius;
-  const pins = answer ? pinsFrom(answer.outcome, (n) => t("fishPoint", { n })) : [];
+  const pins = answer ? pinsFrom(answer.outcome, (n) => t("fishPoint", { n }), (ids) => fishList(ids, t, answer.outcome.evidence.species_names)) : [];
   const found = pins.filter((p) => p.ok).length;
-  const refused = answer?.outcome.status === "refused";
+  const offline = error instanceof ApiError && error.status === 0;
   const center = origin ?? (listed[0] ? { lat: listed[0].lat, lon: listed[0].lon } : null);
   const chosenPort = choice?.kind === "custom" ? null : ports.find((p) => p.id === choice?.id) ?? listed[0];
-  const vesselName = ref?.vessels.find((v) => v.id === vessel)?.name_id;
+  const boat = ref?.vessels.find((v) => v.id === vessel);
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const toggle = (id: string) => update({ species: species.includes(id) ? species.filter((s) => s !== id) : [...species, id] });
 
   return (
@@ -248,7 +249,7 @@ export function Plan() {
 
       <div className="h-grid">
         <div className="h-col">
-          <div className="h-when">
+          <div className="h-when" id="when">
             <h2>{t("whenTitle")}</h2>
             <div className="h-card">
               <h3><Icon name="calendar" />{t("departPlan")}</h3>
@@ -271,6 +272,7 @@ export function Plan() {
               {picked && asked?.depart_time && (
                 <p className="h-hint" role="status">{t(picked.safe_zone ? "timePicked" : "timeNoneSafe", { at: clock(asked.depart_time), n: picked.considered })}</p>
               )}
+              {changed && !busy && <button type="button" className="h-again h-changed" onClick={() => choice && search(choice)}>{t("changedAgain")}<Icon name="sync" /></button>}
             </div>
           </div>
 
@@ -284,13 +286,13 @@ export function Plan() {
             {gps === "denied" && <p className="h-warn" role="alert">{t("gpsDenied")}</p>}
             {here?.status === "building" && <p className="h-hint" role="status">{t("regionBuilding")}</p>}
             {here?.status === "unavailable" && here.reason && <p className="h-warn">{t(here.reason === "daily_limit" ? "regionLimit" : "regionNone")}</p>}
-            {outside && here?.status !== "building" && <p className="h-warn">{t("outsidePack", { name: pack.name })}</p>}
+            {outside && here?.status !== "building" && <p className="h-warn">{t("outsidePack", { name: regionName(pack, t, lang) })}</p>}
             {packs.length > 1 && (
               <label className="h-region">
                 <span>{t("regionLabel")}</span>
                 <select value={region} onChange={(e) => { latest++; pending = null; setBusy(false); setLast(null); update({ region: e.target.value, choice: null, species: [] }); }}>
                   <option value="">{t("regionAuto")}</option>
-                  {packs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  {packs.map((p) => <option key={p.id} value={p.id}>{regionName(p, t, lang)}</option>)}
                 </select>
               </label>
             )}
@@ -304,7 +306,7 @@ export function Plan() {
             {showPorts && listed.map((p) => (
               <label key={p.id} className={choice?.kind === "port" && choice.id === p.id ? "on" : ""}>
                 <input type="radio" name="tpi" checked={choice?.kind === "port" && choice.id === p.id} onChange={() => search({ kind: "port", id: p.id })} />
-                <b>{portName(p)}</b>{p.km !== null && <span aria-live="polite">• {kilometres(p.km, lang)}</span>}
+                <b>{portName(p, lang)}</b>{p.km !== null && <span aria-live="polite">• {kilometres(p.km, lang)}</span>}
               </label>
             ))}
             {loadError && (
@@ -312,23 +314,60 @@ export function Plan() {
             )}
           </fieldset>
 
+        </div>
+
+        <div className="h-col">
+          {!choice && <p className="h-box h-wait">{t(fix ? "pickTpi" : "waitGpsFirst")}</p>}
+          {choice && <div className="h-card h-zones" id="fishmap" aria-busy={busy}>
+            <h2><Icon name="fish" />{t(choice?.kind === "custom" ? "zonesTitleCustom" : "zonesTitle")}</h2>
+            <div className="h-mapbox">
+              {center && (
+                <HomeMap land={land} center={center} radiusKm={shownRadius} radiusText={t("radiusBadge", { r: shownRadius })} pins={pins}
+                  centerIsPort={choice?.kind !== "custom"} centerLabel={choice?.kind === "custom" ? t("chosenPoint") : chosenPort ? portName(chosenPort, lang) : ""} />
+              )}
+              {busy && (
+                <div className="h-loading" role="status">
+                  <div className="spinner" /><b>{t("searching")}</b><span>{t("searchingNote")}</span>
+                </div>
+              )}
+            </div>
+            {pins.length > 0 && <p className="h-hint">{t("mapHint")}{pack && pack.id !== "id-aceh" && ` ${t("mapHintNew")}`}</p>}
+
+            {!busy && !!error && (
+              <div className="h-box bad" role="alert">
+                <Icon name={offline ? "wifioff" : "warn"} />
+                <div>
+                  <b>{errorText(error, t)}</b>
+                  {(offline || !online) && <p>{t("offlineAdvice")} <Link to="/missions">{t("openSaved")}</Link></p>}
+                </div>
+              </div>
+            )}
+            {!busy && choice && !answer && <button type="button" className="h-again" onClick={() => search(choice)}>{t("again")}<Icon name="arrow" /></button>}
+          </div>}
+
+          {answer && (
+            <Result outcome={answer.outcome} request={asked ?? answer.request} places={pins.length} visit={found} radiusKm={shownRadius}
+              onOtherTime={() => { scrollTo("when"); document.querySelector<HTMLButtonElement>(".h-days button.on")?.focus({ preventScroll: true }); }}
+              onSeeMap={() => scrollTo("fishmap")} />
+          )}
+
           <details className="h-card h-settings">
             <summary>
               <Icon name="boat" />
-              <span><b>{t("tripSettings")}</b><small>{[vesselName, `${radius} km`, t("stopsShort", { n: stops })].filter(Boolean).join(" · ")}</small></span>
+              <span><b>{t("tripSettings")}</b><small>{[boat && vesselName(boat, t), t("radiusBadge", { r: radius }), t("stopsShort", { n: stops })].filter(Boolean).join(" · ")}</small></span>
               <Icon name="chevron" className="h-turn" />
             </summary>
             <form onSubmit={(e) => { e.preventDefault(); if (choice) search(choice); }}>
               <label>{t("vessel")}
                 <select value={vessel} onChange={(e) => update({ vessel: e.target.value })}>
-                  {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{v.name_id} · {v.tank_l} L</option>)}
+                  {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{vesselName(v, t)} · {v.tank_l} L</option>)}
                 </select>
               </label>
               <fieldset><legend>{t("species")}</legend>
                 <div className="chips">
                   {(ref?.species ?? []).map((s) => (
                     <button key={s.id} type="button" className={`chip pick ${species.includes(s.id) ? "on" : ""}`} aria-pressed={species.includes(s.id)} onClick={() => toggle(s.id)}>
-                      {lang === "id" ? s.name_id.split(" (")[0] : s.name_en}
+                      {fishName(s.id, t, lang === "id" ? s.name_id : s.name_en)}
                     </button>
                   ))}
                 </div>
@@ -358,61 +397,6 @@ export function Plan() {
               <button className="h-again" disabled={!choice || busy}>{t("again")}<Icon name="arrow" /></button>
             </form>
           </details>
-        </div>
-
-        <div className="h-col">
-          {!choice && <p className="h-box h-wait">{t(fix ? "pickTpi" : "waitGpsFirst")}</p>}
-          {choice && <div className="h-card h-zones" aria-busy={busy}>
-            <h2><Icon name="fish" />{t(choice?.kind === "custom" ? "zonesTitleCustom" : "zonesTitle")}</h2>
-            <div className="h-mapbox">
-              {center && (
-                <HomeMap land={land} center={center} radiusKm={shownRadius} radiusText={t("radiusBadge", { r: shownRadius })} pins={pins}
-                  centerIsPort={choice?.kind !== "custom"} centerLabel={choice?.kind === "custom" ? t("chosenPoint") : chosenPort ? portName(chosenPort) : ""} />
-              )}
-              {busy && (
-                <div className="h-loading" role="status">
-                  <div className="spinner" /><b>{t("searching")}</b><span>{t("searchingNote")}</span>
-                </div>
-              )}
-            </div>
-
-            {!busy && error && (
-              <div className="h-box bad" role="alert">
-                <Icon name={error === "offline" ? "wifioff" : "warn"} />
-                <div>
-                  <b>{error === "offline" ? t("noteApi") : error}</b>
-                  {(error === "offline" || !online) && <p>{t("offlineAdvice")} <Link to="/missions">{t("openSaved")}</Link></p>}
-                </div>
-              </div>
-            )}
-            {!busy && choice && !answer && <button type="button" className="h-again" onClick={() => search(choice)}>{t("again")}<Icon name="arrow" /></button>}
-
-            {answer && found > 0 && (
-              <>
-                <p className="h-box ok" role="status"><span className="h-tick"><Icon name="check" size={18} /></span><b>{t("found", { n: found, r: shownRadius })}</b></p>
-                <p className="h-hint">{t("foundNote")}{pins.length > found && ` ${t("greyNote")}`}{pack && pack.id !== "id-aceh" && ` ${t("unvalidatedNote")}`}</p>
-              </>
-            )}
-            {answer && refused && (
-              <div className="h-box bad" role="alert">
-                <Icon name="warn" />
-                <div><b>{t("refused")}</b><p>{answer.outcome.refusal?.message}</p></div>
-              </div>
-            )}
-            {answer && !refused && found === 0 && (
-              <div className="h-box info" role="status">
-                <Icon name="info" />
-                <div>
-                  <b>{t(pins.length ? "noneSafeTitle" : "noResultTitle")}</b>
-                  <p>{pins.length ? t("noneSafe", { n: pins.length }) : t("noneInRadius", { r: shownRadius })}</p>
-                  {answer.outcome.evidence.blockers?.map((b) => <p key={b.code}>{b.message}</p>)}
-                </div>
-              </div>
-            )}
-            {changed && !busy && <button type="button" className="h-again" onClick={() => choice && search(choice)}>{t("changedAgain")}<Icon name="sync" /></button>}
-          </div>}
-
-          {answer && pack && <Result pack={pack} outcome={answer.outcome} request={asked ?? answer.request} hideMap />}
         </div>
       </div>
     </section>

@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Icon } from "../brand";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
+import { fishList, locale, missionName } from "../names";
 import { doneIds, loadPackage, packageExpired } from "../offline";
 import { useSession } from "../state";
 import type { Mission } from "../types";
@@ -16,11 +17,11 @@ export function Missions() {
   const go = useNavigate();
   const [items, setItems] = useState<Mission[]>([]);
   const [tab, setTab] = useState<Tab>("active");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const pkg = loadPackage();
   const done = doneIds();
 
-  const load = useCallback(() => { api.missions().then(setItems).catch((e) => setError(String(e.message ?? e))); }, []);
+  const load = useCallback(() => { api.missions().then(setItems).catch(setError); }, []);
   useEffect(() => { if (user) load(); }, [user, load]);
 
   if (!user) return <div className="card tint">{t("signInNeeded")} → <Link to="/account">{t("navAccount")}</Link></div>;
@@ -29,9 +30,9 @@ export function Missions() {
   const shown = items.filter((m) => (tab === "active" ? isActive(m) : tab === "done" ? done.includes(m.id) : !isActive(m) && !done.includes(m.id)));
   const remove = async (id: string) => {
     setError(null);
-    try { await api.deleteMission(id); load(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); }
+    try { await api.deleteMission(id); load(); } catch (e) { setError(e); }
   };
-  const today = new Date().toLocaleDateString(lang === "id" ? "id-ID" : "en-GB", { weekday: "long", day: "numeric", month: "short" });
+  const today = new Date().toLocaleDateString(locale(lang), { weekday: "long", day: "numeric", month: "short" });
   const waypoints = (m: Mission) => m.outcome?.evidence.candidates.find((c) => c.id === m.outcome?.evidence.recommended_id)?.route?.waypoints.length;
 
   return (
@@ -53,13 +54,13 @@ export function Missions() {
           const stored = pkg?.mission.id === m.id;
           const expired = stored && pkg ? packageExpired(pkg) : null;
           const rec = m.outcome?.evidence.candidates.find((c) => c.id === m.outcome?.evidence.recommended_id);
-          const species = rec ? rec.species.map((s) => m.outcome?.evidence.species_names[s] ?? s).join(", ") : "—";
+          const species = rec ? fishList(rec.species, t, m.outcome?.evidence.species_names) : "—";
           return (
             <article className="card" key={m.id}>
               <div className="item" style={{ borderBottom: 0, alignItems: "flex-start" }}>
                 <span className="tile teal"><Icon name="fish" size={30} /></span>
                 <div className="grow">
-                  <h3>{m.name}</h3>
+                  <h3>{missionName(m.name, t)}</h3>
                   <p className="muted small" style={{ margin: "2px 0" }}>{t("targetLabel")}: {species}</p>
                   <p className="muted small" style={{ margin: "2px 0" }}><Icon name="pin" size={14} /> {t("waypointsLabel", { n: waypoints(m) ?? 0 })}</p>
                   {stored && (expired

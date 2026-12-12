@@ -33,6 +33,24 @@ export function Providers({ children }: { children: ReactNode }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // the browser words its own "please fill in this field" bubbles in its own language: say them in the screen's
+  useEffect(() => {
+    const invalid = (e: Event) => {
+      const field = e.target as HTMLInputElement;
+      field.setCustomValidity("");
+      const v = field.validity;
+      if (!v.valid) field.setCustomValidity(translate(lang, v.valueMissing ? "valRequired" : v.typeMismatch ? "valEmail" : v.tooShort ? "valShort" : "valRange", { n: field.minLength }));
+    };
+    const reset = (e: Event) => (e.target as HTMLInputElement).setCustomValidity?.("");
+    document.addEventListener("invalid", invalid, true);
+    document.addEventListener("input", reset, true);
+    return () => {
+      document.removeEventListener("invalid", invalid, true);
+      document.removeEventListener("input", reset, true);
+      document.querySelectorAll<HTMLInputElement>("input, select, textarea").forEach((f) => f.setCustomValidity(""));
+    };
+  }, [lang]);
+
   useEffect(() => {
     const up = () => setOnline(true);
     const down = () => setOnline(false);

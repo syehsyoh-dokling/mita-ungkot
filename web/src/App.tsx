@@ -67,7 +67,7 @@ function FisherApp() {
         </Routes>
         {pathname !== "/" && <SeaFooter />}
       </main>
-      <nav className="tabbar" aria-label="main">
+      <nav className="tabbar" aria-label={t("navMain")}>
         {tabs.map(([to, key, icon]) => (
           <NavLink key={to} to={to} end={to === "/"}><Icon name={icon} size={22} />{t(key)}</NavLink>
         ))}

@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Icon, IconTile, Screen } from "../brand";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
+import { code, missionName, when, zoneName } from "../names";
 import { compareUpdate, loadBasemapCache, loadPackage, packageExpired, saveBasemapCache, savePackage, waypointsOf, type UpdateReport } from "../offline";
 import type { Mission, OfflinePackage, PackSummary } from "../types";
 
@@ -11,7 +12,7 @@ const kb = (v: unknown) => `${Math.max(1, Math.round(JSON.stringify(v ?? null).l
 
 /** Prepare the offline package for one saved plan: choose, build with real progress, then verify what is on the device. */
 export function Offline() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const go = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("m");
@@ -19,14 +20,14 @@ export function Offline() {
   const [stage, setStage] = useState<"choose" | "build" | "verify">(id ? "choose" : "verify");
   const [step, setStep] = useState(0);
   const [pkg, setPkg] = useState<OfflinePackage | null>(loadPackage);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [gps, setGps] = useState<"ready" | "test" | "denied">("test");
   const [latest, setLatest] = useState<PackSummary | null>(null);
   const [report, setReport] = useState<UpdateReport | null>(null);
   const [movedKm, setMovedKm] = useState<number | null>(null);
 
   useEffect(() => {
-    if (id) api.missions().then((all) => setMission(all.find((m) => m.id === id) ?? null)).catch((e) => setError(String(e.message ?? e)));
+    if (id) api.missions().then((all) => setMission(all.find((m) => m.id === id) ?? null)).catch(setError);
   }, [id]);
   useEffect(() => {
     api.packs().then((p) => setLatest(p[0] ?? null)).catch(() => undefined);
@@ -67,7 +68,7 @@ export function Offline() {
       savePackage(built); setPkg(built); setReport(compareUpdate(before, built, reused)); setStep(3);
       setTimeout(() => setStage("verify"), 500);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e)); setStage("choose");
+      setError(e); setStage("choose");
     }
   };
 
@@ -88,7 +89,7 @@ export function Offline() {
       <Screen title={t("prepTitle")} lead={t("prepLead")} back={() => go("/missions")}>
         <div className="card tint item" style={{ borderBottom: 0 }}>
           <IconTile name="fish" tone="navy" />
-          <div className="grow"><b>{mission?.name ?? "…"}</b><span className="muted small">{t("waypointsLabel", { n: mission?.outcome?.evidence.candidates.find((c) => c.id === mission.outcome?.evidence.recommended_id)?.route?.waypoints.length ?? 0 })}</span></div>
+          <div className="grow"><b>{mission ? missionName(mission.name, t) : "…"}</b><span className="muted small">{t("waypointsLabel", { n: mission?.outcome?.evidence.candidates.find((c) => c.id === mission.outcome?.evidence.recommended_id)?.route?.waypoints.length ?? 0 })}</span></div>
         </div>
         <div className="card">
           <h3>{t("includedData")}</h3>
@@ -97,7 +98,7 @@ export function Offline() {
           ))}
           <p className="muted small"><Icon name="info" size={16} /> {t("prepNote")}</p>
           {pkg && pkg.mission.id === id && (
-            <p className="muted small"><Icon name="check" size={16} /> {t("haveForPlace", { when: new Date(pkg.created_at).toLocaleString() })}{latest && Object.entries(latest.layers).every(([k, l]) => pkg.pack.layers[k]?.time_end === l.time_end) ? ` ${t("upToDate")}` : ""}</p>
+            <p className="muted small"><Icon name="check" size={16} /> {t("haveForPlace", { when: when(pkg.created_at, lang) })}{latest && Object.entries(latest.layers).every(([k, l]) => pkg.pack.layers[k]?.time_end === l.time_end) ? ` ${t("upToDate")}` : ""}</p>
           )}
           {movedKm !== null && movedKm > 5 && (
             <div className="card tint">
@@ -119,7 +120,7 @@ export function Offline() {
         <div className="card">
           <div className="item" style={{ borderBottom: 0 }}>
             <div className="ring" style={{ ["--p" as string]: pct }}><span>{pct}%</span></div>
-            <div className="grow"><b>{mission?.name}</b><span className="muted small">{steps[Math.min(step, 2)]}</span></div>
+            <div className="grow"><b>{mission && missionName(mission.name, t)}</b><span className="muted small">{steps[Math.min(step, 2)]}</span></div>
           </div>
           {steps.map((label, i) => (
             <div className="item" key={label}>
@@ -138,7 +139,7 @@ export function Offline() {
   const rows: { icon: string; label: string; ok: boolean | "info"; text: string; note?: string }[] = pkg ? [
     { icon: "map", label: t("vMap"), ok: pkg.basemap !== null, text: pkg.basemap ? t("ready") : t("notReady") },
     { icon: "layers", label: t("vSea"), ok: Object.keys(pkg.outcome.evidence.data).length > 0, text: Object.keys(pkg.outcome.evidence.data).length > 0 ? t("ready") : t("notReady") },
-    { icon: "clock", label: t("vFresh"), ok: !expired, text: expired ? t("expiredLayer", { layer: expired }) : t("ready") },
+    { icon: "clock", label: t("vFresh"), ok: !expired, text: expired ? t("expiredLayer", { layer: code(t, "layer", expired) }) : t("ready") },
     { icon: "pin", label: t("vWay"), ok: waypointsOf(pkg).length > 0, text: waypointsOf(pkg).length > 0 ? t("ready") : t("notReady") },
     { icon: "gps", label: t("vGps"), ok: gps === "ready" ? true : gps === "test" ? "info" : false, text: gps === "ready" ? t("ready") : gps === "test" ? t("readyToTest") : t("denied") },
     { icon: "download", label: t("vShell"), ok: !!navigator.serviceWorker?.controller, text: navigator.serviceWorker?.controller ? t("ready") : t("shellNotActive") },
@@ -166,8 +167,8 @@ export function Offline() {
               <h3>{t("updReport")}</h3>
               <ul className="caveats">
                 <li>{report.first ? t("updFirst") : report.basemapReused ? t("updReused") : t("updDownloaded")}</li>
-                {report.layers.map((l) => <li key={l.name}>{t("updLayer", { name: l.name, state: l.changed ? t("updNew") : t("updSame") })}</li>)}
-                {!report.first && report.zoneBefore !== report.zoneAfter && <li>{t("updZone", { a: report.zoneBefore ?? "-", b: report.zoneAfter ?? "-" })}</li>}
+                {report.layers.map((l) => <li key={l.name}>{t("updLayer", { name: code(t, "layer", l.name), state: l.changed ? t("updNew") : t("updSame") })}</li>)}
+                {!report.first && report.zoneBefore !== report.zoneAfter && <li>{t("updZone", { a: report.zoneBefore ? zoneName(report.zoneBefore, t) : "-", b: report.zoneAfter ? zoneName(report.zoneAfter, t) : "-" })}</li>}
                 <li>{t("updStops", { a: report.stopsBefore, b: report.stopsAfter, r: report.stopsRequested })}</li>
                 {report.fuelAfter !== null && <li>{t("updFuel", { a: report.fuelBefore ?? "-", b: report.fuelAfter })}</li>}
                 {report.movedKm !== null && report.movedKm > 1 && <li>{t("updMoved", { km: Math.round(report.movedKm) })}</li>}
