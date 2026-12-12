@@ -3,7 +3,7 @@ import { api } from "../api";
 import { ErrorNote } from "../components";
 import { useI18n, type Key } from "../i18n";
 import { useSession } from "../state";
-import type { AdminUser, ApiKeyRow, ArchiveStats, HistoryItem, Country, IntegrationsView, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
+import type { AdminUser, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, HistoryItem, Country, IntegrationsView, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -450,6 +450,65 @@ function ArchivePanel() {
   );
 }
 
+// ------------------------------------------------------------------ backups and baseline
+function OpsPanel() {
+  const { t } = useI18n();
+  const [backups, setBackups] = useState<BackupRow[]>([]);
+  const [state, setState] = useState<BaselineState | null>(null);
+  const [years, setYears] = useState(20);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => {
+    api.admin.backups().then(setBackups).catch((e) => setError(msg(e)));
+    api.admin.baseline().then(setState).catch((e) => setError(msg(e)));
+  }, []);
+  useEffect(load, [load]);
+  useEffect(() => {
+    if (!state?.run.running) return;
+    const id = setInterval(load, 8000);
+    return () => clearInterval(id);
+  }, [state?.run.running, load]);
+  const download = async (name: string) => {
+    try {
+      const url = URL.createObjectURL(await api.admin.downloadBackup(name));
+      const a = document.createElement("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+    } catch (e) { setError(msg(e)); }
+  };
+  const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); load(); } catch (e) { setError(msg(e)); } };
+  return (
+    <>
+      <section className="card">
+        <h3>{t("backupsTitle")}</h3>
+        <p className="muted">{t("backupsNote")}</p>
+        <button className="primary" onClick={() => act(api.admin.backupNow)}>{t("backupNow")}</button>
+        <table>
+          <tbody>{backups.map((b) => (
+            <tr key={b.name}><td><code>{b.name}</code></td><td>{(b.bytes / 1024).toFixed(0)} KiB</td><td>{new Date(b.created_at).toLocaleString()}</td><td><button className="secondary" onClick={() => download(b.name)}>{t("backupDownload")}</button></td></tr>
+          ))}</tbody>
+        </table>
+      </section>
+      <section className="card">
+        <h3>{t("baselineTitle")}</h3>
+        <p className="muted">{t("baselineNote")}</p>
+        {state && state.stored.length === 0 && <p className="muted small">{t("baselineNone")}</p>}
+        {state && state.stored.length > 0 && (
+          <table>
+            <tbody>{state.stored.map((r) => (
+              <tr key={`${r.pack}-${r.variable}`}><td>{r.pack}</td><td>{r.variable}</td><td>{r.years[0]}–{r.years[1]} ({r.year_count})</td><td>{r.valid_cells} cells</td><td className="small">{r.provider}</td></tr>
+            ))}</tbody>
+          </table>
+        )}
+        <div className="row">
+          <label>{t("baselineYears")}<input type="number" min={1} max={45} value={years} onChange={(e) => setYears(Number(e.target.value))} /></label>
+          <button className="primary" disabled={state?.run.running} onClick={() => act(() => api.admin.baselineIngest("id-aceh", years))}>{t("baselineStart")}</button>
+        </div>
+        {state?.run.running && <p className="ok-note">{t("baselineRunning")}: {state.run.variable ?? "…"} ({state.run.done.join(", ") || "—"})</p>}
+        {state && state.run.errors.length > 0 && <pre className="small" style={{ overflow: "auto", maxHeight: 160 }}>{state.run.errors.join("\n")}</pre>}
+        <ErrorNote error={error} />
+      </section>
+    </>
+  );
+}
+
 // ------------------------------------------------------------------ the two dashboards
 export function RootApp() {
   return (
@@ -460,6 +519,7 @@ export function RootApp() {
         { id: "llm", label: "tabLlm", body: <LlmPanel /> },
         { id: "integrations", label: "tabIntegrations", body: <IntegrationsPanel /> },
         { id: "keys", label: "tabApiKeys", body: <KeysPanel /> },
+        { id: "ops", label: "tabOps", body: <OpsPanel /> },
         { id: "archive", label: "tabArchive", body: <ArchivePanel /> },
         { id: "countries", label: "tabCountries", body: <CountriesPanel /> },
         { id: "users", label: "tabUsers", body: <UsersPanel /> },

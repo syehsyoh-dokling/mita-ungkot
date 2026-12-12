@@ -57,3 +57,15 @@ the evidence, and the full outcome (compressed) so any answer can be re-opened a
   `GET /admin/archive`, `GET /admin/archive/export.jsonl[?full=true]` for analysis offline. A superadmin sees only their country.
 
 The archive lives in the box's SQLite file on its persistent disk, so it survives idle stops and redeploys.
+
+## Baseline ("what is normal here this week")
+
+`GET /api/v1/baseline` lists what is stored. `GET /api/v1/baseline/{pack}/{variable}?lat=&lon=&on=YYYY-MM-DD[&value=]`
+(`variable`: `sst`, `chlorophyll`, `sea_level`) returns the usual range for the cell and week (mean, 10/50/90th percentile,
+years covered, sample count, source and licence); with `value` it also returns the z-score and `below_normal` / `normal` /
+`above_normal`. The MCP tool `baseline_lookup` does the same. See `INFRASTRUCTURE.md` for how it is built.
+
+## Backups (root)
+
+`GET/POST /api/v1/admin/backups`, `GET /api/v1/admin/backups/{name}`: list, take one now, download one. The box also takes
+one every day and keeps 14. `deploy/boxlite/pull_backup.py` copies the newest off the box.

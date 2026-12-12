@@ -45,6 +45,14 @@ class Settings(BaseSettings):
     sandbox_verify: bool = False  # run the third, sandboxed cross-check on every trip question
     public_base_url: str = "https://mitaungkot.muwahid.org"
 
+    # Backups of the SQLite file (0 = off) and the long-history baseline store.
+    backup_dir: Path | None = None  # default: a backups/ folder next to the database
+    backup_interval_sec: int = 0
+    backup_first_delay_sec: int = 300
+    backup_keep: int = 14
+    baseline_dir: Path | None = None  # default: baseline/ next to the packs folder
+    baseline_refresh_interval_sec: int = 0
+
     @property
     def llm_enabled(self) -> bool:
         return bool(self.llm_base_url and self.llm_api_key and self.llm_model)

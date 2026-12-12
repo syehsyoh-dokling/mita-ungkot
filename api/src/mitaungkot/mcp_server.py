@@ -43,6 +43,28 @@ def _archive(request: dict[str, Any], body: dict[str, Any]) -> None:
 
 
 @mcp.tool()
+def baseline_lookup(
+    variable: Literal["sst", "chlorophyll", "sea_level"],
+    lat: float,
+    lon: float,
+    date: str,
+    value: float | None = None,
+    pack: str | None = None,
+) -> dict[str, Any]:
+    """What is normal at a point for the week of a date (ISO, YYYY-MM-DD), from the stored long history (mean, 10/50/90th
+    percentile, years covered, source and licence). Give an observed value to also get its z-score and whether it is
+    below, within or above the usual range. Chlorophyll statistics are on log10 values (see `log10`)."""
+    from datetime import date as _date
+
+    from . import baseline
+
+    try:
+        return baseline.lookup(_pack(pack).id, variable, lat, lon, _date.fromisoformat(date), value)
+    except (KeyError, ValueError) as exc:
+        return {"status": "unavailable", "reason": str(exc)}
+
+
+@mcp.tool()
 def plan_trip(
     lat: float,
     lon: float,

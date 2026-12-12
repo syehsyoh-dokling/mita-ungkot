@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__
+from .. import __version__, backup, baseline
 from ..config import get_settings
 from ..connectors.service import scheduler, seed_packs
 from ..db import init_engine
@@ -27,6 +27,8 @@ from .routes_archive import history
 from .routes_connectors import reload_pack
 from .routes_connectors import router as connectors
 from .routes_marine import router as marine
+from .routes_ops import admin as ops_admin
+from .routes_ops import router as baseline_router
 from .routes_public import router as public
 
 log = logging.getLogger("mitaungkot")
@@ -63,11 +65,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if settings.secret_key.startswith("dev-only"):
         log.warning("MITA_SECRET_KEY is the development default: set a random value before exposing this service")
     refresher = asyncio.create_task(scheduler(reload_pack))
+    backups = asyncio.create_task(backup.scheduler())
+    baselines = asyncio.create_task(baseline.scheduler())
     try:
         async with app.state.mcp_app.router.lifespan_context(app.state.mcp_app):
             yield
     finally:
         refresher.cancel()
+        backups.cancel()
+        baselines.cancel()
 
 
 def create_app() -> FastAPI:
@@ -87,7 +93,7 @@ def create_app() -> FastAPI:
     async def _pack_error(_: Request, exc: PackError) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
-    for router in (public, auth, missions, trips, marine, connectors, admin, ui_public, history, archive_admin):
+    for router in (public, auth, missions, trips, marine, connectors, admin, ui_public, history, archive_admin, ops_admin, baseline_router):
         app.include_router(router, prefix="/api/v1")
 
     # remote MCP: the same tools as `mita-mcp`, served over streamable HTTP at /mcp

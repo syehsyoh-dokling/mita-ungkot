@@ -7,8 +7,8 @@ import json
 from fastapi.testclient import TestClient
 
 from mitaungkot.db import User, session_scope
-from mitaungkot.web_api import metering
 from mitaungkot.security import hash_password
+from mitaungkot.web_api import metering
 
 API = "/api/v1"
 PASSWORD = "correct-horse-1"

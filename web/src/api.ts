@@ -1,5 +1,5 @@
 import type {
-  AdminUser, AdviceBody, Country, GeoJSON, ApiKeyRow, ArchiveStats, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
+  AdminUser, AdviceBody, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
   Provider, Species, TripEvent, UiConfig, User, Vessel,
 } from "./types";
 
@@ -91,6 +91,15 @@ export const api = {
       if (!res.ok) throw new ApiError(res.status, res.statusText);
       return res.blob();
     },
+    backups: () => call<BackupRow[]>("/admin/backups"),
+    backupNow: () => post<{ name: string }>("/admin/backups"),
+    downloadBackup: async (name: string) => {
+      const res = await fetch(`${BASE}/admin/backups/${encodeURIComponent(name)}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new ApiError(res.status, res.statusText);
+      return res.blob();
+    },
+    baseline: () => call<BaselineState>("/admin/baseline"),
+    baselineIngest: (pack: string, years: number) => post<{ started: boolean }>(`/admin/baseline/${pack}/ingest?years=${years}`),
     apiKeys: () => call<ApiKeyRow[]>("/admin/api-keys"),
     createKey: (name: string, rate_per_min: number) => post<ApiKeyRow>("/admin/api-keys", { name, rate_per_min }),
     revokeKey: (id: string) => call<void>(`/admin/api-keys/${id}`, { method: "DELETE" }),

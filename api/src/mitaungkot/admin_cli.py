@@ -4,6 +4,10 @@
     mita-admin seed-demo [OUTFILE]               root + superadmin (ID) + end user with random passwords,
                                                  written to OUTFILE (default data/demo-accounts.txt, git-ignored)
 
+    mita-admin backup                            take a verified, compressed backup of the SQLite database now
+    mita-admin restore FILE [TARGET]             write a verified copy of a backup to TARGET (default: the configured database;
+                                                 stop the app first)
+
 Root cannot be created through the API: there is no sign-up path to a higher role.
 """
 
@@ -81,6 +85,16 @@ def main() -> None:
         create_root(args[1], args[2])
     elif args[:1] == ["seed-demo"]:
         seed_demo(Path(args[1]) if len(args) > 1 else REPO_ROOT / "data" / "demo-accounts.txt")
+    elif args[:1] == ["backup"]:
+        from . import backup
+
+        print(backup.create_backup())
+    elif args[:1] == ["restore"] and len(args) in (2, 3):
+        from . import backup
+        from .config import get_settings
+
+        target = Path(args[2]) if len(args) == 3 else backup.db_path(get_settings())
+        print("restored to", backup.restore_to(args[1], target))
     else:
         sys.exit(__doc__)
 

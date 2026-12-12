@@ -9,7 +9,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from .. import archive
+from .. import archive, baseline
 from ..config import get_settings
 from ..db import User
 from ..engine.pack import Pack
@@ -38,6 +38,9 @@ def advise(
     warnings = active_warnings(session, pack.id, now) if session is not None else []
     wellknown, sandbox = from_settings(get_settings())  # both None unless the operator switched them on
     body = orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox)
+    normal = baseline.context(pack.id, req.origin.lat, req.origin.lon, (req.depart_time or now).date())
+    if normal:  # what is usual here that week, from the stored long history; kept outside the verified evidence
+        body["baseline"] = normal
     if session is not None:
         body["archive_id"] = archive.record(session, source=source, request=req.engine_request(), outcome=body, user=user, api_key_id=api_key_id) or None
     return body

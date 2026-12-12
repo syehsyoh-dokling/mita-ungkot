@@ -11,7 +11,7 @@ Status as of 12 Dec 2026. "Now" is what is deployed; "Should be" is the recommen
 | Public name, TLS, edge | Cloudflare Worker `mitaungkot-proxy` on `mitaungkot.muwahid.org` | same | BoxLite custom domains need a paid plan |
 | Accounts, missions, trip logs, advice archive, API keys, settings | SQLite file on the box disk | **Postgres** once there is more than one writer or more than demo traffic; SQLite on the box stays as a cache | one disk is one failure; SQLite is fine for one process only |
 | Current data packs (about 3 MB: last days of SST, chlorophyll, forecasts) | box disk, refreshed every 6 h from NOAA ERDDAP / Open-Meteo | same | small, rebuilt from sources |
-| Long history (20 years) | not stored yet | **object storage** (Parquet/Zarr) + a small table of derived statistics in the database | see below |
+| Long history (20+ years) | **built**: raw yearly NetCDF under `state/baseline` on the box disk (about 17 MB for Aceh) + weekly statistics in the database | same until a region needs more than a few GB, then raw years move to object storage | see below |
 | Language model (wording only) | external provider chosen by root in the admin screen; key encrypted in the database | same; optional small open model served from a GPU Space | the box has no GPU |
 | Engines (route, fuel, habitat, checks) | in the repo (deterministic code) | same | they are code, not weights |
 | Model weights, if any | none in the repo | **Hugging Face Hub** (model repo, private or public) | weights are large and versioned; BoxLite is only the runtime |
@@ -19,21 +19,24 @@ Status as of 12 Dec 2026. "Now" is what is deployed; "Should be" is the recommen
 | MCP listing | Wellknown (`mita-ungkot`, live, unverified) | claim it with the owner account | |
 | Sandbox cross-check | Sandcovery trial key | same | |
 | Secrets | `.env` (laptop, git-ignored), `state/secret` on the box | a secret manager if more than one person deploys | |
-| Backups | none | nightly SQLite `.backup` copied to private object storage | the only copy of accounts and the archive is one disk |
+| Backups | **built**: nightly verified, compressed SQLite backup on the box (14 kept) + `deploy/boxlite/pull_backup.py` copies one off the box | also push the pulled copy to private object storage | an on-box copy survives mistakes and bad deploys, not the loss of the disk |
 
 ## Twenty years of reference data
 
 Goal: the engines compare today with a long baseline (is this SST or chlorophyll unusual for this cell and week?).
 Do not copy the source archives; copy **only the variables the calculation uses, for the region, at the resolution it uses**.
 
-1. Variables: SST, chlorophyll-a, sea-surface height / currents, wind, wave height and period, rain. Add a variable only when an engine reads it.
-2. Region: the active pack's bounding box (Aceh now); one folder per region.
-3. Resolution: the pack's own grid (about 0.05 degrees) at daily steps. Weekly means are enough for chlorophyll (cloud gaps).
-4. Two layers:
-   * **Raw series** as Zarr or Parquet, one file per variable and year, in object storage. For the Aceh box (about 200 x 200 cells) one variable for twenty years is roughly 0.3 to 0.6 GB compressed, so a handful of variables is a few GB.
-   * **Derived statistics** in the database: per cell, per day of year, per variable, the mean, standard deviation and 10/50/90 percentiles. That is about 366 x cells x variables rows (tens of MB) and is all the engines need at request time.
-5. Provenance: keep the source URL, fetch time and SHA-256 for every file (the `MarineSnapshot` table already does this for current data), so any number can be traced.
-6. Rebuild, do not edit: statistics are recomputed from the raw layer by a script, so a bug fix does not need a new download.
+What is built (`api/src/mitaungkot/baseline.py`, endpoints `/api/v1/baseline`, admin `/admin/baseline`, MCP tool `baseline_lookup`):
+
+1. Variables now: SST (NOAA OISST v2.1, daily from 1981), chlorophyll-a (Aqua MODIS 8-day from 2003, two ERDDAP datasets joined at March 2022), sea level anomaly (altimetry, only from 2017 in this source, so about 10 years). Wind, waves and rain are not in yet: add a variable only when an engine reads it.
+2. Region: the pack's bounding box (Aceh now), at 0.25 degrees (the 4 km chlorophyll grid is thinned to match). Measured size for Aceh: 8.9 MB (SST, 24 years) + 1.8 MB (chlorophyll) + 6.7 MB (sea level) of raw files. This is far smaller than a 0.05-degree daily copy would be (hundreds of MB per variable), and is enough for a "what is normal this week" reference.
+3. Two layers:
+   * **Raw**: one compressed NetCDF per variable and year under `baseline_dir` (`state/baseline` on the box). Safe to lose; re-downloadable.
+   * **Statistics** in the database (`baseline_stats`, `baseline_meta`): per cell and per week of the year, mean, standard deviation, 10/50/90th percentile and sample count, smoothed over the neighbouring weeks. Calculations read these with no network.
+4. Provenance: every raw year records its steps, size and SHA-256 in the metadata, with the provider, licence and dataset ids; a lookup returns them.
+5. Rebuild, do not edit: statistics are recomputed from the raw years, so a fix needs no new download. A weekly job refreshes the current year (`MITA_BASELINE_REFRESH_INTERVAL_SEC`).
+6. Use: every advice answer carries `baseline` (the usual range at the origin for the departure week), kept outside the verified evidence; the public endpoint and the MCP tool also take an observed value and return its z-score and whether it is below, within or above the usual range. A coastal cell with too little data borrows the nearest valid cell within 0.5 degree and says so (`nearest_valid_cell`).
+7. Not yet: the engines do not use the baseline to decide go / no-go. It is context and a reference for calculations.
 
 Sources and what to check first:
 
@@ -55,6 +58,7 @@ Sizing and hosting choices (these cost money or need a card on file, so they are
 
 ## Known gaps
 
-* Single box, single disk, no backup: add the nightly backup before real users.
+* Single box, single disk: backups exist and can be pulled off the box, but nothing pulls them automatically yet. Run `deploy/boxlite/pull_backup.py` from a machine you keep (needs the root login in the environment), or schedule it.
+* Restore: stop the app, then `mita-admin restore FILE` (verifies the copy first), then start it.
 * In-memory rate limiting resets on restart and is per process.
-* The 20-year layer is designed above but not built.
+* Baseline: no wind, wave or rain history yet; sea level covers about 10 years only; the BMKG terms were not checked because BMKG is not a source here.

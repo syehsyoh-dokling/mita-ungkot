@@ -81,3 +81,7 @@ export interface ArchiveStats {
   by_zone: Record<string, number>; verification: Record<string, number>; stale_layer_mentions: Record<string, number>; per_day: Record<string, number>;
 }
 export interface ApiKeyRow { id: string; name: string; prefix: string; rate_per_min: number; calls: number; created_at: string; last_used_at: string | null; revoked: boolean; key?: string; note?: string }
+
+export interface BackupRow { name: string; bytes: number; created_at: string }
+export interface BaselineRow { pack: string; variable: string; long_name: string; units: string; years: [number, number]; year_count: number; steps: number; valid_cells: number; provider: string; license: string; built_at: string }
+export interface BaselineState { stored: BaselineRow[]; run: { running: boolean; pack: string | null; variable: string | null; done: string[]; errors: string[] }; available: Record<string, string> }

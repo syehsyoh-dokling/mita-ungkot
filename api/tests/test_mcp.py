@@ -7,7 +7,7 @@ def test_tools_are_registered_and_deterministic():
     import asyncio
 
     names = {t.name for t in asyncio.run(mcp_server.mcp.list_tools())}
-    assert names == {"plan_trip", "data_freshness", "route_between", "distance_and_bearing", "list_regions"}
+    assert names == {"plan_trip", "data_freshness", "route_between", "distance_and_bearing", "list_regions", "baseline_lookup"}
 
 
 def test_distance_tool():

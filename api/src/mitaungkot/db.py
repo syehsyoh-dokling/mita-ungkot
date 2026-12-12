@@ -238,3 +238,22 @@ class ContextNote(Base):
     text: Mapped[str] = mapped_column(String(2000))
     tags: Mapped[list[str]] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class BaselineMeta(Base):
+    """What a stored long-history baseline covers: grid axes, years, source and licence."""
+
+    __tablename__ = "baseline_meta"
+    pack: Mapped[str] = mapped_column(String(64), primary_key=True)
+    variable: Mapped[str] = mapped_column(String(32), primary_key=True)
+    meta: Mapped[dict[str, Any]] = mapped_column(JSON)
+
+
+class BaselineStat(Base):
+    """One week of the year for one variable: mean, std, 10/50/90th percentile and sample count per grid cell."""
+
+    __tablename__ = "baseline_stats"
+    pack: Mapped[str] = mapped_column(String(64), primary_key=True)
+    variable: Mapped[str] = mapped_column(String(32), primary_key=True)
+    week: Mapped[int] = mapped_column(Integer, primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
