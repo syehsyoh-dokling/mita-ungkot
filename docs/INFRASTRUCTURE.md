@@ -40,7 +40,6 @@ What is built (`api/src/mitaungkot/baseline.py`, endpoints `/api/v1/baseline`, a
 
 Sources and what to check first:
 
-* BMKG (open data, marine weather, wave and wind forecasts): archive depth is short for forecasts, so a long baseline needs the reanalysis below. Check the terms of use and required attribution before redistributing.
 * NASA Earthdata / OB.DAAC (chlorophyll, SST), Copernicus Marine (SLA, currents, waves reanalysis), NOAA ERDDAP (no login): free, need an account for some, and each states its own licence.
 * ERA5 (wind, waves) through the Copernicus climate store covers 1940 onward.
 
@@ -61,4 +60,4 @@ Sizing and hosting choices (these cost money or need a card on file, so they are
 * Single box, single disk: backups exist and can be pulled off the box, but nothing pulls them automatically yet. Run `deploy/boxlite/pull_backup.py` from a machine you keep (needs the root login in the environment), or schedule it.
 * Restore: stop the app, then `mita-admin restore FILE` (verifies the copy first), then start it.
 * In-memory rate limiting resets on restart and is per process.
-* Baseline: no wind, wave or rain history yet; sea level covers about 10 years only; the BMKG terms were not checked because BMKG is not a source here.
+* Baseline: sea level covers about 10 years only (the satellite record available here); wind, rain and wave history come from ERA5 and ECMWF reanalysis through Open-Meteo on a 1-degree point grid (non-commercial use, attribution kept in the API), so they are coarser than the satellite layers.

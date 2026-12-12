@@ -23,6 +23,10 @@ export interface Candidate {
   id: string; species: string[]; lat: number; lon: number; habitat_score: number; feasible: boolean;
   blockers: string[]; route: Route | null; fuel: FuelPlan | null; safety: SeaState | null;
   drivers: Record<string, number>;
+  climate?: Record<string, SeasonCompare>;
+}
+export interface SeasonCompare {
+  forecast_max?: number; observed?: number; normal_median: number; normal_p90?: number; years: number[]; above_p90?: boolean; rule_triggered?: boolean; z?: number; band?: string;
 }
 export interface Blocker { code: string; message: string }
 export interface DataState { status: string; age_days?: number; time_end?: string | null }

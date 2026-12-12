@@ -30,6 +30,8 @@ export function Navigate() {
   const [arrivedAt, setArrivedAt] = useState<Date | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [ack, setAck] = useState<Record<number, boolean>>({});
+  const [decisionNote, setDecisionNote] = useState("");
   const watch = useRef<number | null>(null);
 
   useEffect(() => {
@@ -79,6 +81,15 @@ export function Navigate() {
     </div>
   );
 
+  const caveats = pkg.outcome.answer?.caveats ?? [];
+  const planSaysGo = pkg.outcome.answer?.decision === "go";
+  const allAcknowledged = caveats.every((_, i) => ack[i]);
+  const record = (approved: boolean) => enqueue({
+    kind: approved ? "departure" : "note", mission_id: pkg.mission.id,
+    payload: { approved, package_sha256: pkg.sha256, zone_id: pkg.outcome.answer?.zone_id ?? null, plan_decision: pkg.outcome.answer?.decision ?? null, caveats_acknowledged: caveats.filter((_, i) => ack[i]), note: decisionNote || undefined, fix },
+  });
+  const decideToGo = () => { record(true); refresh(); setView("active"); };
+  const decideNotToGo = () => { record(false); refresh(); go("/missions"); };
   const markArrival = () => {
     enqueue({ kind: "arrival", mission_id: pkg.mission.id, payload: { point: index, lat: target[0], lon: target[1], fix } });
     refresh();
@@ -126,7 +137,17 @@ export function Navigate() {
               <Icon name="chevron" />
             </div>
             <button className="secondary" onClick={() => { setPickIndex(index); setView("pick"); }}><Icon name="layers" size={18} /> {t("chooseOther")}</button>
-            <button className="primary teal wide" onClick={() => setView("active")}>{t("startToPoint", { n: index + 1 })} <Icon name="arrow" /></button>
+            <div className="card tint" style={{ marginTop: 8 }}>
+              <h3>{t("consentTitle")}</h3>
+              <p className="muted small">{planSaysGo ? t("consentLead") : t("consentNoGo")}</p>
+              {planSaysGo && caveats.map((c, i) => (
+                <label key={i} className="check"><input type="checkbox" checked={!!ack[i]} onChange={(e) => setAck({ ...ack, [i]: e.target.checked })} /><span>{c}</span></label>
+              ))}
+              <input value={decisionNote} onChange={(e) => setDecisionNote(e.target.value)} placeholder={t("consentNote")} aria-label={t("consentNote")} />
+              <button className="primary teal wide" disabled={!planSaysGo || !allAcknowledged} onClick={decideToGo}>{t("consentGo", { n: index + 1 })} <Icon name="arrow" /></button>
+              {planSaysGo && !allAcknowledged && <p className="muted small">{t("consentMustAck")}</p>}
+              <button className="secondary" onClick={decideNotToGo}>{t("consentStay")}</button>
+            </div>
             <p className="muted small">{t("straightLine")}</p>
           </div>
         </div>

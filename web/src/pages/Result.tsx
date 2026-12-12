@@ -110,6 +110,19 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
       )}
       {note && <p className="ok-note">{note}</p>}
       <ErrorNote error={error} />
+      {rec?.climate && Object.keys(rec.climate).length > 0 && (
+        <div className="card tint">
+          <h3>{t("seasonTitle")}</h3>
+          <p className="muted small">{t("seasonLead")}</p>
+          {Object.entries(rec.climate).map(([k, c]) => (
+            <p key={k} className={c.rule_triggered ? "error" : "small"}>
+              <b>{t(({ wave_height: "season_wave_height", wind: "season_wind", sst: "season_sst", chlorophyll: "season_chlorophyll" } as const)[k as "sst"] ?? "seasonNormal")}</b>: {c.forecast_max ?? c.observed} · {t("seasonNormal")} {c.normal_median}
+              {c.normal_p90 !== undefined && ` (P90 ${c.normal_p90})`} · {c.years[0]}–{c.years[1]}
+              {c.band && ` · ${c.band}`}{c.above_p90 && ` · ${t("seasonAbove")}`}{c.rule_triggered && ` · ${t("seasonBlocked")}`}
+            </p>
+          ))}
+        </div>
+      )}
       <Proof trace={outcome.trace} verification={ev.verification} registry={outcome.registry} />
       <p className="muted small">{t("notForNav")}</p>
     </section>
