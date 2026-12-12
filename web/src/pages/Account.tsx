@@ -2,10 +2,23 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 import { Icon } from "../brand";
+import { isNativeApp } from "./Download";
 import { ErrorNote } from "../components";
 import { useI18n, type Key } from "../i18n";
 import { useSession } from "../state";
 import type { Lang } from "../types";
+
+function GetApp() {
+  const { t } = useI18n();
+  if (isNativeApp()) return null;
+  return (
+    <Link to="/download" className="card tint item" style={{ textDecoration: "none", borderBottom: 0 }}>
+      <span className="tile navy"><Icon name="download" size={26} /></span>
+      <div className="grow"><b>{t("dlMenu")}</b><span className="muted small">{t("dlMenuNote")}</span></div>
+      <Icon name="chevron" />
+    </Link>
+  );
+}
 
 function PasswordField({ value, onChange, placeholder, autoComplete, id }: { value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string; id: string }) {
   const [shown, setShown] = useState(false);
@@ -33,6 +46,7 @@ export function Account() {
   if (user) {
     return (
       <section className="screen">
+        <GetApp />
         <div className="card">
           <div className="item">
             <span className="tile navy"><Icon name="user" size={26} /></span>
@@ -67,6 +81,7 @@ export function Account() {
 
   return (
     <section className="screen">
+      <GetApp />
       <form className="card narrow" onSubmit={submit} style={{ margin: "8px auto" }}>
         <div style={{ textAlign: "center" }}>
           <h2>{mode === "in" ? t("welcomeBack") : t("createAccount")}</h2>

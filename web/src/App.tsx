@@ -5,6 +5,7 @@ import { useI18n, type Key } from "./i18n";
 import { Account, Privacy } from "./pages/Account";
 import { AdminLogin, RootApp, SuperadminApp } from "./pages/Admin";
 import { Data } from "./pages/Data";
+import { Download } from "./pages/Download";
 import { Missions } from "./pages/Missions";
 import { Navigate } from "./pages/Navigate";
 import { Offline } from "./pages/Offline";
@@ -54,6 +55,7 @@ function FisherApp() {
           <Route path="/navigate" element={<Navigate />} />
           <Route path="/account" element={<Account />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/download" element={<Download />} />
         </Routes>
         <SeaFooter />
       </main>
