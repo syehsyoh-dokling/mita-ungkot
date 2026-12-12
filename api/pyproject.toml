@@ -10,6 +10,7 @@ dependencies = [
   "pydantic-settings>=2.4",
   "sqlalchemy>=2.0",
   "httpx>=0.27",
+  "cryptography>=43",
   "numpy>=2.0",
   "scipy>=1.13",
   "xarray>=2024.6",
@@ -27,6 +28,7 @@ dependencies = [
 [project.scripts]
 mita-api = "mitaungkot.cli:main"
 mita-mcp = "mitaungkot.mcp_server:main"
+mita-admin = "mitaungkot.admin_cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]

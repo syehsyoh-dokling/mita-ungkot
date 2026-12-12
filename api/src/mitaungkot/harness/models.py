@@ -126,12 +126,16 @@ def parse_json_answer(reply: str) -> dict[str, Any]:
 class OpenAICompatModel:
     """Any OpenAI-compatible ``/chat/completions`` endpoint, behind the harness interface."""
 
-    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 30.0, client: httpx.Client | None = None) -> None:
+    def __init__(
+        self, base_url: str, api_key: str, model: str, timeout: float = 30.0, client: httpx.Client | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> None:
         self.endpoint = base_url.rstrip("/")
         if not self.endpoint.endswith("/chat/completions"):
             self.endpoint += "/chat/completions"
         self.api_key, self.model, self.timeout = api_key, model, timeout
         self._client = client
+        self.extra_headers = extra_headers or {}
 
     def __call__(self, request: dict[str, Any], evidence: dict[str, Any], feedback: list[dict[str, str]]) -> dict[str, Any]:
         body = {
@@ -139,7 +143,7 @@ class OpenAICompatModel:
             "temperature": 0,
             "messages": [{"role": "user", "content": build_prompt(request, evidence, feedback)}],
         }
-        headers = {"Authorization": f"Bearer {self.api_key}"}
+        headers = {"Authorization": f"Bearer {self.api_key}", **self.extra_headers}
         client = self._client or httpx.Client(timeout=self.timeout)
         try:
             response = client.post(self.endpoint, json=body, headers=headers)

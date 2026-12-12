@@ -42,7 +42,19 @@ export interface Outcome {
 export interface AdviceBody {
   origin: Position; vessel: string; gears?: string[]; species?: string[]; depart_time?: string; fishing_hours: number; pack?: string; lang: Lang;
 }
-export interface User { id: string; email: string; name: string }
+export type Role = "root" | "superadmin" | "enduser";
+export interface User { id: string; email: string; name: string; role: Role; country: string | null }
+export interface UiConfig { code: string; name: string; languages: Lang[]; default_lang: Lang; available: Record<string, string> }
+export interface Provider { id: string; name: string; base_url: string; models: string[]; needs_key: boolean; note: string }
+export interface LlmView { configured: boolean; source: string; provider?: string; base_url?: string; model?: string; api_key_hint?: string; has_key?: boolean; tested_at?: string | null; test_ok?: boolean | null; test_message?: string | null }
+export interface LlmTestResult { ok: boolean; message: string; models: string[] }
+export interface Country { code: string; name: string; languages: Lang[]; default_lang: Lang; endusers: number; superadmins: number }
+export interface AdminUser { id: string; name: string; email: string; role: Role; country: string | null; created_at: string; missions: number; trip_events: number }
+export interface Overview {
+  scope: string; role: Role; users: { enduser: number; superadmin: number; root: number }; missions: number; trip_events: number;
+  recent: { at: string; action: string; detail: string }[]; packs: { pack: string; built_at: string | null; layers: Record<string, string> }[];
+  llm: { configured: boolean; provider?: string; model?: string; test_ok?: boolean | null };
+}
 export interface Mission { id: string; name: string; pack: string; request: AdviceBody; outcome: Outcome | null; package_sha256: string | null; updated_at: string }
 export interface OfflinePackage {
   format: string; sha256: string; created_at: string; mission: { id: string; name: string; request: AdviceBody };

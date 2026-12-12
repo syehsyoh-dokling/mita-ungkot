@@ -689,6 +689,7 @@ source = { editable = "." }
 dependencies = [
     { name = "astral" },
     { name = "contourpy" },
+    { name = "cryptography" },
     { name = "email-validator" },
     { name = "fastapi" },
     { name = "httpx" },
@@ -717,6 +718,7 @@ dev = [
 requires-dist = [
     { name = "astral", specifier = ">=3.2" },
     { name = "contourpy", specifier = ">=1.4.0" },
+    { name = "cryptography", specifier = ">=43" },
     { name = "email-validator", specifier = ">=2.2" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", specifier = ">=0.27" },

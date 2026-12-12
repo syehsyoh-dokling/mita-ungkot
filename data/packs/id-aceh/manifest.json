@@ -23,39 +23,36 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gap-filled"
+          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
         }
       },
       "shape": {
         "time": 8,
-        "lat": 67,
-        "lon": 85
+        "lat": 133,
+        "lon": 169
       },
       "valid_fraction": {
-        "chlor_a": 0.8569
+        "chlor_a": 0.4925
       },
-      "time_start": "2026-10-24T12:00:00Z",
-      "time_end": "2026-11-03T12:00:00Z",
-      "resolution_deg": 0.08333,
+      "resolution_deg": 0.04167,
+      "time_start": "2026-12-03T12:00:00Z",
+      "time_end": "2026-12-10T12:00:00Z",
       "source": {
-        "provider": "NOAA CoastWatch / NESDIS STAR",
-        "dataset": "nesdisVHNnoaaSNPPnoaa20NRTchlaGapfilledDaily",
-        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisVHNnoaaSNPPnoaa20NRTchlaGapfilledDaily.nc?chlor_a[last-7:1:last][0:1:0][(7.50000):1:(2.00000)][(92.00000):1:(99.00000)]",
-        "license": "NOAA public data, free to use and redistribute"
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT), served by NOAA CoastWatch",
+        "dataset": "erdMH1chla1day_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chla1day_R2022NRT.nc?chlorophyll[last-7:1:last][(2.0):1:(7.5)][(92.0):1:(99.0)]",
+        "license": "NASA data policy, free to use and redistribute"
       },
-      "fallback_used_after": [
-        "noaacwNPPN20S3ASCIDINEOF2kmDaily: HTTP 404: "
-      ],
       "status": "ok",
       "kind": "grid",
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 136372,
-          "sha256": "81a15385a90818f747f27123fa912a6a6682fc892a3b86d4acba8b052250296a"
+          "bytes": 738621,
+          "sha256": "e20b76240234a10c78d8f403a5ac347a99ee83b23598b04045c0906394ec685b"
         }
       ],
-      "fetched_at": "2026-12-12T01:24:26Z"
+      "fetched_at": "2026-12-12T03:35:51Z"
     },
     "sst": {
       "variables": {
@@ -72,13 +69,13 @@
       "valid_fraction": {
         "sst": 0.8375
       },
+      "resolution_deg": 0.04,
       "time_start": "2026-12-03T09:00:00Z",
       "time_end": "2026-12-10T09:00:00Z",
-      "resolution_deg": 0.04,
       "source": {
         "provider": "NASA JPL PO.DAAC (MUR), served by NOAA CoastWatch",
         "dataset": "jplMURSST41",
-        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-7:1:last][(2.00000):4:(7.50000)][(92.00000):4:(99.00000)]",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-7:1:last][(2.0):4:(7.5)][(92.0):4:(99.0)]",
         "license": "JPL PO.DAAC data policy, free to use and redistribute"
       },
       "status": "ok",
@@ -86,11 +83,11 @@
       "files": [
         {
           "path": "sst/sst.nc",
-          "bytes": 355811,
-          "sha256": "002985afa0d81b4c6c66657bc5a8ce1c7f2af6ee268421f7990d337502109032"
+          "bytes": 796498,
+          "sha256": "e30093e8b1bd876f1371f7f077353940c64d8f0e39bb2b88b83acc67b486c50b"
         }
       ],
-      "fetched_at": "2026-12-12T01:24:32Z"
+      "fetched_at": "2026-12-12T03:35:48Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -117,13 +114,13 @@
         "ugos": 0.8486,
         "vgos": 0.8486
       },
+      "resolution_deg": 0.25,
       "time_start": "2026-11-28T00:00:00Z",
       "time_end": "2026-12-02T00:00:00Z",
-      "resolution_deg": 0.25,
       "source": {
         "provider": "NOAA CoastWatch / NESDIS STAR",
         "dataset": "nesdisSSH1day",
-        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.nc?sla[last-4:1:last][(2.00000):1:(7.50000)][(92.00000):1:(99.00000)],ugos[last-4:1:last][(2.00000):1:(7.50000)][(92.00000):1:(99.00000)],vgos[last-4:1:last][(2.00000):1:(7.50000)][(92.00000):1:(99.00000)]",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.nc?sla[last-4:1:last][(2.0):1:(7.5)][(92.0):1:(99.0)],ugos[last-4:1:last][(2.0):1:(7.5)][(92.0):1:(99.0)],vgos[last-4:1:last][(2.0):1:(7.5)][(92.0):1:(99.0)]",
         "license": "NOAA public data, free to use and redistribute"
       },
       "status": "ok",
@@ -131,11 +128,11 @@
       "files": [
         {
           "path": "sea_level_currents/sea_level_currents.nc",
-          "bytes": 56943,
-          "sha256": "b915702d313a34fd444ac9ca199c120ffbe9eba550f4a81297ed19c94174f441"
+          "bytes": 64830,
+          "sha256": "c9c39f0c87a455d4309be3cfb82fdee044c26275fccce355f17b805c95b946ba"
         }
       ],
-      "fetched_at": "2026-12-12T01:24:35Z"
+      "fetched_at": "2026-12-12T03:35:54Z"
     },
     "bathymetry": {
       "variables": {
@@ -219,9 +216,9 @@
         "wind_direction": 1.0,
         "wind_gust": 1.0
       },
+      "resolution_deg": 0.5,
       "time_start": "2026-12-12T00:00:00Z",
       "time_end": "2026-12-17T23:00:00Z",
-      "resolution_deg": 0.5,
       "source": {
         "provider": "Open-Meteo (marine + weather forecast APIs)",
         "dataset": "marine-api.open-meteo.com/v1/marine + api.open-meteo.com/v1/forecast",
@@ -233,11 +230,11 @@
       "files": [
         {
           "path": "marine_forecast/marine_forecast.nc",
-          "bytes": 362236,
-          "sha256": "ddf1e2e6bb68193748bcf937b63a27d726ab69f6ce2acc8dff1f4675c94a2859"
+          "bytes": 847187,
+          "sha256": "0524939500c8f6b7b3b9c4797715fb33586003db71a9b667231934e3ded6eebf"
         }
       ],
-      "fetched_at": "2026-12-12T01:24:58Z"
+      "fetched_at": "2026-12-12T03:36:04Z"
     },
     "fishing_effort": {
       "status": "skipped",
@@ -335,5 +332,5 @@
       }
     ]
   },
-  "built_at": "2026-12-12T01:25:15Z"
+  "built_at": "2026-12-12T03:36:04Z"
 }

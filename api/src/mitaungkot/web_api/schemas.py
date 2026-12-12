@@ -69,6 +69,7 @@ class Credentials(BaseModel):
 
 class Registration(Credentials):
     name: str = Field(min_length=1, max_length=80)
+    country: str = Field(default="ID", min_length=2, max_length=2)
 
     @field_validator("name")
     @classmethod
@@ -81,6 +82,8 @@ class UserOut(BaseModel):
     id: str
     email: str
     name: str
+    role: str = "enduser"
+    country: str | None = None
 
 
 class TokenOut(BaseModel):

@@ -1,4 +1,7 @@
-import type { AdviceBody, GeoJSON, Mission, OfflinePackage, Outcome, PackSummary, Port, Species, TripEvent, User, Vessel } from "./types";
+import type {
+  AdminUser, AdviceBody, Country, GeoJSON, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
+  Provider, Species, TripEvent, UiConfig, User, Vessel,
+} from "./types";
 
 // Empty in the browser build (same origin); the Android build sets VITE_API_BASE to the server URL.
 const BASE = `${import.meta.env.VITE_API_BASE ?? ""}/api/v1`;
@@ -62,4 +65,17 @@ export const api = {
   makePackage: (id: string) => post<OfflinePackage>(`/missions/${id}/package`),
   syncTrips: (logs: TripEvent[]) => post<{ received: number; duplicates: number; total_server_records: number }>("/trips/batch", { logs }),
   trips: () => call<TripEvent[]>("/trips"),
+  uiConfig: (country: string) => call<UiConfig>(`/ui-config?country=${encodeURIComponent(country)}`),
+  admin: {
+    providers: () => call<Provider[]>("/admin/providers"),
+    llm: () => call<LlmView>("/admin/llm"),
+    saveLlm: (b: { provider: string; base_url: string; model: string; api_key?: string }) => call<LlmView>("/admin/llm", { method: "PUT", body: JSON.stringify(b) }),
+    testLlm: (b: { provider?: string; base_url?: string; model?: string; api_key?: string }) => post<LlmTestResult>("/admin/llm/test", b),
+    deleteLlm: () => call<void>("/admin/llm", { method: "DELETE" }),
+    countries: () => call<Country[]>("/admin/countries"),
+    createCountry: (b: { code: string; name: string; languages: Lang[]; default_lang: Lang; superadmin?: { name: string; email: string; password: string } }) => post<Country>("/admin/countries", b),
+    patchCountry: (code: string, b: { name?: string; languages?: Lang[]; default_lang?: Lang }) => call<Country>(`/admin/countries/${code}`, { method: "PATCH", body: JSON.stringify(b) }),
+    users: (country?: string) => call<AdminUser[]>(`/admin/users${country ? `?country=${country}` : ""}`),
+    overview: (country?: string) => call<Overview>(`/admin/overview${country ? `?country=${country}` : ""}`),
+  },
 };

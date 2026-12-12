@@ -32,9 +32,33 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(160), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(80))
     password_hash: Mapped[str] = mapped_column(String(200))
+    # "root" (platform owner), "superadmin" (one country), "enduser" (fisher, the Android app)
+    role: Mapped[str] = mapped_column(String(12), default="enduser", server_default="enduser", index=True)
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     missions: Mapped[list[Mission]] = relationship(back_populates="owner", cascade="all, delete-orphan")
     trips: Mapped[list[TripLog]] = relationship(back_populates="owner", cascade="all, delete-orphan")
+
+
+class Country(Base):
+    """A country workspace: which interface languages its users see, and which one is the default."""
+
+    __tablename__ = "countries"
+    code: Mapped[str] = mapped_column(String(2), primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    languages: Mapped[list[str]] = mapped_column(JSON)
+    default_lang: Mapped[str] = mapped_column(String(8))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class AppSetting(Base):
+    """Platform-wide settings only the root account can change (the language-model provider, for one)."""
+
+    __tablename__ = "app_settings"
+    key: Mapped[str] = mapped_column(String(48), primary_key=True)
+    value: Mapped[dict[str, Any]] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    updated_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 class Mission(Base):
@@ -113,8 +137,25 @@ def init_engine(url: str | None = None) -> Engine:
             cur.close()
 
     Base.metadata.create_all(_engine)
+    _migrate(_engine)
     _factory = sessionmaker(_engine, expire_on_commit=False)
+    with _factory() as session:
+        if session.get(Country, "ID") is None:
+            session.add(Country(code="ID", name="Indonesia", languages=["id", "en"], default_lang="id"))
+            session.commit()
     return _engine
+
+
+def _migrate(engine: Engine) -> None:
+    """Add the role and country columns to a users table created before accounts had roles."""
+    from sqlalchemy import inspect, text
+
+    columns = {c["name"] for c in inspect(engine).get_columns("users")}
+    with engine.begin() as conn:
+        if "role" not in columns:
+            conn.execute(text("ALTER TABLE users ADD COLUMN role VARCHAR(12) NOT NULL DEFAULT 'enduser'"))
+        if "country" not in columns:
+            conn.execute(text("ALTER TABLE users ADD COLUMN country VARCHAR(2)"))
 
 
 def get_session() -> Iterator[Session]:

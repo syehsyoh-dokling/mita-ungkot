@@ -20,6 +20,8 @@ from ..db import init_engine
 from ..engine.pack import PackError
 from ..mcp_server import http_app as mcp_http_app
 from .routes_account import auth, missions, trips
+from .routes_admin import admin
+from .routes_admin import public as ui_public
 from .routes_connectors import reload_pack
 from .routes_connectors import router as connectors
 from .routes_marine import router as marine
@@ -83,7 +85,7 @@ def create_app() -> FastAPI:
     async def _pack_error(_: Request, exc: PackError) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
-    for router in (public, auth, missions, trips, marine, connectors):
+    for router in (public, auth, missions, trips, marine, connectors, admin, ui_public):
         app.include_router(router, prefix="/api/v1")
 
     # remote MCP: the same tools as `mita-mcp`, served over streamable HTTP at /mcp

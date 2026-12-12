@@ -1,0 +1,347 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { api } from "../api";
+import { ErrorNote } from "../components";
+import { useI18n, type Key } from "../i18n";
+import { useSession } from "../state";
+import type { AdminUser, Country, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
+
+const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Sign-in for root and superadmin accounts (end users sign in from the regular app). */
+export function AdminLogin() {
+  const { t } = useI18n();
+  const { signIn } = useSession();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      const res = await api.login(email, password);
+      if (res.user.role === "enduser") { setError(t("notAdmin")); return; }
+      signIn(res.access_token, res.user);
+    } catch (err) {
+      setError(msg(err));
+    }
+  };
+  return (
+    <div className="shell wide">
+      <header><h1>{t("appName")}</h1><p>{t("adminLoginHelp")}</p></header>
+      <main>
+        <form className="card narrow" onSubmit={submit}>
+          <h2>{t("adminLogin")}</h2>
+          <label>{t("email")}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></label>
+          <label>{t("password")}<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></label>
+          <button className="primary">{t("signIn")}</button>
+          <ErrorNote error={error} />
+        </form>
+      </main>
+    </div>
+  );
+}
+
+function LangPicker() {
+  const { t, lang, languages, setLang } = useI18n();
+  return (
+    <label className="lang-pick">{t("interfaceLanguage")}
+      <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+        {languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}
+      </select>
+    </label>
+  );
+}
+
+interface Tab { id: string; label: Key; body: ReactNode }
+
+function Shell({ title, tabs }: { title: Key; tabs: Tab[] }) {
+  const { t } = useI18n();
+  const { user, signOut } = useSession();
+  const [tab, setTab] = useState(tabs[0].id);
+  const role = user?.role === "root" ? "roleRoot" : "roleSuperadmin";
+  return (
+    <div className="shell wide" data-role={user?.role}>
+      <header>
+        <h1>{t(title)}</h1>
+        <p>{t(role)}{user?.country ? ` · ${user.country}` : ""} · {user?.name}</p>
+        <div className="head-tools"><LangPicker /><button className="secondary" onClick={signOut}>{t("signOut")}</button></div>
+      </header>
+      <div className="tabs" role="tablist">
+        {tabs.map((x) => (
+          <button key={x.id} role="tab" aria-selected={tab === x.id} className={tab === x.id ? "on" : ""} onClick={() => setTab(x.id)}>{t(x.label)}</button>
+        ))}
+      </div>
+      <main>{tabs.find((x) => x.id === tab)?.body}</main>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ overview
+function OverviewPanel({ country }: { country?: string }) {
+  const { t } = useI18n();
+  const [data, setData] = useState<Overview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { api.admin.overview(country).then(setData).catch((e) => setError(msg(e))); }, [country]);
+  if (!data) return <ErrorNote error={error} />;
+  return (
+    <>
+      <section className="card">
+        <h3>{t("scope")}: {data.scope === "all" ? t("allCountries") : data.scope}</h3>
+        <dl className="facts">
+          <div><dt>{t("statEndusers")}</dt><dd>{data.users.enduser}</dd></div>
+          <div><dt>{t("statSupers")}</dt><dd>{data.users.superadmin}</dd></div>
+          <div><dt>{t("statMissions")}</dt><dd>{data.missions}</dd></div>
+          <div><dt>{t("statTrips")}</dt><dd>{data.trip_events}</dd></div>
+        </dl>
+      </section>
+      {data.role === "root" && (
+        <section className="card">
+          <h3>{t("llmState")}</h3>
+          {data.llm.configured
+            ? <p>{data.llm.provider} · {data.llm.model} · <span className={`pill ${data.llm.test_ok ? "on" : "off"}`}>{data.llm.test_ok === null || data.llm.test_ok === undefined ? t("notTested") : data.llm.test_ok ? t("testOk") : t("testFail")}</span></p>
+            : <p className="muted">{t("llmNone")}</p>}
+        </section>
+      )}
+      <section className="card">
+        <h3>{t("dataPacks")}</h3>
+        {data.packs.map((p) => (
+          <div key={p.pack}><b>{p.pack}</b> <span className="muted small">{p.built_at?.slice(0, 10)}</span>
+            <div className="chips">{Object.entries(p.layers).map(([k, v]) => <span key={k} className={`chip ${v}`}>{k} · {t(v as Key)}</span>)}</div>
+          </div>
+        ))}
+      </section>
+      <section className="card">
+        <h3>{t("recentActivity")}</h3>
+        {data.recent.length === 0 ? <p className="muted">{t("empty")}</p> : (
+          <table><tbody>{data.recent.map((r, i) => <tr key={i}><td>{r.at.slice(0, 16).replace("T", " ")}</td><td>{r.action}</td><td className="muted">{r.detail}</td></tr>)}</tbody></table>
+        )}
+      </section>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ root: AI provider
+function LlmPanel() {
+  const { t } = useI18n();
+  const [providers, setProviders] = useState<Provider[]>([]);
+  const [saved, setSaved] = useState<LlmView | null>(null);
+  const [provider, setProvider] = useState("openai");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [model, setModel] = useState("");
+  const [apiKey, setApiKey] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<LlmTestResult | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const current = providers.find((p) => p.id === provider);
+
+  const load = useCallback(async () => {
+    const [list, view] = await Promise.all([api.admin.providers(), api.admin.llm()]);
+    setProviders(list);
+    setSaved(view);
+    if (view.configured && view.provider) {
+      setProvider(view.provider); setBaseUrl(view.base_url ?? ""); setModel(view.model ?? "");
+    } else {
+      setBaseUrl(list[0]?.base_url ?? ""); setModel(list[0]?.models[0] ?? "");
+    }
+  }, []);
+  useEffect(() => { load().catch((e) => setError(msg(e))); }, [load]);
+
+  const choose = (id: string) => {
+    const p = providers.find((x) => x.id === id);
+    setProvider(id); setBaseUrl(p?.base_url ?? ""); setModel(p?.models[0] ?? ""); setResult(null); setNote(null);
+  };
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true); setError(null); setNote(null);
+    try { await fn(); } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+  };
+  const form = () => ({ provider, base_url: baseUrl, model, ...(apiKey ? { api_key: apiKey } : {}) });
+  const save = () => run(async () => {
+    setSaved(await api.admin.saveLlm(form()));
+    setApiKey(""); setNote(t("saveFirst"));
+  });
+  const test = () => run(async () => setResult(await api.admin.testLlm(form())));
+  const remove = () => run(async () => { await api.admin.deleteLlm(); setResult(null); await load(); });
+
+  return (
+    <section className="card">
+      <h3>{t("tabLlm")}</h3>
+      <p className="muted small">{t("llmNote")}</p>
+      <label>{t("provider")}
+        <select value={provider} onChange={(e) => choose(e.target.value)} aria-label={t("provider")}>
+          {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+      {current?.note && <p className="muted small">{current.note}</p>}
+      <label>{t("baseUrl")}<input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://…/v1" /></label>
+      <label>{t("model")}
+        <input list="models" value={model} onChange={(e) => setModel(e.target.value)} />
+        <datalist id="models">{[...(result?.models ?? []), ...(current?.models ?? [])].map((m) => <option key={m} value={m} />)}</datalist>
+      </label>
+      {current?.needs_key !== false && (
+        <label>{t("apiKey")}
+          <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} autoComplete="off"
+            placeholder={saved?.has_key && saved.provider === provider ? `${saved.api_key_hint} — ${t("apiKeyKeep")}` : "sk-…"} />
+          <span className="small muted">{t("apiKeyHint")}</span>
+        </label>
+      )}
+      <div className="row">
+        <button className="primary" disabled={busy} onClick={save}>{t("save")}</button>
+        <button className="secondary" disabled={busy} onClick={test}>{busy ? t("testing") : t("testConn")}</button>
+        {saved?.configured && <button className="danger" disabled={busy} onClick={remove}>{t("removeLlm")}</button>}
+      </div>
+      {note && <p className="ok-note">{note}</p>}
+      {result && <p className={result.ok ? "ok-note" : "error"} role="status">{result.ok ? t("testOk") : t("testFail")}: {result.message}</p>}
+      {saved?.configured && (
+        <p className="small muted">
+          {saved.provider} · {saved.model} · {saved.test_ok == null ? t("notTested") : saved.test_ok ? t("testOk") : `${t("testFail")}: ${saved.test_message}`}
+        </p>
+      )}
+      <ErrorNote error={error} />
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ languages (superadmin of a country; also used by root per country)
+function LanguageEditor({ country, onSaved }: { country: Country; onSaved: () => void }) {
+  const { t } = useI18n();
+  const [langs, setLangs] = useState<Lang[]>(country.languages);
+  const [def, setDef] = useState<Lang>(country.default_lang);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const toggle = (l: Lang) => {
+    const next = langs.includes(l) ? langs.filter((x) => x !== l) : [...langs, l];
+    if (next.length === 0) return;
+    setLangs(next);
+    if (!next.includes(def)) setDef(next[0]);
+  };
+  const save = async () => {
+    setError(null); setNote(null);
+    try { await api.admin.patchCountry(country.code, { languages: langs, default_lang: def }); setNote(t("updated")); onSaved(); } catch (e) { setError(msg(e)); }
+  };
+  return (
+    <section className="card">
+      <h3>{country.name} ({country.code})</h3>
+      <fieldset><legend>{t("languagesEnabled")}</legend>
+        {(["id", "en"] as Lang[]).map((l) => (
+          <label key={l} className="check"><input type="checkbox" checked={langs.includes(l)} onChange={() => toggle(l)} />{t(`langName_${l}` as Key)}</label>
+        ))}
+      </fieldset>
+      <label>{t("defaultLang")}
+        <select value={def} onChange={(e) => setDef(e.target.value as Lang)}>{langs.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}</select>
+      </label>
+      <div className="row"><button className="primary" onClick={save}>{t("saveLanguages")}</button></div>
+      <p className="small muted">{t("statEndusers")}: {country.endusers} · {t("statSupers")}: {country.superadmins}</p>
+      {note && <p className="ok-note">{note}</p>}
+      <ErrorNote error={error} />
+    </section>
+  );
+}
+
+function LanguagesPanel() {
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => api.admin.countries().then(setCountries).catch((e) => setError(msg(e))), []);
+  useEffect(() => { void load(); }, [load]);
+  return <>{countries.map((c) => <LanguageEditor key={`${c.code}-${c.languages.join()}-${c.default_lang}`} country={c} onSaved={load} />)}<ErrorNote error={error} /></>;
+}
+
+// ------------------------------------------------------------------ root: countries
+function CountriesPanel() {
+  const { t } = useI18n();
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [adminName, setAdminName] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPass, setAdminPass] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const load = useCallback(() => api.admin.countries().then(setCountries).catch((e) => setError(msg(e))), []);
+  useEffect(() => { void load(); }, [load]);
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null); setNote(null);
+    try {
+      await api.admin.createCountry({
+        code, name, languages: ["en"], default_lang: "en",
+        ...(adminEmail ? { superadmin: { name: adminName, email: adminEmail, password: adminPass } } : {}),
+      });
+      setCode(""); setName(""); setAdminName(""); setAdminEmail(""); setAdminPass(""); setNote(t("updated"));
+      await load();
+    } catch (err) { setError(msg(err)); }
+  };
+  return (
+    <>
+      <LanguagesPanelList countries={countries} reload={load} />
+      <form className="card" onSubmit={create}>
+        <h3>{t("addCountry")}</h3>
+        <div className="row">
+          <label>{t("countryCode")}<input value={code} maxLength={2} onChange={(e) => setCode(e.target.value.toUpperCase())} required /></label>
+          <label>{t("countryName")}<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+        </div>
+        <div className="row">
+          <label>{t("superadminName")}<input value={adminName} onChange={(e) => setAdminName(e.target.value)} /></label>
+          <label>{t("superadminEmail")}<input type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} autoComplete="off" /></label>
+          <label>{t("superadminPassword")}<input type="password" minLength={8} value={adminPass} onChange={(e) => setAdminPass(e.target.value)} autoComplete="new-password" /></label>
+        </div>
+        <button className="primary">{t("createCountry")}</button>
+        {note && <p className="ok-note">{note}</p>}
+        <ErrorNote error={error} />
+      </form>
+    </>
+  );
+}
+
+function LanguagesPanelList({ countries, reload }: { countries: Country[]; reload: () => void }) {
+  return <>{countries.map((c) => <LanguageEditor key={`${c.code}-${c.languages.join()}-${c.default_lang}`} country={c} onSaved={reload} />)}</>;
+}
+
+// ------------------------------------------------------------------ users
+function UsersPanel() {
+  const { t } = useI18n();
+  const [rows, setRows] = useState<AdminUser[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { api.admin.users().then(setRows).catch((e) => setError(msg(e))); }, []);
+  if (!rows) return <ErrorNote error={error} />;
+  return (
+    <section className="card">
+      {rows.length === 0 ? <p className="muted">{t("noUsers")}</p> : (
+        <table>
+          <thead><tr><th>{t("userName")}</th><th>{t("email")}</th><th>{t("userRole")}</th><th>{t("userCountry")}</th><th>{t("userMissions")}</th><th>{t("userTrips")}</th></tr></thead>
+          <tbody>{rows.map((u) => (
+            <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{t(u.role === "root" ? "roleRoot" : u.role === "superadmin" ? "roleSuperadmin" : "roleEnduser")}</td><td>{u.country ?? "—"}</td><td>{u.missions}</td><td>{u.trip_events}</td></tr>
+          ))}</tbody>
+        </table>
+      )}
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ the two dashboards
+export function RootApp() {
+  return (
+    <Shell
+      title="rootTitle"
+      tabs={[
+        { id: "overview", label: "tabOverview", body: <OverviewPanel /> },
+        { id: "llm", label: "tabLlm", body: <LlmPanel /> },
+        { id: "countries", label: "tabCountries", body: <CountriesPanel /> },
+        { id: "users", label: "tabUsers", body: <UsersPanel /> },
+      ]}
+    />
+  );
+}
+
+export function SuperadminApp() {
+  return (
+    <Shell
+      title="superTitle"
+      tabs={[
+        { id: "overview", label: "tabOverview", body: <OverviewPanel /> },
+        { id: "languages", label: "tabLanguages", body: <LanguagesPanel /> },
+        { id: "users", label: "tabUsers", body: <UsersPanel /> },
+      ]}
+    />
+  );
+}

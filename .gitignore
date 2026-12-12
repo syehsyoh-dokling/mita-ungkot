@@ -21,3 +21,5 @@ mobile/out/
 web/tsconfig.tsbuildinfo
 *.tsbuildinfo
 data/ephemeris/
+
+data/demo-accounts.txt

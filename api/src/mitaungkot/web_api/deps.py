@@ -10,6 +10,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from .. import llm_settings
 from ..config import Settings, get_settings
 from ..db import User, get_session
 from ..engine.pack import Pack, PackError
@@ -60,7 +61,12 @@ def packs(settings: SettingsDep) -> PackRegistry:
 PacksDep = Annotated[PackRegistry, Depends(packs)]
 
 
-def language_model(settings: SettingsDep) -> Model:
+def language_model(settings: SettingsDep, session: SessionDep) -> Model:
+    config = llm_settings.load(session)  # the root account's choice wins over environment variables
+    if config:
+        chosen = llm_settings.runtime_model(config)
+        if chosen is not None:
+            return chosen
     if settings.llm_enabled:
         return OpenAICompatModel(settings.llm_base_url, settings.llm_api_key, settings.llm_model)
     return template_model
@@ -85,6 +91,23 @@ def current_user(user: Annotated[User | None, Depends(current_user_optional)]) -
 
 
 UserDep = Annotated[User, Depends(current_user)]
+
+
+def require_root(user: UserDep) -> User:
+    if user.role != "root":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "root account required")
+    return user
+
+
+def require_admin(user: UserDep) -> User:
+    """Root or superadmin."""
+    if user.role not in {"root", "superadmin"}:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "administrator account required")
+    return user
+
+
+RootDep = Annotated[User, Depends(require_root)]
+AdminDep = Annotated[User, Depends(require_admin)]
 
 
 def utcnow() -> datetime:

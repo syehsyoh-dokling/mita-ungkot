@@ -48,6 +48,16 @@ export function Providers({ children }: { children: ReactNode }) {
     if (hasToken()) api.me().then(setUser).catch(() => undefined);
   }, []);
 
+  // the country's superadmin decides which interface languages exist and which one starts
+  const [languages, setLanguages] = useState<Lang[]>(["id", "en"]);
+  useEffect(() => {
+    api.uiConfig(user?.country ?? "ID").then((ui) => {
+      setLanguages(ui.languages);
+      const chosen = localStorage.getItem("mita.lang") as Lang | null;
+      if (!chosen || !ui.languages.includes(chosen)) setLangState(ui.default_lang);
+    }).catch(() => undefined);
+  }, [user?.country]);
+
   const session = useMemo<Session>(
     () => ({
       user, online, last, setLast,
@@ -56,7 +66,7 @@ export function Providers({ children }: { children: ReactNode }) {
     }),
     [user, online, last],
   );
-  const i18n = useMemo(() => ({ lang, setLang, t: (k: Key, v?: Record<string, string | number>) => translate(lang, k, v) }), [lang, setLang]);
+  const i18n = useMemo(() => ({ lang, languages, setLang, t: (k: Key, v?: Record<string, string | number>) => translate(lang, k, v) }), [lang, languages, setLang]);
 
   return (
     <I18nContext.Provider value={i18n}>

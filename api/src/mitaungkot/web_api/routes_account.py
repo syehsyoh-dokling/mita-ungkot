@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import func, select
 
-from ..db import Mission, TripLog, User, log
+from ..db import Country, Mission, TripLog, User, log
 from ..security import create_token, hash_password, verify_password
 from .deps import ModelDep, PacksDep, SessionDep, UserDep, utcnow
 from .schemas import (
@@ -37,7 +37,10 @@ def register(body: Registration, session: SessionDep) -> TokenOut:
     email = body.email.lower()
     if session.scalar(select(User).where(User.email == email)):
         raise HTTPException(status.HTTP_409_CONFLICT, "email already registered")
-    user = User(email=email, name=body.name, password_hash=hash_password(body.password))
+    country = body.country.upper()
+    if session.get(Country, country) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"country {country} is not open for sign-up")
+    user = User(email=email, name=body.name, password_hash=hash_password(body.password), role="enduser", country=country)  # sign-up is always end user
     session.add(user)
     session.flush()
     log(session, "register", email, user.id)

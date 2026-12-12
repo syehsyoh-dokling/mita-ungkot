@@ -122,6 +122,20 @@ All settings are environment variables with the `MITA_` prefix; see [.env.exampl
 The optional LLM is any OpenAI-compatible endpoint (`MITA_LLM_BASE_URL`, `MITA_LLM_API_KEY`,
 `MITA_LLM_MODEL`). Without it the verified template wording is used.
 
+## Accounts: three roles
+
+| Role | Signs in at | Can do |
+|---|---|---|
+| **root** | `/admin` | choose the AI provider from a list (OpenAI, Anthropic, Google, Mistral, Groq, OpenRouter, Together, DeepSeek, xAI, NVIDIA, Ollama, any OpenAI-compatible), paste the key, test the connection and save it (encrypted, never shown again); create countries and their superadmins; see platform totals |
+| **superadmin** | `/admin` | for their own country only: which interface languages are shown (Indonesian and English today) and the default; their end users; activity and data freshness |
+| **end user** | the regular app | the fishing app (the one packaged as the Android APK); no admin access |
+
+Sign-up always creates an end user. The root account cannot be created through the API:
+`MITA_ROOT_PASSWORD=... mita-admin create-root EMAIL NAME`. For a local demonstration,
+`mita-admin seed-demo` creates one account per role with random passwords written to the git-ignored
+`data/demo-accounts.txt`. The provider chosen by root overrides the environment variables; the model still
+only words answers the engine decided and the harness re-checks.
+
 ## Data and honest limits
 
 - **Sources:** Natural Earth (land), NOAA NCEI ETOPO 2022 (bathymetry), NASA JPL MUR SST and NOAA

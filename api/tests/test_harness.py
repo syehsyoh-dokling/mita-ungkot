@@ -30,7 +30,23 @@ def test_template_answer_passes_every_check(evidence):
     assert answer is not None and answer.decision == "go" and failures == []
 
 
-def test_degraded_chlorophyll_lowers_confidence_and_demands_a_caveat(evidence):
+@pytest.fixture()
+def degraded_evidence(tmp_path):
+    """The bundled pack is refreshed daily, so age its chlorophyll layer on a copy instead of relying on its date."""
+    import json
+    import shutil
+
+    source = get_settings().packs_dir / "id-aceh"
+    copy_dir = tmp_path / "id-aceh"
+    shutil.copytree(source, copy_dir)
+    manifest = json.loads((copy_dir / "manifest.json").read_text(encoding="utf-8"))
+    manifest["layers"]["chlorophyll"]["time_end"] = "2026-10-25T12:00:00Z"  # 48 days before AS_OF: degraded (30-90 d)
+    (copy_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return build_evidence(Pack(copy_dir), REQ, AS_OF, lang="en")
+
+
+def test_degraded_chlorophyll_lowers_confidence_and_demands_a_caveat(degraded_evidence):
+    evidence = degraded_evidence
     assert evidence["data"]["chlorophyll"]["status"] == "degraded"
     assert evidence["confidence"] == "low"
     raw = template_model(REQ, evidence, [])

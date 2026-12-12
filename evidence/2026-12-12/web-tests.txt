@@ -1,0 +1,8 @@
+ ✓ src/offline.test.ts (4 tests) 9ms
+ ✓ src/i18n.test.ts (3 tests) 5ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  10:50:54
+   Duration  828ms (transform 154ms, setup 0ms, collect 227ms, tests 20ms, environment 1ms, prepare 767ms)
+
