@@ -1,0 +1,117 @@
+import { useEffect, useMemo, useState } from "react";
+import { api, type Reference } from "../api";
+import { ErrorNote } from "../components";
+import { useI18n } from "../i18n";
+import { useSession } from "../state";
+import type { AdviceBody, PackSummary, Position } from "../types";
+import { Result } from "./Result";
+
+const defaultDeparture = () => {
+  const d = new Date(Date.now() + 6 * 3600_000);
+  d.setMinutes(0, 0, 0);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+};
+
+export function Plan() {
+  const { t, lang, setLang } = useI18n();
+  const { last, setLast, online } = useSession();
+  const [pack, setPack] = useState<PackSummary | null>(null);
+  const [ref, setRef] = useState<Reference | null>(null);
+  const [pos, setPos] = useState<Position>({ lat: 5.578, lon: 95.323 });
+  const [vessel, setVessel] = useState("perahu_5gt");
+  const [species, setSpecies] = useState<string[]>([]);
+  const [depart, setDepart] = useState(defaultDeparture);
+  const [hours, setHours] = useState(4);
+  const [busy, setBusy] = useState(false);
+  const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.packs().then((p) => setPack(p[0] ?? null)).catch(() => setError(t("noteApi")));
+  }, [t]);
+  useEffect(() => {
+    if (pack) api.reference(pack.id).then(setRef).catch(() => undefined);
+  }, [pack]);
+
+  const outside = useMemo(() => {
+    if (!pack) return false;
+    const [w, s, e, n] = pack.bbox;
+    return pos.lat < s || pos.lat > n || pos.lon < w || pos.lon > e;
+  }, [pack, pos]);
+
+  const useGps = () => {
+    setGps("wait");
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setPos({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }); setGps("idle"); },
+      () => setGps("denied"),
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const body: AdviceBody = {
+      origin: pos, vessel, species: species.length ? species : undefined, fishing_hours: hours, lang,
+      depart_time: new Date(depart).toISOString(), pack: pack?.id,
+    };
+    try {
+      setLast({ outcome: await api.advice(body), request: body });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggle = (id: string) => setSpecies((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+
+  return (
+    <>
+      <form className="card" onSubmit={submit}>
+        <h2>{t("position")}</h2>
+        <div className="row">
+          <label>{t("lat")}<input type="number" step="0.0001" value={pos.lat} min={-90} max={90} onChange={(e) => setPos({ ...pos, lat: +e.target.value })} /></label>
+          <label>{t("lon")}<input type="number" step="0.0001" value={pos.lon} min={-180} max={180} onChange={(e) => setPos({ ...pos, lon: +e.target.value })} /></label>
+        </div>
+        <div className="row">
+          <button type="button" className="secondary" onClick={useGps} disabled={gps === "wait"}>{gps === "wait" ? t("gpsWaiting") : t("useGps")}</button>
+          {ref?.ports.map((p) => (
+            <button key={p.id} type="button" className="secondary" onClick={() => setPos({ lat: p.lat, lon: p.lon })}>{p.name.split(",")[0]}</button>
+          ))}
+        </div>
+        {gps === "denied" && <p className="error">{t("gpsDenied")}</p>}
+        {outside && <p className="error">{pack?.name}</p>}
+
+        <label>{t("vessel")}
+          <select value={vessel} onChange={(e) => setVessel(e.target.value)}>
+            {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{v.name_id} · {v.tank_l} L</option>)}
+          </select>
+        </label>
+        <fieldset><legend>{t("species")}</legend>
+          <div className="chips">
+            {(ref?.species ?? []).map((s) => (
+              <button key={s.id} type="button" className={`chip pick ${species.includes(s.id) ? "on" : ""}`} aria-pressed={species.includes(s.id)} onClick={() => toggle(s.id)}>
+                {lang === "id" ? s.name_id.split(" (")[0] : s.name_en}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div className="row">
+          <label>{t("departAt")}<input type="datetime-local" value={depart} onChange={(e) => setDepart(e.target.value)} /></label>
+          <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => setHours(+e.target.value)} /></label>
+        </div>
+        <div className="row">
+          <label>{t("language")}
+            <select value={lang} onChange={(e) => setLang(e.target.value as "id" | "en")}><option value="id">Indonesia</option><option value="en">English</option></select>
+          </label>
+          <span className={`pill ${online ? "on" : "off"}`}>{online ? t("online") : t("offline")}</span>
+        </div>
+        <button className="primary" disabled={busy || !pack || outside}>{busy ? t("finding") : t("findTrip")}</button>
+        <ErrorNote error={error} />
+      </form>
+      {last && pack && <Result pack={pack} outcome={last.outcome} request={last.request} />}
+    </>
+  );
+}

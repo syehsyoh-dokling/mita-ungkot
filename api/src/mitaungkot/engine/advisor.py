@@ -1,0 +1,250 @@
+"""The evidence engine: turns a trip request plus a data pack into a verifiable evidence record.
+
+Everything a final answer may claim (where, how far, how much fuel, which fish, which gear, is it
+safe) is computed here, deterministically. A language model never computes; it only words an answer
+that the harness checks against this record.
+"""
+
+from __future__ import annotations
+
+import math
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+from ..i18n import DEFAULT_LANG, Lang, blocker_text
+from . import fuel as fuel_engine
+from . import seastate, sky
+from .habitat import find_zones, habitat_fields, score_species
+from .pack import Pack, PackError, parse_time
+from .route import NoRouteError, RouteGrid, plan_route
+
+#: layer -> (days after which confidence drops, days after which the layer is unusable).
+#: SST: a 45-day Aceh test showed zones chosen from 1-day-old SST already lose ~20% of the fresh
+#: habitat score, 3 days ~33%, and from 7 days on look like random zones. Chlorophyll changes slowly
+#: (rank correlation 0.77 at 7 days) and its science-quality product lags about two weeks anyway.
+#: Tuple = (aging after, degraded after, unusable after). Between "degraded" and "unusable" the layer is
+#: still used but confidence drops to "low" and a caveat is mandatory. SST is fast and decides the zone,
+#: so it has no degraded band. Chlorophyll has one because the public NRT feed lagged by weeks in Nov-Dec
+#: 2026 (last scene 3 Nov) and the field persists slowly; 90 days is a hard stop.
+FRESHNESS_DAYS: dict[str, tuple[float, float, float]] = {"sst": (2.0, 4.0, 4.0), "chlorophyll": (16.0, 30.0, 90.0)}
+REQUIRED_STATIC = ("bathymetry", "reference")
+MIN_HABITAT_SCORE = 0.5
+ZONES_PER_SPECIES = 3
+
+#: candidate-level reason -> trip-level blocker code
+CANDIDATE_TO_BLOCKER = {
+    "fuel_exceeds_tank": "out_of_fuel_range",
+    "wave_above_limit": "unsafe_weather",
+    "wind_above_limit": "unsafe_weather",
+    "forecast_not_covering": "forecast_not_covering",
+    "forecast_missing": "forecast_not_covering",
+    "forecast_no_data_near_route": "forecast_not_covering",
+    "no_route": "no_route",
+    "official_warning": "official_warning",
+}
+
+Evidence = dict[str, Any]
+
+
+def iso(dt: datetime) -> str:
+    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _blocker(code: str, lang: Lang, **fmt: object) -> dict[str, str]:
+    return {"code": code, "message": blocker_text(code, lang, **fmt)}
+
+
+def _region_limit(bbox: list[float], origin: tuple[float, float], reach_nm: float) -> dict[str, Any] | None:
+    """Edges of the downloaded region that lie closer than the boat's reach, or None."""
+    west, south, east, north = bbox
+    lat, lon = origin
+    scale = 60.0 * math.cos(math.radians(lat))
+    edges = {
+        "south": (lat - south) * 60.0,
+        "north": (north - lat) * 60.0,
+        "west": (lon - west) * scale,
+        "east": (east - lon) * scale,
+    }
+    near = {k: round(v, 1) for k, v in edges.items() if v < reach_nm}
+    return {"reach_nm": round(reach_nm, 1), "edges_within_reach_nm": near} if near else None
+
+
+def resolve_vessel(pack: Pack, request: dict[str, Any]) -> dict[str, Any]:
+    """Vessel from the request: an id from the pack's reference table, or an inline profile."""
+    vessel = request.get("vessel")
+    if isinstance(vessel, str):
+        for candidate in pack.reference("vessel_profiles.json")["vessels"]:
+            if candidate["id"] == vessel:
+                vessel = dict(candidate)
+                break
+        else:
+            raise KeyError(vessel)
+    resolved = dict(vessel)
+    if request.get("gears"):
+        resolved["gears"] = list(request["gears"])
+    return resolved
+
+
+def _data_status(pack: Pack, now: datetime, blockers: list[dict[str, str]], lang: Lang) -> dict[str, Any]:
+    status: dict[str, Any] = {}
+    for layer in REQUIRED_STATIC:
+        if not pack.has(layer):
+            blockers.append(_blocker("layer_missing", lang, layer=layer))
+            status[layer] = {"status": "missing"}
+    for layer, (warn, degraded, hard) in FRESHNESS_DAYS.items():
+        if not pack.has(layer):
+            blockers.append(_blocker("layer_missing", lang, layer=layer))
+            status[layer] = {"status": "missing"}
+            continue
+        age = pack.age_days(layer, now)
+        state = "fresh" if age <= warn else "aging" if age <= degraded else "degraded" if age <= hard else "stale"
+        limit = hard
+        end = pack.time_end(layer)
+        status[layer] = {"status": state, "age_days": round(age, 1), "time_end": iso(end) if end else None}
+        if state == "stale":
+            blockers.append(_blocker("data_stale", lang, layer=layer, age=round(age, 1), limit=limit))
+    return status
+
+
+def _evaluate_candidate(
+    pack: Pack,
+    grid: RouteGrid,
+    vessel: dict[str, Any],
+    origin: tuple[float, float],
+    zone: dict[str, Any],
+    depart: datetime,
+    fishing_hours: float,
+    official_warning: bool,
+) -> dict[str, Any]:
+    try:
+        route = plan_route(grid, origin, (zone["lat"], zone["lon"]))
+    except NoRouteError:
+        return {"route": None, "fuel": None, "safety": None, "blockers": ["no_route"]}
+    points = [(p[0], p[1]) for p in route["waypoints"]]
+    still = fuel_engine.trip_fuel(points, vessel, fishing_hours=fishing_hours)
+    back = depart + timedelta(hours=still["hours_total"])
+    sea = seastate.assess(pack, points, depart, back, vessel)
+    current = seastate.mean_current(pack, points, depart, back)
+    trip = fuel_engine.trip_fuel(
+        points, vessel, current or (0.0, 0.0), wave_m=sea.get("max_wave_m") or 0.0, fishing_hours=fishing_hours
+    )
+    trip["current_applied"] = current is not None
+    trip["return_time"] = iso(depart + timedelta(hours=trip["hours_total"]))
+    reasons: list[str] = []
+    if not trip["fits_tank"]:
+        reasons.append("fuel_exceeds_tank")
+    if sea["status"] != "ok":
+        reasons.extend(sea["reasons"])
+    if official_warning:
+        reasons.append("official_warning")
+    return {"route": route, "fuel": trip, "safety": sea, "blockers": reasons}
+
+
+def build_evidence(
+    pack: Pack,
+    request: dict[str, Any],
+    now: datetime | None = None,
+    lang: Lang = DEFAULT_LANG,
+    official_warning: bool = False,
+) -> Evidence:
+    """Compute the full evidence record for a request.
+
+    ``official_warning`` is set by the caller when an ingested BMKG warning applies to these
+    waters; it turns every candidate infeasible rather than being averaged away.
+    """
+    now = now or datetime.now(UTC)
+    origin = (float(request["origin"]["lat"]), float(request["origin"]["lon"]))
+    depart = parse_time(request["depart_time"]) if request.get("depart_time") else now
+    fishing_hours = float(request.get("fishing_hours", 4.0))
+    blockers: list[dict[str, str]] = []
+    evidence: Evidence = {
+        "generated_at": iso(now),
+        "pack": {"region_id": pack.id, "built_at": pack.manifest.get("built_at")},
+        "origin": {"lat": origin[0], "lon": origin[1]},
+        "depart_time": iso(depart),
+        "fishing_hours": fishing_hours,
+        "timezone": pack.region.get("timezone", "UTC"),
+        "lang": lang,
+        "candidates": [],
+        "recommended_id": None,
+        "region_limited": None,
+        "official_warning": official_warning,
+    }
+    if not pack.contains(*origin):
+        blockers.append(_blocker("origin_outside_region", lang))
+    evidence["data"] = _data_status(pack, now, blockers, lang)
+    states = {d["status"] for d in evidence["data"].values()}
+    evidence["confidence"] = "low" if "degraded" in states else "medium" if "aging" in states else "high"
+
+    vessel: dict[str, Any] | None = None
+    if pack.has("reference"):
+        try:
+            vessel = resolve_vessel(pack, request)
+            evidence["vessel"] = vessel
+        except (KeyError, TypeError, PackError):
+            blockers.append(_blocker("unknown_vessel", lang))
+
+    targets: list[dict[str, Any]] = []
+    if vessel is not None:
+        profiles = pack.reference("species_profiles.json")["species"]
+        wanted = set(request.get("species") or [p["id"] for p in profiles])
+        targets = [p for p in profiles if p["id"] in wanted and set(p["gears"]) & set(vessel["gears"])]
+        if not targets:
+            blockers.append(_blocker("no_gear_match", lang))
+        evidence["species_names"] = {p["id"]: (p["name_id"] if lang == "id" else p["name_en"]) for p in profiles}
+
+    if blockers:
+        evidence["blockers"] = blockers
+        return evidence
+
+    assert vessel is not None
+    fields = habitat_fields(pack)
+    grid = RouteGrid.from_pack(pack, draft_m=float(vessel.get("draft_m", 1.5)))
+    reach_nm = fuel_engine.max_one_way_range_nm(vessel, fishing_hours) * 1.15
+    evidence["region_limited"] = _region_limit(pack.region["bbox"], origin, reach_nm)
+    scores = {p["id"]: score_species(fields, p)["score"] for p in targets}
+
+    for profile in targets:
+        zones = find_zones(fields, profile, origin, reach_nm, ZONES_PER_SPECIES, MIN_HABITAT_SCORE)
+        for rank, zone in enumerate(zones, 1):
+            i = int(abs(fields.lats - zone["lat"]).argmin())
+            j = int(abs(fields.lons - zone["lon"]).argmin())
+            species = [profile["id"]] + [
+                p["id"] for p in targets if p["id"] != profile["id"] and scores[p["id"]][i, j] >= MIN_HABITAT_SCORE
+            ]
+            candidate: dict[str, Any] = {
+                "id": f"{profile['id']}-{rank}",
+                "species": species,
+                "gear_by_species": {
+                    p["id"]: sorted(set(p["gears"]) & set(vessel["gears"])) for p in targets if p["id"] in species
+                },
+                "lat": zone["lat"],
+                "lon": zone["lon"],
+                "habitat_score": zone["habitat_score"],
+                "drivers": zone["drivers"],
+            }
+            candidate.update(
+                _evaluate_candidate(pack, grid, vessel, origin, zone, depart, fishing_hours, official_warning)
+            )
+            candidate["feasible"] = not candidate["blockers"]
+            candidate["sky"] = sky.sky(zone["lat"], zone["lon"], depart, evidence["timezone"])
+            evidence["candidates"].append(candidate)
+
+    feasible = [c for c in evidence["candidates"] if c["feasible"]]
+    if feasible:
+        best = min(feasible, key=lambda c: (-c["habitat_score"], c["fuel"]["fuel_required_l"]))
+        evidence["recommended_id"] = best["id"]
+    elif not evidence["candidates"]:
+        # a cut region may simply end before the boat's reach does
+        code = "region_too_small" if evidence["region_limited"] else "no_suitable_habitat"
+        blockers.append(_blocker(code, lang))
+    else:
+        codes: list[str] = []
+        for c in evidence["candidates"]:
+            for reason in c["blockers"]:
+                mapped = CANDIDATE_TO_BLOCKER[reason]
+                if mapped not in codes:
+                    codes.append(mapped)
+        blockers.extend(_blocker(code, lang) for code in codes)
+    evidence["blockers"] = blockers
+    return evidence

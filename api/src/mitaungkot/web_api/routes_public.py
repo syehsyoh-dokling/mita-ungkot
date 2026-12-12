@@ -1,0 +1,122 @@
+"""Public, no-account endpoints: health, packs, reference data, advice, evidence, route."""
+
+from __future__ import annotations
+
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+
+from .. import __version__
+from ..db import User
+from ..engine import advisor
+from ..engine.geo import haversine_km
+from ..engine.pack import PackError
+from ..engine.route import NoRouteError, RouteGrid, plan_route
+from ..engine.sky import sky
+from .deps import ModelDep, PacksDep, SessionDep, current_user_optional, utcnow
+from .schemas import AdviceRequest, RouteRequest
+from .service import advise
+
+router = APIRouter(tags=["public"])
+
+
+@router.get("/health")
+def health(session: SessionDep, packs: PacksDep) -> dict[str, Any]:
+    from sqlalchemy import text
+
+    session.execute(text("SELECT 1"))
+    return {"ok": True, "name": "Mita Ungkot", "version": __version__, "time": utcnow().isoformat(timespec="seconds"), "packs": packs.names()}
+
+
+@router.get("/packs")
+def list_packs(packs: PacksDep) -> list[dict[str, Any]]:
+    now = utcnow()
+    return [packs.get(name).summary(now) for name in packs.names()]
+
+
+@router.get("/packs/{name}")
+def pack_detail(name: str, packs: PacksDep) -> dict[str, Any]:
+    return packs.get(name).summary(utcnow())
+
+
+@router.get("/packs/{name}/basemap")
+def pack_basemap(name: str, packs: PacksDep) -> dict[str, Any]:
+    pack = packs.get(name)
+    try:
+        return pack.geojson("basemap")
+    except PackError as exc:
+        raise HTTPException(404, str(exc)) from exc
+
+
+@router.get("/packs/{name}/reference")
+def pack_reference(name: str, packs: PacksDep) -> dict[str, Any]:
+    pack = packs.get(name)
+    try:
+        return {
+            "vessels": pack.reference("vessel_profiles.json")["vessels"],
+            "species": pack.reference("species_profiles.json")["species"],
+            "gears": pack.reference("gear_catalog.json"),
+            "ports": pack.region.get("ports", []),
+        }
+    except PackError as exc:
+        raise HTTPException(404, str(exc)) from exc
+
+
+@router.post("/advice")
+def advice(
+    body: AdviceRequest,
+    session: SessionDep,
+    packs: PacksDep,
+    model: ModelDep,
+    user: Annotated[User | None, Depends(current_user_optional)],
+) -> dict[str, Any]:
+    """Verified go/no-go advice: engine evidence, a model-worded answer, harness verification."""
+    now = body.as_of or utcnow()
+    return advise(session, packs.get(body.pack), body, model, now)
+
+
+@router.post("/evidence")
+def evidence(body: AdviceRequest, session: SessionDep, packs: PacksDep) -> dict[str, Any]:
+    """Engine evidence only (no wording step): what the numbers say."""
+    from ..marine.service import active_warnings
+
+    pack, now = packs.get(body.pack), body.as_of or utcnow()
+    warned = bool(active_warnings(session, pack.id, now))
+    return advisor.build_evidence(pack, body.engine_request(), now, lang=body.lang, official_warning=warned)
+
+
+@router.post("/route")
+def route(body: RouteRequest, packs: PacksDep) -> dict[str, Any]:
+    pack = packs.get(body.pack)
+    if not (pack.contains(body.start.lat, body.start.lon) and pack.contains(body.goal.lat, body.goal.lon)):
+        raise HTTPException(422, "both points must lie inside the pack region")
+    grid = RouteGrid.from_pack(pack, body.draft_m)
+    try:
+        return plan_route(grid, (body.start.lat, body.start.lon), (body.goal.lat, body.goal.lon))
+    except NoRouteError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/sky")
+def sky_at(
+    lat: Annotated[float, Query(ge=-90, le=90)],
+    lon: Annotated[float, Query(ge=-180, le=180)],
+    tz: str = "UTC",
+) -> dict[str, Any]:
+    try:
+        return sky(lat, lon, utcnow(), tz)
+    except Exception as exc:  # unknown tz
+        raise HTTPException(422, f"invalid timezone: {tz}") from exc
+
+
+@router.get("/distance")
+def distance(
+    lat1: Annotated[float, Query(ge=-90, le=90)],
+    lon1: Annotated[float, Query(ge=-180, le=180)],
+    lat2: Annotated[float, Query(ge=-90, le=90)],
+    lon2: Annotated[float, Query(ge=-180, le=180)],
+) -> dict[str, Any]:
+    from ..engine.geo import NM_KM, bearing_deg
+
+    km = float(haversine_km(lat1, lon1, lat2, lon2))
+    return {"distance_km": round(km, 2), "distance_nm": round(km / NM_KM, 2), "bearing_deg": round(bearing_deg(lat1, lon1, lat2, lon2), 1), "straight_line": True}

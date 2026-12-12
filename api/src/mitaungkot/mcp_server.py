@@ -1,0 +1,116 @@
+"""Model Context Protocol server exposing the verified engine as tools for any MCP client.
+
+Run over stdio:   ``uv run mita-mcp``
+The tools are read-only and deterministic; ``plan_trip`` returns evidence plus a harness-verified
+answer, so an agent that calls it cannot invent a zone, distance or fuel figure.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Any, Literal
+
+from mcp.server.mcpserver import MCPServer
+
+from .config import get_settings
+from .engine.geo import NM_KM, bearing_deg, haversine_km
+from .engine.pack import Pack
+from .engine.route import NoRouteError, RouteGrid, plan_route
+from .harness import loop, template_model
+
+mcp = MCPServer("Mita Ungkot")
+
+
+def _pack(name: str | None = None) -> Pack:
+    """Shared with the web API, so a refreshed pack is visible to MCP clients immediately."""
+    from .web_api.deps import _registry
+
+    settings = get_settings()
+    return _registry(str(settings.packs_dir), settings.default_pack).get(name)
+
+
+@mcp.tool()
+def plan_trip(
+    lat: float,
+    lon: float,
+    vessel: str = "perahu_5gt",
+    depart_time: str | None = None,
+    species: list[str] | None = None,
+    fishing_hours: float = 4.0,
+    lang: Literal["id", "en"] = "en",
+    pack: str | None = None,
+) -> dict[str, Any]:
+    """Plan a fishing trip from a position. Returns status (answered/refused), a verified answer or
+    refusal with reasons, and the engine evidence (zones, route, fuel, sea state, data age)."""
+    request: dict[str, Any] = {"origin": {"lat": lat, "lon": lon}, "vessel": vessel, "fishing_hours": fishing_hours}
+    if depart_time:
+        request["depart_time"] = depart_time
+    if species:
+        request["species"] = species
+    outcome = loop.run(request, _pack(pack), template_model, lang=lang)
+    body = outcome.as_dict()
+    body["evidence"] = {k: v for k, v in body["evidence"].items() if k != "candidates"} | {
+        "candidates": [{k: v for k, v in c.items() if k != "sky"} for c in body["evidence"]["candidates"]]
+    }
+    return body
+
+
+@mcp.tool()
+def data_freshness(pack: str | None = None) -> dict[str, Any]:
+    """Age of every layer in the data pack. Advice is refused when a required layer is too old."""
+    return _pack(pack).summary(datetime.now(UTC))
+
+
+@mcp.tool()
+def route_between(start_lat: float, start_lon: float, goal_lat: float, goal_lon: float, draft_m: float = 1.5, pack: str | None = None) -> dict[str, Any]:
+    """Sea route between two points that avoids land and water shallower than the draft."""
+    try:
+        return plan_route(RouteGrid.from_pack(_pack(pack), draft_m), (start_lat, start_lon), (goal_lat, goal_lon))
+    except NoRouteError as exc:
+        return {"error": str(exc)}
+
+
+@mcp.tool()
+def distance_and_bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> dict[str, Any]:
+    """Great-circle distance and initial bearing. A straight line, not a safe sailing route."""
+    km = float(haversine_km(lat1, lon1, lat2, lon2))
+    return {"distance_km": round(km, 2), "distance_nm": round(km / NM_KM, 2), "bearing_deg": round(bearing_deg(lat1, lon1, lat2, lon2), 1)}
+
+
+@mcp.resource("mitaungkot://vessels")
+def vessels() -> list[dict[str, Any]]:
+    """Default vessel profiles (assumed figures: ask the fisher for the real ones)."""
+    return _pack().reference("vessel_profiles.json")["vessels"]
+
+
+@mcp.resource("mitaungkot://species")
+def species() -> list[dict[str, Any]]:
+    """Species habitat envelopes with their calibration status."""
+    return _pack().reference("species_profiles.json")["species"]
+
+
+@mcp.tool()
+def list_regions() -> dict[str, Any]:
+    """Installed data packs and the Asia-Pacific regions the connector can build."""
+    from .connectors.service import regions_status
+
+    return {"regions": regions_status()}
+
+
+def http_app() -> Any:
+    """Streamable-HTTP app for remote MCP clients (mounted by the web API at /mcp)."""
+    from mcp.server.transport_security import TransportSecuritySettings
+
+    return mcp.streamable_http_app(
+        streamable_http_path="/mcp",
+        stateless_http=True,
+        transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+    )
+
+
+def main() -> None:
+    mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

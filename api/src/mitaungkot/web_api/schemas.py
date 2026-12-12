@@ -1,0 +1,149 @@
+"""Request and response models for the public REST API."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+Lang = Literal["id", "en"]
+
+
+class Position(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+
+
+class Vessel(BaseModel):
+    """Inline vessel profile (use a profile id string in ``AdviceRequest.vessel`` for the defaults)."""
+
+    speed_kn: float = Field(gt=0, le=40)
+    cruise_lph: float = Field(gt=0, le=2000)
+    idle_lph: float = Field(ge=0, le=500)
+    tank_l: float = Field(gt=0, le=50000)
+    reserve_frac: float = Field(ge=0, le=1)
+    max_wave_m: float = Field(gt=0, le=15)
+    max_wind_ms: float = Field(gt=0, le=60)
+    draft_m: float = Field(default=1.5, gt=0, le=10)
+    gears: list[str] = Field(min_length=1)
+
+
+class AdviceRequest(BaseModel):
+    origin: Position
+    vessel: str | Vessel = "perahu_5gt"
+    gears: list[str] | None = None
+    species: list[str] | None = None
+    depart_time: datetime | None = None
+    fishing_hours: float = Field(default=4.0, ge=0, le=24)
+    pack: str | None = Field(default=None, description="Pack folder name; defaults to the configured pack.")
+    lang: Lang = "id"
+    as_of: datetime | None = Field(default=None, description="Evaluate as if now were this instant (testing).")
+
+    def engine_request(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "origin": self.origin.model_dump(),
+            "vessel": self.vessel if isinstance(self.vessel, str) else self.vessel.model_dump(),
+            "fishing_hours": self.fishing_hours,
+        }
+        if self.gears:
+            out["gears"] = self.gears
+        if self.species:
+            out["species"] = self.species
+        if self.depart_time:
+            out["depart_time"] = self.depart_time.isoformat()
+        return out
+
+
+class RouteRequest(BaseModel):
+    start: Position
+    goal: Position
+    draft_m: float = Field(default=1.5, gt=0, le=10)
+    pack: str | None = None
+
+
+class Credentials(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class Registration(Credentials):
+    name: str = Field(min_length=1, max_length=80)
+
+    @field_validator("name")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        return value.strip()
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    email: str
+    name: str
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    user: UserOut
+
+
+class MissionIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    request: AdviceRequest
+
+
+class MissionPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    request: AdviceRequest | None = None
+
+
+class MissionOut(BaseModel):
+    id: str
+    name: str
+    pack: str
+    request: dict[str, Any]
+    outcome: dict[str, Any] | None
+    package_sha256: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class TripEvent(BaseModel):
+    id: str = Field(min_length=1, max_length=80)
+    kind: Literal["catch", "arrival", "note", "departure", "return"]
+    recorded_at: datetime
+    mission_id: str | None = None
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("payload")
+    @classmethod
+    def _small(cls, value: dict[str, Any]) -> dict[str, Any]:
+        if len(str(value)) > 8000:
+            raise ValueError("payload too large")
+        return value
+
+
+class TripBatch(BaseModel):
+    logs: list[TripEvent] = Field(max_length=200)
+
+
+class WarningIn(BaseModel):
+    """An official warning to apply to a pack's region, with explicit validity."""
+
+    pack: str | None = None
+    severity: Literal["advisory", "warning", "danger"] = "warning"
+    valid_from: datetime
+    valid_until: datetime
+    text: str = Field(min_length=3, max_length=1000)
+    source_url: str = Field(min_length=8, max_length=500)
+    issuer: str = Field(default="BMKG", max_length=60)
+
+    @field_validator("valid_until")
+    @classmethod
+    def _order(cls, value: datetime, info: Any) -> datetime:
+        start = info.data.get("valid_from")
+        if start and value <= start:
+            raise ValueError("valid_until must be after valid_from")
+        return value

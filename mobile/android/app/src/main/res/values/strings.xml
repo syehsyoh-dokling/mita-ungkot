@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mita Ungkot</string>
+    <string name="title_activity_main">Mita Ungkot</string>
+    <string name="package_name">org.muwahid.mitaungkot</string>
+    <string name="custom_url_scheme">org.muwahid.mitaungkot</string>
+</resources>

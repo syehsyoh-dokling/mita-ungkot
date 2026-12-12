@@ -1,0 +1,20 @@
+services:
+  mita-ungkot:
+    build: .
+    image: mita-ungkot:latest
+    ports:
+      - "8000:8000"
+    environment:
+      # Set a stable signing key for production; otherwise one is generated per start.
+      MITA_SECRET_KEY: ${MITA_SECRET_KEY:-}
+      # Optional: an OpenAI-compatible model that words (never decides) the verified answer.
+      MITA_LLM_BASE_URL: ${MITA_LLM_BASE_URL:-}
+      MITA_LLM_API_KEY: ${MITA_LLM_API_KEY:-}
+      MITA_LLM_MODEL: ${MITA_LLM_MODEL:-}
+      MITA_CORS_ORIGINS: ${MITA_CORS_ORIGINS:-["http://localhost:8000"]}
+    volumes:
+      - mita-state:/app/state
+    restart: unless-stopped
+
+volumes:
+  mita-state:

@@ -1,0 +1,156 @@
+# Mita Ungkot
+
+**A verified, offline-capable fishing-trip advisor for small-scale fishers in Aceh, Indonesia.**
+Built for the lablab.build *AGENT STACK 48 – AI Agents & Tools* hackathon (Track 01: Specialized AI Agents).
+
+*Mita Ungkot* means "searching for the shoal" in Acehnese. A fisher asks where to go, and the
+system answers with a **GO / NO-GO decision, a target zone, a route around land, a fuel check and
+a sea-state check** — and refuses honestly when the data does not support an answer.
+
+## The idea: the model never gets the last word
+
+Most "AI advisors" let a language model write a confident answer from whatever it was given.
+Here the numbers come from a deterministic engine, and every answer is **checked against that
+evidence before it is shown**:
+
+```
+request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ harness checks ─▶ answer | refusal
+           habitat, fronts,        words the result,                  decision, zone, distance,
+           route, fuel, sea,       never decides it                   fuel, species/gear, caveats,
+           sky, data freshness                                        every number in the text, schema
+                                                                      (up to 2 retries)
+```
+
+- If an optional LLM's wording fails a check, the **verified template answer is used instead**
+  (`model: "template_fallback"`).
+- If the data is too old, the system says so. A layer past its hard age limit is a **blocker**, not
+  a footnote. Between "aging" and the limit it is **degraded**: the answer carries low confidence
+  and a mandatory caveat.
+- A manually entered **official warning** (with an explicit validity window) blocks a trip.
+
+## What is in the box
+
+| Part | What it does |
+|---|---|
+| **Engine** (`api/src/mitaungkot/engine`) | Habitat suitability (SST, chlorophyll, depth, thermal fronts), Dijkstra route around land on the bathymetry grid, current-aware fuel with reserve, wave-limit check per vessel, moon/sun, data-freshness policy. |
+| **Harness** (`api/src/mitaungkot/harness`) | The verification loop described above. |
+| **REST API** (`/api/v1`, OpenAPI at `/docs`) | Advice, evidence, route, sky, distance; accounts (JWT); missions with offline packages; idempotent trip sync; marine snapshots and official warnings. |
+| **MCP server** (`mita-mcp` over stdio, and `/mcp` over streamable HTTP) | Tools `plan_trip`, `data_freshness`, `route_between`, `distance_and_bearing`, `list_regions`; resources `mitaungkot://vessels`, `mitaungkot://species`. Any MCP client or agent can plan a trip. |
+| **Data connectors** (`api/src/mitaungkot/connectors`) | Official sources -> data pack -> database provenance. NOAA ERDDAP (sea temperature, chlorophyll, sea level and currents, ETOPO depth) and Open-Meteo (waves, current, wind) for seven Asia-Pacific regions. A scheduled job refreshes every installed pack (default every 6 h in Docker) and records source URL, SHA-256 and time range per layer; a failed layer keeps its previous file. |
+| **Android app** (`mobile/`) | The web app wrapped with Capacitor: the interface and engine data it has downloaded work offline; advice calls the server when online. See below. |
+| **Web app** (`web/`) | React + TypeScript PWA, Indonesian and English. Sea map from the pack's land polygons, GPS navigation (bearing and distance to the zone), offline package and trip-event queue, sync when back online. |
+| **Data pack** (`data/packs/id-aceh`) | NetCDF/GeoJSON layers with a manifest recording the source URL and SHA-256 of every file. |
+
+## Quick start
+
+Requires [uv](https://docs.astral.sh/uv/) and Node 22+.
+
+```powershell
+# 1. build the web app (served by the API)
+npm --prefix web ci
+npm --prefix web run build
+
+# 2. run API + web on http://127.0.0.1:8000
+uv run --project api mita-api
+```
+
+Open <http://127.0.0.1:8000> for the app and <http://127.0.0.1:8000/docs> for the API.
+
+### With Docker
+
+```powershell
+docker compose up --build
+```
+
+The app is on <http://localhost:8000>. Accounts and offline packages persist in the
+`mita-state` volume. Set `MITA_SECRET_KEY` for stable logins across restarts (otherwise a random
+key is generated at start).
+
+### As an MCP server
+
+```powershell
+uv run --project api mita-mcp
+```
+
+Example client configuration:
+
+```json
+{
+  "mcpServers": {
+    "mita-ungkot": {
+      "command": "uv",
+      "args": ["run", "--project", "C:/path/to/mita-ungkot/api", "mita-mcp"]
+    }
+  }
+}
+```
+
+A remote client can use the same tools at `https://<your-host>/mcp` (streamable HTTP, stateless).
+
+### Android
+
+```powershell
+$env:VITE_API_BASE = "https://<your-host>"        # server the app calls when online
+npm --prefix web run build -- --outDir dist-android
+cd mobile; npm ci; npx cap sync android
+# build in a Linux container (no local Android SDK needed):
+docker run --rm -v "${PWD}:/work" -v mita-gradle:/root/.gradle -v mita-androidsdk:/sdk eclipse-temurin:17-jdk sh /work/build-apk.sh
+```
+
+The debug APK lands in `mobile/out/`. The WebView origin (`https://localhost`) is on the API's CORS list.
+There is no on-device language model: offline, the app serves the deterministic engine result from the
+downloaded package; the verified wording comes from templates.
+
+### Hosting
+
+`compose.laptop.yml` runs the image with a Cloudflare tunnel. `deploy/boxlite/publish.py` puts the same
+app on a BoxLite Cloud box that sleeps when idle and wakes on the next request.
+
+### Tests
+
+```powershell
+uv run --project api pytest        # engine, harness, API, MCP (including a real stdio round trip)
+uv run --project api ruff check api
+npm --prefix web test              # geo, offline queue, i18n
+```
+
+## Configuration
+
+All settings are environment variables with the `MITA_` prefix; see [.env.example](.env.example).
+The optional LLM is any OpenAI-compatible endpoint (`MITA_LLM_BASE_URL`, `MITA_LLM_API_KEY`,
+`MITA_LLM_MODEL`). Without it the verified template wording is used.
+
+## Data and honest limits
+
+- **Sources:** Natural Earth (land), NOAA NCEI ETOPO 2022 (bathymetry), NASA JPL MUR SST and NOAA
+  CoastWatch/NESDIS (chlorophyll) via NOAA CoastWatch, Open-Meteo (marine and weather forecast),
+  OBIS (species occurrence). Each layer's provider, dataset URL, fetch time and SHA-256 are in
+  `manifest.json`; the pack was fetched on 12 Dec 2026.
+- **Data ages are enforced, not hidden.** Sea temperature from the MUR analysis lags real time by a
+  few days; when a required layer passes its limit the engine refuses to advise and says why. The
+  connector re-fetches every six hours, but it cannot make the upstream newer than it is. Chlorophyll
+  is now read from the Aqua MODIS 1-day product, with gaps filled from the same eight-day window.
+- **Other regions are environment-only.** Species and vessel profiles for the six non-Aceh regions are
+  starter values copied from Aceh; their manifest says `profile_status: unvalidated`.
+- **BMKG official warnings are not fetched automatically.** The BMKG maritime site blocks
+  automated requests (Cloudflare), and this project does not try to get around that. Warnings are
+  entered manually with a validity window (`POST /api/v1/marine/warnings`), and the BMKG sync
+  endpoint reports the block as it is.
+- **Not a safety certificate.** This is a decision aid built in 48 hours. It does not replace
+  the weather service, a harbour master, or the skipper's judgement.
+
+## Repository layout
+
+```
+api/    FastAPI app, engine, verification harness, MCP server, tests (uv, Python 3.12)
+web/    React + TypeScript PWA (Vite)
+mobile/ Capacitor wrapper and APK build script
+deploy/ BoxLite and Hugging Face deployment scripts
+data/   data packs (read-only inputs); runtime state is created outside the code tree
+```
+
+## Hackathon note
+
+Written during the hackathon window (11–13 Dec 2026) by a single participant. The application code in
+this repository was rewritten for the event. The data pack was fetched on 12 Dec 2026 with a
+pack-building tool from an earlier private project; that tool is not part of this repository.

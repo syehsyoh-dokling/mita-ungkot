@@ -1,0 +1,163 @@
+from __future__ import annotations
+
+import hashlib
+import json
+
+import httpx
+import pytest
+
+API = "/api/v1"
+
+
+def test_health_and_packs(client):
+    r = client.get(f"{API}/health")
+    assert r.status_code == 200 and r.json()["ok"] and "id-aceh" in r.json()["packs"]
+    packs = client.get(f"{API}/packs").json()
+    assert packs[0]["layers"]["sst"]["status"] == "ok" and "age_days" in packs[0]["layers"]["sst"]
+    assert client.get(f"{API}/packs/nope").status_code == 404
+    assert client.get(f"{API}/packs/id-aceh/basemap").json()["type"] == "FeatureCollection"
+    ref = client.get(f"{API}/packs/id-aceh/reference").json()
+    assert {v["id"] for v in ref["vessels"]} >= {"perahu_5gt", "kapal_20gt"}
+
+
+def test_advice_is_verified_and_bilingual(client, advice_body):
+    en = client.post(f"{API}/advice", json=advice_body).json()
+    assert en["status"] == "answered" and en["answer"]["decision"] == "go" and en["model"] == "template"
+    assert en["answer"]["steps"][0].startswith("Depart")
+    id_ = client.post(f"{API}/advice", json={**advice_body, "lang": "id"}).json()
+    assert id_["answer"]["steps"][0].startswith("Berangkat")
+    assert en["answer"]["zone_id"] == id_["answer"]["zone_id"]  # same engine, different words
+
+
+def test_advice_validation(client, advice_body):
+    assert client.post(f"{API}/advice", json={**advice_body, "origin": {"lat": 95, "lon": 0}}).status_code == 422
+    assert client.post(f"{API}/advice", json={**advice_body, "pack": "ghost"}).status_code == 404
+
+
+def test_evidence_endpoint_has_no_answer(client, advice_body):
+    ev = client.post(f"{API}/evidence", json=advice_body).json()
+    assert ev["recommended_id"] and "answer" not in ev
+
+
+def test_route_and_distance(client):
+    r = client.post(f"{API}/route", json={"start": {"lat": 5.578, "lon": 95.323}, "goal": {"lat": 5.8, "lon": 95.88}})
+    assert r.status_code == 200 and r.json()["method"] == "around_land"
+    assert client.post(f"{API}/route", json={"start": {"lat": 0, "lon": 0}, "goal": {"lat": 5.8, "lon": 95.88}}).status_code == 422
+    d = client.get(f"{API}/distance", params={"lat1": 0, "lon1": 0, "lat2": 0, "lon2": 1}).json()
+    assert d["distance_km"] == pytest.approx(111.19, abs=0.1) and d["bearing_deg"] == 90
+
+
+def test_auth_flow(client):
+    body = {"email": "A@Example.com", "password": "longenough1", "name": "A"}
+    assert client.post(f"{API}/auth/register", json=body).status_code == 201
+    assert client.post(f"{API}/auth/register", json={**body, "email": "a@example.com"}).status_code == 409
+    assert client.post(f"{API}/auth/register", json={**body, "email": "b@example.com", "password": "short"}).status_code == 422
+    assert client.post(f"{API}/auth/login", json={"email": "a@example.com", "password": "wrong-pass-1"}).status_code == 401
+    token = client.post(f"{API}/auth/login", json={"email": "a@example.com", "password": "longenough1"}).json()["access_token"]
+    me = client.get(f"{API}/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert me.json()["email"] == "a@example.com"
+    assert client.get(f"{API}/auth/me", headers={"Authorization": "Bearer junk"}).status_code == 401
+    assert client.get(f"{API}/missions").status_code == 401
+
+
+def test_mission_lifecycle_and_package(client, advice_body, auth_headers):
+    created = client.post(f"{API}/missions", json={"name": "Tuna Lampulo", "request": advice_body}, headers=auth_headers)
+    assert created.status_code == 201
+    mid = created.json()["id"]
+    assert client.get(f"{API}/missions/{mid}/package", headers=auth_headers).status_code == 409  # not planned yet
+    planned = client.post(f"{API}/missions/{mid}/plan", headers=auth_headers).json()
+    assert planned["outcome"]["status"] == "answered"
+
+    pkg = client.post(f"{API}/missions/{mid}/package", headers=auth_headers).json()
+    check = {k: v for k, v in pkg.items() if k != "sha256"}
+    assert pkg["sha256"] == hashlib.sha256(json.dumps(check, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert pkg["basemap"]["type"] == "FeatureCollection" and pkg["outcome"]["answer"]["decision"] == "go"
+    dl = client.get(f"{API}/missions/{mid}/package", headers=auth_headers)
+    assert dl.headers["X-Content-SHA256"] and "attachment" in dl.headers["Content-Disposition"]
+
+    patched = client.patch(f"{API}/missions/{mid}", json={"name": "Renamed"}, headers=auth_headers).json()
+    assert patched["name"] == "Renamed" and patched["outcome"] is not None
+    changed = client.patch(f"{API}/missions/{mid}", json={"request": {**advice_body, "fishing_hours": 2}}, headers=auth_headers).json()
+    assert changed["outcome"] is None and changed["package_sha256"] is None  # old result invalidated
+
+    assert client.delete(f"{API}/missions/{mid}", headers=auth_headers).status_code == 204
+    assert client.get(f"{API}/missions/{mid}", headers=auth_headers).status_code == 404
+
+
+def test_missions_are_private_per_user(client, advice_body, auth_headers):
+    mid = client.post(f"{API}/missions", json={"name": "mine", "request": advice_body}, headers=auth_headers).json()["id"]
+    other = client.post(f"{API}/auth/register", json={"email": "other@example.com", "password": "longenough1", "name": "O"}).json()
+    h2 = {"Authorization": f"Bearer {other['access_token']}"}
+    assert client.get(f"{API}/missions/{mid}", headers=h2).status_code == 404
+    assert client.delete(f"{API}/missions/{mid}", headers=h2).status_code == 404
+    assert client.get(f"{API}/missions", headers=h2).json() == []
+
+
+def test_trip_sync_is_idempotent(client, auth_headers):
+    ev = {"id": "dev1-0001", "kind": "catch", "recorded_at": "2026-12-13T08:30:00Z", "payload": {"weight_kg": 3.5, "species": "cakalang"}}
+    first = client.post(f"{API}/trips/batch", json={"logs": [ev]}, headers=auth_headers).json()
+    again = client.post(f"{API}/trips/batch", json={"logs": [ev, {**ev, "id": "dev1-0002"}]}, headers=auth_headers).json()
+    assert first == {"received": 1, "duplicates": 0, "total_server_records": 1}
+    assert again == {"received": 1, "duplicates": 1, "total_server_records": 2}
+    assert len(client.get(f"{API}/trips", headers=auth_headers).json()) == 2
+    assert client.post(f"{API}/trips/batch", json={"logs": [{**ev, "kind": "bogus"}]}, headers=auth_headers).status_code == 422
+
+
+def test_active_official_warning_forces_no_go(client, advice_body, auth_headers):
+    warning = {
+        "severity": "danger", "valid_from": "2026-12-12T00:00:00Z", "valid_until": "2026-12-14T00:00:00Z",
+        "text": "High waves in the Indian Ocean west of Aceh", "source_url": "https://maritim.bmkg.go.id/example",
+    }
+    assert client.post(f"{API}/marine/warnings", json=warning).status_code == 401
+    assert client.post(f"{API}/marine/warnings", json=warning, headers=auth_headers).status_code == 201
+    out = client.post(f"{API}/advice", json=advice_body).json()
+    assert out["answer"]["decision"] == "no_go" and "official_warning" in out["answer"]["reasons"]
+    assert out["warnings"][0]["issuer"] == "BMKG"
+    # outside the validity window the same warning has no effect
+    later = client.post(f"{API}/advice", json={**advice_body, "as_of": "2026-12-15T00:00:00Z", "depart_time": "2026-12-15T21:00:00Z"}).json()
+    assert later["warnings"] == []
+    bad = {**warning, "valid_until": "2026-12-11T00:00:00Z"}
+    assert client.post(f"{API}/marine/warnings", json=bad, headers=auth_headers).status_code == 422
+
+
+def test_bmkg_block_is_reported_honestly(client, auth_headers, monkeypatch):
+    from mitaungkot.marine import service
+
+    def blocked(url, **_):
+        return httpx.Response(403, text="<title>Just a moment...</title>", request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.Client, "get", lambda self, url, **kw: blocked(url))
+    r = client.post(f"{API}/marine/bmkg/sync?product=warnings", headers=auth_headers)
+    assert r.status_code == 502 and "Cloudflare" in json.dumps(r.json()) and r.json()["detail"]["demo_fallback"] is False
+    assert client.get(f"{API}/marine/snapshots").json()["items"] == []
+    assert service.BMKG_PATHS["warnings"].endswith("wave-warning.json")
+
+
+def test_bmkg_success_stores_verbatim_with_hash(client, auth_headers, monkeypatch):
+    payload = {"Aceh": {"XA001": "Ulee Lheue"}}
+
+    def ok(self, url, **kw):
+        return httpx.Response(200, json=payload, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.Client, "get", ok)
+    meta = client.post(f"{API}/marine/bmkg/sync?product=ports", headers=auth_headers).json()
+    expected = hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
+    assert meta["sha256"] == expected and meta["source_url"].startswith("https://dataweb.bmkg.go.id/")
+    assert client.post(f"{API}/marine/bmkg/sync?product=nonsense", headers=auth_headers).status_code == 422
+
+
+def test_failing_llm_falls_back_to_verified_template(client, advice_body, monkeypatch):
+    monkeypatch.setenv("MITA_LLM_BASE_URL", "http://127.0.0.1:9/v1")
+    monkeypatch.setenv("MITA_LLM_API_KEY", "x")
+    monkeypatch.setenv("MITA_LLM_MODEL", "m")
+    from mitaungkot.config import get_settings
+
+    get_settings.cache_clear()
+    out = client.post(f"{API}/advice", json=advice_body).json()
+    assert out["model"] == "template_fallback" and out["status"] == "answered"
+    assert out["attempts"][0]["failures"][0]["check"] == "model_error"
+
+
+def test_openapi_documents_the_surface(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    assert {"/api/v1/advice", "/api/v1/missions", "/api/v1/trips/batch", "/api/v1/marine/warnings"} <= set(paths)

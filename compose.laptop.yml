@@ -1,0 +1,23 @@
+# Run on a laptop and publish through a Cloudflare tunnel (no port opened on the router).
+#   docker compose -f compose.laptop.yml up -d --build
+# Credentials live in var/tunnel/ (not in git).
+services:
+  mita-ungkot:
+    build: .
+    image: mita-ungkot:latest
+    environment:
+      MITA_SECRET_KEY: ${MITA_SECRET_KEY:-}
+      MITA_CORS_ORIGINS: '["https://mita.muwahid.org","https://localhost","capacitor://localhost"]'
+    volumes:
+      - mita-state:/app/state
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    volumes: ["./var/tunnel:/etc/cloudflared:ro"]
+    depends_on: [mita-ungkot]
+
+volumes:
+  mita-state:

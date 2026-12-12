@@ -1,0 +1,50 @@
+"""Runtime settings, read from environment variables prefixed ``MITA_``."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="MITA_", env_file=".env", extra="ignore")
+
+    packs_dir: Path = REPO_ROOT / "data" / "packs"
+    default_pack: str = "id-aceh"
+    database_url: str = f"sqlite:///{REPO_ROOT / 'data' / 'mitaungkot.sqlite'}"
+    packages_dir: Path = REPO_ROOT / "data" / "packages"
+    secret_key: str = "dev-only-change-me-dev-only-change-me"
+    token_ttl_hours: int = 24 * 7
+    # the last two are the origins of the Android app's WebView (Capacitor)
+    cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://localhost",
+        "capacitor://localhost",
+    ]
+    web_dist: Path = REPO_ROOT / "web" / "dist"
+
+    # Optional OpenAI-compatible model that words the verified answer (never decides it).
+    llm_base_url: str = ""
+    llm_api_key: str = ""
+    llm_model: str = ""
+
+    bmkg_origin: str = "https://dataweb.bmkg.go.id/maritim/fisp/"
+    bmkg_sync_interval_sec: int = 0  # 0 disables the background refresh
+
+    # Satellite / forecast connectors: refresh every installed pack on this interval (0 = off).
+    refresh_interval_sec: int = 0
+    refresh_first_delay_sec: int = 30
+
+    @property
+    def llm_enabled(self) -> bool:
+        return bool(self.llm_base_url and self.llm_api_key and self.llm_model)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
