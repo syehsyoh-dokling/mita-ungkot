@@ -14,9 +14,11 @@ from ..engine.geo import haversine_km
 from ..engine.pack import PackError
 from ..engine.route import NoRouteError, RouteGrid, plan_route
 from ..engine.sky import sky
+from . import ask
 from .deps import ModelDep, PacksDep, SessionDep, current_user_optional, utcnow
 from .metering import CallerDep
-from .schemas import AdviceRequest, Position, RouteRequest
+from .outlook import build_outlook
+from .schemas import AdviceRequest, AskRequest, Position, RouteRequest
 from .service import advise
 
 router = APIRouter(tags=["public"])
@@ -112,6 +114,29 @@ def advice(
     if body.pack and body.pack in packs.names():
         ondemand.refresh_if_stale(body.pack, packs.reload)
     return advise(session, packs.get(body.pack), body, model, now, source=source, user=user, api_key_id=who.key_id)
+
+
+@router.post("/outlook")
+def outlook(body: AdviceRequest, session: SessionDep, packs: PacksDep, _who: CallerDep) -> dict[str, Any]:
+    """The week ahead from this position: weather, whether to go, where which fish, and the safe route."""
+    from ..marine.service import active_warnings
+
+    pack, now = packs.get(body.pack), body.as_of or utcnow()
+    ondemand.refresh_if_stale(pack.id, packs.reload)
+    warnings = active_warnings(session, pack.id, now)
+    return {**build_outlook(pack, body, now, official_warning=bool(warnings)), "warnings": warnings}
+
+
+@router.post("/ask")
+def ask_question(body: AskRequest, session: SessionDep, packs: PacksDep, model: ModelDep, _who: CallerDep) -> dict[str, Any]:
+    """A question in plain words, answered from the computed outlook and checked against it."""
+    from ..marine.service import active_warnings
+
+    trip = body.trip
+    pack, now = packs.get(trip.pack), trip.as_of or utcnow()
+    week = build_outlook(pack, trip, now, official_warning=bool(active_warnings(session, pack.id, now)))
+    names = week["species_names"] if trip.lang == "id" else {s["id"]: s.get("name_en", s["id"]) for s in pack.reference("species_profiles.json")["species"]}
+    return ask.answer(body.question, week, trip.lang, names, model)
 
 
 @router.post("/evidence")

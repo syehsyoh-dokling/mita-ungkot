@@ -103,7 +103,7 @@ export function Offline() {
           {movedKm !== null && movedKm > 5 && (
             <div className="card tint">
               <p className="error">{t("moveWarn", { km: Math.round(movedKm) })}</p>
-              <button className="secondary" onClick={() => go("/")}>{t("moveNew")}</button>
+              <button className="secondary" onClick={() => go("/search")}>{t("moveNew")}</button>
             </div>
           )}
           <button className="primary wide" onClick={build} disabled={!mission}>{pkg && pkg.mission.id === id ? t("updateBtn") : t("prepare2")} <Icon name="arrow" /></button>
@@ -147,8 +147,14 @@ export function Offline() {
   ] : [];
 
   return (
-    <Screen title={t("verifyTitle")} lead={t("verifyLead")} back={() => go("/missions")}>
-      {!pkg && <div className="card tint"><p className="lead">{t("noPackage")}</p></div>}
+    <Screen title={t(pkg ? "verifyTitle" : "menuOffline")} lead={pkg ? t("verifyLead") : undefined} back={() => go(pkg ? "/missions" : "/")}>
+      {!pkg && (
+        <div className="card tint">
+          <p className="lead">{t("offlineEmpty")}</p>
+          <button className="primary" onClick={() => go("/missions")}>{t("menuPlans")}</button>
+          <button className="secondary" onClick={() => go("/search")}>{t("actFind")}</button>
+        </div>
+      )}
       {pkg && (
         <div className="card">
           {rows.map((r) => (

@@ -1,5 +1,5 @@
 import type {
-  AdminUser, AdviceBody, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port, RegionAt,
+  AdminUser, AdviceBody, AskAnswer, Outlook, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port, RegionAt,
   Provider, Species, TripEvent, UiConfig, User, Vessel,
 } from "./types";
 
@@ -57,6 +57,8 @@ export const api = {
   reference: (pack: string) => call<Reference>(`/packs/${pack}/reference`),
   basemap: (pack: string) => call<GeoJSON>(`/packs/${pack}/basemap`),
   advice: (body: AdviceBody) => post<Outcome>("/advice", body),
+  outlook: (body: AdviceBody) => post<Outlook>("/outlook", body),
+  ask: (question: string, trip: AdviceBody) => post<AskAnswer>("/ask", { question, trip }),
   register: (name: string, email: string, password: string) => post<{ access_token: string; user: User }>("/auth/register", { name, email, password }),
   login: (email: string, password: string) => post<{ access_token: string; user: User }>("/auth/login", { email, password }),
   me: () => call<User>("/auth/me"),

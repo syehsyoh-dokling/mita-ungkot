@@ -5,13 +5,16 @@ import { useI18n, type Key } from "./i18n";
 import { hasToken } from "./api";
 import { Account, Privacy } from "./pages/Account";
 import { AdminLogin, RootApp, SuperadminApp } from "./pages/Admin";
+import { Dashboard } from "./pages/Dashboard";
 import { Data } from "./pages/Data";
 import { Download } from "./pages/Download";
+import { Help } from "./pages/Help";
 import { History } from "./pages/History";
 import { Missions } from "./pages/Missions";
 import { Navigate } from "./pages/Navigate";
 import { Offline } from "./pages/Offline";
 import { Plan } from "./pages/Plan";
+import { Settings } from "./pages/Settings";
 import { GateMark, Splash, Welcome } from "./pages/Welcome";
 import { useSession } from "./state";
 
@@ -41,9 +44,9 @@ function FisherApp() {
 
   const tabs = [["/", "navHome", "home"], ["/data", "navMap", "map"], ["/missions", "navPlans", "calendar"], ["/account", "navAccount", "user"]] as const;
   return (
-    <div className={`app ${pathname === "/" ? "at-home" : ""}`}>
+    <div className={`app ${pathname === "/" ? "at-dash" : pathname === "/search" ? "at-home" : ""}`}>
       <div className="brandbar">
-        <div className="b-logo"><GateMark tone="dark" /><span>MITAUNGKOT</span></div>
+        <div className="b-logo"><GateMark tone="dark" /><span>MITAUNGKOT{pathname === "/" && <small>{t("brandLine")}</small>}</span></div>
         <div className="status">
           {!online && <span className="pill off"><Icon name="wifioff" size={14} />{t("offline")}</span>}
           {languages.length > 1 && (
@@ -51,11 +54,15 @@ function FisherApp() {
               {languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}
             </select>
           )}
+          <span id="bell-slot" />
         </div>
       </div>
       <main>
         <Routes>
-          <Route path="/" element={<Plan />} />
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/search" element={<Plan />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/help" element={<Help />} />
           <Route path="/data" element={<Data />} />
           <Route path="/missions" element={<Missions />} />
           <Route path="/offline" element={<Offline />} />
@@ -65,7 +72,7 @@ function FisherApp() {
           <Route path="/download" element={<Download />} />
           <Route path="/history" element={<History />} />
         </Routes>
-        {pathname !== "/" && <SeaFooter />}
+        {pathname !== "/search" && <SeaFooter />}
       </main>
       <nav className="tabbar" aria-label={t("navMain")}>
         {tabs.map(([to, key, icon]) => (

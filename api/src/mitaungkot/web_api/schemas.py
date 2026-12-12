@@ -78,6 +78,11 @@ class AdviceRequest(BaseModel):
         return out
 
 
+class AskRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=300)
+    trip: AdviceRequest
+
+
 class RouteRequest(BaseModel):
     start: Position
     goal: Position

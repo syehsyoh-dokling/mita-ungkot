@@ -99,6 +99,20 @@ const PATHS: Record<string, string> = {
   boat: "M3 15h18l-3 5H6zM7 15V9h8v6M10 9V5h3v4",
   camera: "M4 8h4l2-3h4l2 3h4v12H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z",
   warn: "M12 3l10 18H2zM12 10v5M12 18h.01",
+  bell: "M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4",
+  mic: "M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3",
+  compass: "M12 21a9 9 0 100-18 9 9 0 000 18zM15.5 8.5l-2 5-5 2 2-5z",
+  waves: "M2 8c3-3 5 3 10 0s7-3 10 0M2 13c3-3 5 3 10 0s7-3 10 0M2 18c3-3 5 3 10 0s7-3 10 0",
+  history: "M4 12a8 8 0 108-8 8 8 0 00-7 4M4 3v5h5M12 8v4l3 2",
+  gear: "M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M4.9 4.9L7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1",
+  help: "M4 14v-2a8 8 0 0116 0v2M4 14h4v6H6a2 2 0 01-2-2zM20 14h-4v6h2a2 2 0 002-2z",
+  sun: "M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
+  partly: "M8 8a3 3 0 014-3M8 2v1M3 4l1 1M2 9h1M9 20a4 4 0 010-8 5 5 0 019.5 1.5A3.3 3.3 0 0118 20z",
+  fog: "M7 12a5 5 0 019.6-2A3.5 3.5 0 0118 16M3 16h12M6 20h14",
+  rain: "M7 15a4 4 0 010-8 5.5 5.5 0 0110.5 1.5A3.5 3.5 0 0117 15zM8 18l-1 3M13 18l-1 3M18 18l-1 3",
+  storm: "M7 14a4 4 0 010-8 5.5 5.5 0 0110.5 1.5A3.5 3.5 0 0117 14M12 12l-3 5h4l-2 5",
+  wind: "M3 9h11a3 3 0 10-3-3M3 14h15a3 3 0 11-3 3M3 19h6",
+  drop: "M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z",
 };
 
 export function Icon({ name, size = 22, className = "" }: { name: keyof typeof PATHS | string; size?: number; className?: string }) {

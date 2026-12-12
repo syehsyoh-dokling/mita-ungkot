@@ -62,6 +62,21 @@ export interface TraceStep { step: string; phase: "reason" | "connect" | "act" |
 export interface AdviceBody {
   origin: Position; vessel: string; boat?: BoatSpecs; fuel_l?: number; gears?: string[]; species?: string[]; depart_time?: string; depart_candidates?: string[]; fishing_hours: number; radius_km?: number; stops?: number; pack?: string; lang: Lang;
 }
+export interface OutlookWeather { max_wave_m: number | null; max_wind_ms: number | null; max_gust_ms: number | null; rain_mm: number | null; weather_code: number | null }
+export interface OutlookSpot { lat: number; lon: number; species: string[]; habitat_score: number; distance_km: number; hours_total: number; fuel_required_l: number }
+export interface OutlookRoute {
+  waypoints: [number, number][]; method: "direct" | "around_land"; distance_nm: number; hours_out: number; hours_total: number;
+  fuel_required_l: number; max_wave_m: number | null; max_wind_ms: number | null;
+}
+export interface OutlookDay {
+  date: string; depart: string; verdict: "go" | "no_go" | "unknown"; blockers: string[]; weather: OutlookWeather | null; heavy_rain: boolean; storm?: boolean;
+  spots: OutlookSpot[]; route: OutlookRoute | null;
+}
+export interface Outlook {
+  pack: string; timezone: string; origin: Position; generated_at: string; best_date: string | null; days: OutlookDay[];
+  species_names: Record<string, string>; warnings: { issuer: string; text: string }[];
+}
+export interface AskAnswer { answer: string; source: "model" | "rules"; model: string | null }
 export type Role = "root" | "superadmin" | "enduser";
 export interface User { id: string; email: string; name: string; role: Role; country: string | null }
 export interface UiConfig { code: string; name: string; languages: Lang[]; default_lang: Lang; available: Record<string, string> }

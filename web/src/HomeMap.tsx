@@ -19,6 +19,8 @@ interface Props {
   radiusKm: number;
   radiusText: string;
   pins: Pin[];
+  /** [lat, lon] points of the sea route, start first */
+  route?: [number, number][];
 }
 
 const W = 820, H = 520, CX = W / 2, CY = 268, R = 226, KM_PER_DEG = 111.2, FONT = 28;
@@ -28,7 +30,7 @@ const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] &
 const textWidth = (s: string) => s.length * FONT * 0.56;
 
 /** The pack's coastline around one point, with the search radius and the fishing points found inside it. */
-export function HomeMap({ land, center, centerLabel, centerIsPort, radiusKm, radiusText, pins }: Props) {
+export function HomeMap({ land, center, centerLabel, centerIsPort, radiusKm, radiusText, pins, route }: Props) {
   const k = Math.cos((center.lat * Math.PI) / 180);
   const scale = R / radiusKm;
   const x = (lon: number) => CX + (lon - center.lon) * k * KM_PER_DEG * scale;
@@ -67,6 +69,8 @@ export function HomeMap({ land, center, centerLabel, centerIsPort, radiusKm, rad
       <path d="M60 90q18-10 36 0t36 0M110 250q18-10 36 0t36 0M40 390q18-10 36 0t36 0M660 150q18-10 36 0t36 0M180 470q18-10 36 0t36 0" fill="none" stroke="#7fc0da" strokeWidth="3" opacity=".35" />
       <path d={path} fill="#58ab95" stroke="#bfe6e2" strokeWidth="5" strokeLinejoin="round" />
       <circle cx={CX} cy={CY} r={R} fill="rgba(255,255,255,.06)" stroke="#fff" strokeWidth="3" strokeDasharray="10 10" opacity=".9" />
+
+      {route && <polyline className="h-route" points={route.map(([lat, lon]) => `${x(lon).toFixed(1)},${y(lat).toFixed(1)}`).join(" ")} />}
 
       {pins.map((p, i) => {
         const at = labels[i];

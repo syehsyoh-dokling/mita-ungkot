@@ -22,7 +22,7 @@ BATCH = 50
 STEP_DEG = 0.5
 
 MARINE_VARS = ["wave_height", "wave_direction", "wave_period", "ocean_current_velocity", "ocean_current_direction"]
-WIND_VARS = ["wind_speed_10m", "wind_direction_10m", "wind_gusts_10m"]
+WIND_VARS = ["wind_speed_10m", "wind_direction_10m", "wind_gusts_10m", "rain", "weather_code"]
 
 VARIABLES = {
     "wave_height": ("m", "Significant wave height"),
@@ -33,6 +33,8 @@ VARIABLES = {
     "wind_speed": ("m s-1", "Wind speed at 10 m"),
     "wind_direction": ("degree", "Wind direction at 10 m (coming from)"),
     "wind_gust": ("m s-1", "Wind gust at 10 m"),
+    "rain": ("mm", "Rain in the hour"),
+    "weather_code": ("1", "WMO weather code"),
 }
 
 
@@ -62,7 +64,7 @@ def _get(client: httpx.Client, url: str, params: dict[str, Any]) -> list[dict[st
     raise ConnectorError("Open-Meteo rate limit: gave up after several back-offs")
 
 
-def fetch_forecast(bbox: list[float], client: httpx.Client, days: int = 6, step: float = STEP_DEG) -> xr.Dataset:
+def fetch_forecast(bbox: list[float], client: httpx.Client, days: int = 8, step: float = STEP_DEG) -> xr.Dataset:
     lats, lons = grid_axes(bbox, step)
     points = [(float(la), float(lo)) for la in lats for lo in lons]
     marine: list[dict[str, Any]] = []
@@ -102,6 +104,8 @@ def fetch_forecast(bbox: list[float], client: httpx.Client, days: int = 6, step:
         cube["wind_speed"][:, i, j] = column(wind[index], "wind_speed_10m")
         cube["wind_direction"][:, i, j] = column(wind[index], "wind_direction_10m")
         cube["wind_gust"][:, i, j] = column(wind[index], "wind_gusts_10m")
+        cube["rain"][:, i, j] = column(wind[index], "rain")
+        cube["weather_code"][:, i, j] = column(wind[index], "weather_code")
 
     ds = xr.Dataset(
         {

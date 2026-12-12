@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
+import { CatchLog } from "../CatchLog";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
 import { code, num, when, zoneName } from "../names";
@@ -81,9 +82,10 @@ export function History() {
   const [error, setError] = useState<unknown>(null);
   const load = () => { api.history(50).then((p) => { setItems(p.items); setTotal(p.total); }).catch(setError); };
   useEffect(() => { if (user) load(); }, [user]);
-  if (!user) return <section className="screen"><div className="card"><Link to="/account">{t("signIn")}</Link></div></section>;
+  if (!user) return <section className="screen"><CatchLog /><div className="card"><p className="muted">{t("historySignIn")}</p><Link to="/account">{t("signIn")}</Link></div></section>;
   return (
     <section className="screen">
+      <CatchLog />
       <div className="card">
         <h2>{t("historyTitle")}</h2>
         <p className="muted">{total} {t("historyTotal")}</p>

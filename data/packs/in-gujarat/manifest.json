@@ -251,10 +251,18 @@
         "wind_gust": {
           "units": "m s-1",
           "long_name": "Wind gust at 10 m"
+        },
+        "rain": {
+          "units": "mm",
+          "long_name": "Rain in the hour"
+        },
+        "weather_code": {
+          "units": "1",
+          "long_name": "WMO weather code"
         }
       },
       "shape": {
-        "time": 144,
+        "time": 192,
         "lat": 9,
         "lon": 11
       },
@@ -266,11 +274,13 @@
         "current_v": 0.7778,
         "wind_speed": 1.0,
         "wind_direction": 1.0,
-        "wind_gust": 1.0
+        "wind_gust": 1.0,
+        "rain": 1.0,
+        "weather_code": 1.0
       },
       "resolution_deg": 0.5,
       "time_start": "2026-12-12T00:00:00Z",
-      "time_end": "2026-12-17T23:00:00Z",
+      "time_end": "2026-12-19T23:00:00Z",
       "source": {
         "provider": "Open-Meteo (marine + weather forecast APIs)",
         "dataset": "marine-api.open-meteo.com/v1/marine + api.open-meteo.com/v1/forecast",
@@ -282,12 +292,12 @@
       "files": [
         {
           "path": "marine_forecast/marine_forecast.nc",
-          "bytes": 473939,
-          "sha256": "9fca4c43380c5847ed4a8709b8dc787f6bcaba45d91ce1c93025efbbb95242c3"
+          "bytes": 777656,
+          "sha256": "ace0f5e8ac191c3f8a8adafe2ec3ac03022e2d0ce19e558607805137ff0dbbe5"
         }
       ],
-      "fetched_at": "2026-12-12T14:44:37Z"
+      "fetched_at": "2026-12-12T21:53:23Z"
     }
   },
-  "built_at": "2026-12-12T14:44:37Z"
+  "built_at": "2026-12-12T21:53:23Z"
 }

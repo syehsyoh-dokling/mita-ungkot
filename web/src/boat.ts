@@ -4,12 +4,12 @@ import type { BoatSpecs, Vessel } from "./types";
 const KEY = "mitaungkot.boat";
 const NM_KM = 1.852;
 
-export interface BoatMemo { fuel: Record<string, number>; specs: Record<string, BoatSpecs> }
+export interface BoatMemo { vessel?: string; fuel: Record<string, number>; specs: Record<string, BoatSpecs> }
 
 export function loadBoat(): BoatMemo {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    return { fuel: saved.fuel ?? {}, specs: saved.specs ?? {} };
+    return { ...(saved.vessel ? { vessel: saved.vessel } : {}), fuel: saved.fuel ?? {}, specs: saved.specs ?? {} };
   } catch {
     return { fuel: {}, specs: {} };
   }

@@ -1,0 +1,140 @@
+"""The week ahead from one position: weather per day, whether the boat can go, where which fish, and the safe route.
+
+Everything comes from the same engine as the advice. Fish habitat rests on the latest satellite observation and does
+not change day by day; what changes is the sea, so which of those places can be reached safely.
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta, timezone, tzinfo
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import numpy as np
+
+from .. import baseline
+from ..engine.advisor import build_evidence
+from ..engine.geo import haversine_km, nearest_valid_index
+from ..engine.pack import Pack
+from .schemas import AdviceRequest
+
+DAYS = 7
+DEPART_HOUR = 5
+MAX_SNAP_KM = 80.0
+#: what makes a day worth a warning even before looking at the boat's own limits
+HEAVY_RAIN_MM = 20.0
+THUNDER_CODE = 95  # WMO weather codes 95 and up are thunderstorms
+
+
+def local_zone(pack: Pack, lon: float) -> tzinfo:
+    """The pack's timezone; packs built on demand only know UTC, so fall back to the longitude."""
+    name = pack.region.get("timezone", "UTC")
+    return ZoneInfo(name) if name != "UTC" else timezone(timedelta(hours=round(lon / 15)))
+
+
+def _day_weather(pack: Pack, lat: float, lon: float, day: date, zone: tzinfo) -> dict[str, Any] | None:
+    """Worst waves and wind, total rain and the severest weather code of one local day near the position."""
+    if not pack.has("marine_forecast"):
+        return None
+    ds = pack.grid("marine_forecast")
+    start = datetime(day.year, day.month, day.day, tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
+    times = ds["time"].values.astype("datetime64[s]")
+    selected = (times >= np.datetime64(start, "s")) & (times < np.datetime64(start + timedelta(days=1), "s"))
+    if selected.sum() < 12:  # less than half a day of forecast says too little about the day
+        return None
+
+    def series(var: str) -> np.ndarray | None:
+        if var not in ds:
+            return None
+        data = ds[var].values[selected]
+        idx = nearest_valid_index(np.isfinite(data).any(axis=0), ds["lat"].values, ds["lon"].values, lat, lon, MAX_SNAP_KM)
+        if idx is None:
+            return None
+        values = data[:, idx[0], idx[1]]
+        return values[np.isfinite(values)]
+
+    def pick(var: str, how: Any, digits: int = 1) -> float | None:
+        values = series(var)
+        return None if values is None or not len(values) else round(float(how(values)), digits)
+
+    out = {
+        "max_wave_m": pick("wave_height", np.max, 2),
+        "max_wind_ms": pick("wind_speed", np.max),
+        "max_gust_ms": pick("wind_gust", np.max),
+        "rain_mm": pick("rain", np.sum),
+        "weather_code": pick("weather_code", np.max, 0),
+    }
+    return None if out["max_wave_m"] is None and out["max_wind_ms"] is None else out
+
+
+def _spots(evidence: dict[str, Any], lat: float, lon: float) -> list[dict[str, Any]]:
+    """Reachable places, best first, one entry per place with every species that fits it."""
+    ranked = sorted(
+        (c for c in evidence["candidates"] if c["feasible"]),
+        key=lambda c: (c["id"] != evidence.get("recommended_id"), -c["habitat_score"]),
+    )
+    places: list[dict[str, Any]] = []
+    for c in ranked:
+        if any(float(haversine_km(p["lat"], p["lon"], c["lat"], c["lon"])) < 3 for p in places):
+            continue
+        places.append({
+            "lat": c["lat"], "lon": c["lon"], "species": c["species"], "habitat_score": c["habitat_score"],
+            "distance_km": round(float(haversine_km(lat, lon, c["lat"], c["lon"])), 1),
+            "hours_total": c["fuel"]["hours_total"], "fuel_required_l": c["fuel"]["fuel_required_l"],
+        })
+        if len(places) == 3:
+            break
+    return places
+
+
+def _route(evidence: dict[str, Any]) -> dict[str, Any] | None:
+    best = next((c for c in evidence["candidates"] if c["id"] == evidence.get("recommended_id")), None)
+    if not best or not best.get("route"):
+        return None
+    sea, trip = best.get("safety") or {}, best["fuel"]
+    return {
+        "waypoints": best["route"]["waypoints"], "method": best["route"]["method"],
+        "distance_nm": best["route"]["distance_nm"], "hours_out": trip["hours_out"], "hours_total": trip["hours_total"],
+        "fuel_required_l": trip["fuel_required_l"], "max_wave_m": sea.get("max_wave_m"), "max_wind_ms": sea.get("max_wind_ms"),
+    }
+
+
+def build_outlook(pack: Pack, req: AdviceRequest, now: datetime, *, official_warning: bool = False, days: int = DAYS) -> dict[str, Any]:
+    zone = local_zone(pack, req.origin.lon)
+    today = now.astimezone(zone).date()
+    normal = baseline.provider(pack.id)
+    out: list[dict[str, Any]] = []
+    species_names: dict[str, str] = {}
+    for offset in range(days):
+        day = today + timedelta(days=offset)
+        depart = datetime(day.year, day.month, day.day, DEPART_HOUR, tzinfo=zone)
+        if depart <= now:
+            depart = (now + timedelta(hours=1)).astimezone(zone).replace(minute=0, second=0, microsecond=0)
+        weather = _day_weather(pack, req.origin.lat, req.origin.lon, day, zone)
+        request = {**req.engine_request(), "depart_time": depart.astimezone(UTC).isoformat(), "stops": 1}
+        evidence = build_evidence(pack, request, now, lang=req.lang, official_warning=official_warning and offset == 0, climate=normal)
+        species_names.update(evidence.get("species_names") or {})
+        codes = [b["code"] for b in evidence["blockers"]]
+        spots = _spots(evidence, req.origin.lat, req.origin.lon)
+        if weather is None or "forecast_not_covering" in codes:
+            verdict = "unknown"
+        elif spots and evidence.get("recommended_id"):
+            verdict = "go"
+        elif any(c in codes for c in ("data_stale", "layer_missing", "region_too_small", "origin_outside_region")):
+            verdict = "unknown"
+        else:
+            verdict = "no_go"
+        out.append({
+            "date": day.isoformat(), "depart": depart.isoformat(), "verdict": verdict, "blockers": codes,
+            "weather": weather, "heavy_rain": bool(weather and (weather["rain_mm"] or 0) >= HEAVY_RAIN_MM),
+            "storm": bool(weather and (weather["weather_code"] or 0) >= THUNDER_CODE),
+            "spots": spots, "route": _route(evidence) if verdict == "go" else None,
+        })
+    # the calmest of the days that can be taken, with the most places to choose from
+    open_days = [d for d in out if d["verdict"] == "go"]
+    best = max(open_days, key=lambda d: (not d["storm"], len(d["spots"]), -(d["weather"]["max_wave_m"] or 0))) if open_days else None
+    return {
+        "pack": pack.id, "timezone": str(pack.region.get("timezone", "UTC")), "origin": req.origin.model_dump(),
+        "generated_at": now.astimezone(UTC).isoformat(), "days": out, "best_date": best["date"] if best else None,
+        "species_names": species_names,
+    }
