@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "gears": [
+    {"id": "pancing_ulur", "name_id": "Pancing ulur", "name_en": "Handline", "uses_light": false},
+    {"id": "pancing_tonda", "name_id": "Pancing tonda", "name_en": "Troll line", "uses_light": false},
+    {"id": "huhate", "name_id": "Huhate", "name_en": "Pole and line", "uses_light": false},
+    {"id": "rawai_tuna", "name_id": "Rawai tuna", "name_en": "Tuna longline", "uses_light": false},
+    {"id": "jaring_insang", "name_id": "Jaring insang", "name_en": "Gillnet", "uses_light": false},
+    {"id": "pukat_cincin", "name_id": "Pukat cincin", "name_en": "Purse seine", "uses_light": true},
+    {"id": "bagan", "name_id": "Bagan", "name_en": "Lift net", "uses_light": true}
+  ]
+}

@@ -7,6 +7,7 @@ import json
 import logging
 import shutil
 import threading
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,15 @@ _lock = threading.Lock()  # one connector run at a time: upstream APIs are rate 
 SEED_DIR = REPO_ROOT / "data" / "packs"
 
 
+def _fetched_at(pack_dir: Path) -> str:
+    """When the pack's sea forecast was fetched (ISO text, so it sorts by time); empty if unknown."""
+    try:
+        manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+        return str(manifest["layers"]["marine_forecast"]["fetched_at"])
+    except (OSError, KeyError, ValueError):
+        return ""
+
+
 def seed_packs(settings: Settings | None = None) -> list[str]:
     """Copy bundled packs into the writable packs dir when it does not have them yet."""
     settings = settings or get_settings()
@@ -33,9 +43,13 @@ def seed_packs(settings: Settings | None = None) -> list[str]:
     target.mkdir(parents=True, exist_ok=True)
     copied = []
     for src in sorted(SEED_DIR.iterdir()):
-        if (src / "manifest.json").is_file() and not (target / src.name).exists():
-            shutil.copytree(src, target / src.name)
-            copied.append(src.name)
+        if not (src / "manifest.json").is_file():
+            continue
+        dest = target / src.name
+        if (dest / "manifest.json").is_file() and _fetched_at(src) <= _fetched_at(dest):
+            continue
+        shutil.copytree(src, dest, dirs_exist_ok=True)
+        copied.append(src.name)
     return copied
 
 
@@ -124,6 +138,8 @@ async def scheduler(on_reload: Any) -> None:
         wanted = recently_used() | {settings.default_pack}
         for pack_dir in sorted(Path(settings.packs_dir).iterdir()):
             if not (pack_dir / "manifest.json").is_file() or pack_dir.name not in wanted:
+                continue
+            if _fetched_at(pack_dir) > f"{datetime.now(UTC) - timedelta(seconds=interval):%Y-%m-%dT%H:%M:%SZ}":
                 continue
             try:
                 result = await asyncio.to_thread(refresh, pack_dir.name)

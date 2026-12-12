@@ -93,7 +93,8 @@ def _build(region: Region, on_ready: Callable[[str], None]) -> None:
         _jobs.pop(region.id, None)
     except Exception as exc:  # noqa: BLE001 - report to the person waiting; a later request may try again
         logger.warning("on-demand build %s failed: %s", region.id, exc)
-        _jobs[region.id] = {"status": "failed", "at": time.monotonic()}
+        reason = "daily_limit" if any(x in str(exc).lower() for x in ("rate limit", "429", "limit exceeded")) else "no_data_here"
+        _jobs[region.id] = {"status": "failed", "reason": reason, "at": time.monotonic()}
 
 
 def ensure(lat: float, lon: float, on_ready: Callable[[str], None]) -> dict[str, Any]:
@@ -110,7 +111,7 @@ def ensure(lat: float, lon: float, on_ready: Callable[[str], None]) -> dict[str,
             return {"status": "building"}
         now = time.monotonic()
         if job and now - job["at"] < RETRY_AFTER_SEC:
-            return {"status": "unavailable", "reason": "no_data_here"}
+            return {"status": "unavailable", "reason": job["reason"]}
         _starts[:] = [t for t in _starts if now - t < 86400]
         installed = sum(1 for p in settings.packs_dir.glob(f"{PREFIX}*") if (p / "manifest.json").is_file())
         if installed >= MAX_AUTO_PACKS or len(_starts) >= MAX_BUILDS_PER_DAY:

@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "status": "partly calibrated",
+  "note": "Envelopes with calibration.label=calibrated were fitted on OBIS presences (dataset-balanced) and beat the starter values on held-out spatial blocks against a target-group background; the others are starter values from general literature. Each range is a trapezoid [zero, full, full, zero]. All species: calibration/data/species_envelopes_apac.json.",
+  "species": [
+    {
+      "id": "cakalang",
+      "name_id": "Cakalang",
+      "name_en": "Skipjack tuna",
+      "scientific": "Katsuwonus pelamis",
+      "sst_c": [
+        26.0,
+        28.0,
+        30.5,
+        32.0
+      ],
+      "chl_mg_m3": [
+        0.05,
+        0.1,
+        0.4,
+        1.0
+      ],
+      "depth_m": [
+        100,
+        200,
+        6000,
+        11000
+      ],
+      "front_affinity": 0.6,
+      "gears": [
+        "huhate",
+        "pancing_tonda",
+        "pukat_cincin",
+        "pancing_ulur"
+      ],
+      "calibration": {
+        "label": "starter",
+        "decision": "kept starter: no reliable gain on held-out blocks",
+        "n_train": 184,
+        "n_test": 32
+      }
+    },
+    {
+      "id": "madidihang",
+      "name_id": "Madidihang (tuna sirip kuning)",
+      "name_en": "Yellowfin tuna",
+      "scientific": "Thunnus albacares",
+      "sst_c": [
+        19.0,
+        20.8,
+        30.0,
+        31.5
+      ],
+      "chl_mg_m3": [
+        0.049,
+        0.106,
+        0.592,
+        1.486
+      ],
+      "depth_m": [
+        7.0,
+        46.0,
+        6000.0,
+        11000.0
+      ],
+      "front_affinity": 0.6,
+      "gears": [
+        "pancing_ulur",
+        "pancing_tonda",
+        "rawai_tuna",
+        "pukat_cincin"
+      ],
+      "calibration": {
+        "label": "calibrated",
+        "decision": "adopted over starter",
+        "n_train": 261,
+        "n_test": 60,
+        "auc_test_target_starter": 0.554,
+        "auc_test_target": 0.734,
+        "source": "OBIS presences vs target-group background, 2016-2025 climatology"
+      }
+    },
+    {
+      "id": "tongkol",
+      "name_id": "Tongkol",
+      "name_en": "Kawakawa",
+      "scientific": "Euthynnus affinis",
+      "sst_c": [
+        25.0,
+        27.5,
+        30.5,
+        32.0
+      ],
+      "chl_mg_m3": [
+        0.1,
+        0.2,
+        1.0,
+        3.0
+      ],
+      "depth_m": [
+        20,
+        50,
+        1000,
+        4000
+      ],
+      "front_affinity": 0.5,
+      "gears": [
+        "pancing_tonda",
+        "jaring_insang",
+        "pukat_cincin"
+      ],
+      "calibration": {
+        "label": "insufficient",
+        "decision": "too few independent records (need 60 train, 30 test)",
+        "n_train": 139,
+        "n_test": 23
+      }
+    },
+    {
+      "id": "tenggiri",
+      "name_id": "Tenggiri",
+      "name_en": "Narrow-barred Spanish mackerel",
+      "scientific": "Scomberomorus commerson",
+      "sst_c": [
+        19.1,
+        22.0,
+        30.1,
+        31.5
+      ],
+      "chl_mg_m3": [
+        0.102,
+        0.234,
+        1.713,
+        5.416
+      ],
+      "depth_m": [
+        1.0,
+        13.0,
+        65.0,
+        382.0
+      ],
+      "front_affinity": 0.4,
+      "gears": [
+        "pancing_tonda",
+        "jaring_insang",
+        "pancing_ulur"
+      ],
+      "calibration": {
+        "label": "calibrated",
+        "decision": "adopted over starter",
+        "n_train": 163,
+        "n_test": 48,
+        "auc_test_target_starter": 0.748,
+        "auc_test_target": 0.8,
+        "source": "OBIS presences vs target-group background, 2016-2025 climatology"
+      }
+    },
+    {
+      "id": "kembung",
+      "name_id": "Kembung",
+      "name_en": "Indian mackerel",
+      "scientific": "Rastrelliger kanagurta",
+      "sst_c": [
+        26.0,
+        28.0,
+        30.5,
+        32.0
+      ],
+      "chl_mg_m3": [
+        0.2,
+        0.4,
+        3.0,
+        8.0
+      ],
+      "depth_m": [
+        10,
+        20,
+        80,
+        150
+      ],
+      "front_affinity": 0.3,
+      "gears": [
+        "jaring_insang",
+        "pukat_cincin",
+        "bagan"
+      ],
+      "calibration": {
+        "label": "starter",
+        "decision": "kept starter: no reliable gain on held-out blocks",
+        "n_train": 453,
+        "n_test": 83
+      }
+    },
+    {
+      "id": "layang",
+      "name_id": "Layang",
+      "name_en": "Indian scad",
+      "scientific": "Decapterus russelli",
+      "sst_c": [
+        25.0,
+        27.0,
+        30.0,
+        31.5
+      ],
+      "chl_mg_m3": [
+        0.15,
+        0.3,
+        1.5,
+        4.0
+      ],
+      "depth_m": [
+        20,
+        40,
+        150,
+        300
+      ],
+      "front_affinity": 0.4,
+      "gears": [
+        "pukat_cincin",
+        "bagan",
+        "jaring_insang"
+      ],
+      "calibration": {
+        "label": "starter",
+        "decision": "kept starter: no reliable gain on held-out blocks",
+        "n_train": 273,
+        "n_test": 43
+      }
+    },
+    {
+      "id": "lemuru",
+      "name_id": "Lemuru",
+      "name_en": "Bali sardinella",
+      "scientific": "Sardinella lemuru",
+      "sst_c": [
+        23.0,
+        25.0,
+        28.0,
+        29.5
+      ],
+      "chl_mg_m3": [
+        0.3,
+        0.6,
+        4.0,
+        10.0
+      ],
+      "depth_m": [
+        10,
+        20,
+        100,
+        200
+      ],
+      "front_affinity": 0.5,
+      "gears": [
+        "pukat_cincin",
+        "bagan"
+      ],
+      "calibration": {
+        "label": "insufficient",
+        "decision": "too few independent records (need 60 train, 30 test)",
+        "n_train": 4,
+        "n_test": 1
+      }
+    }
+  ]
+}
