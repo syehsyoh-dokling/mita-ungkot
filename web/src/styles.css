@@ -211,3 +211,51 @@ table { display: block; overflow-x: auto; max-width: 100%; }
   .welcome h1 { font-size: 2.2rem; }
 }
 @media (min-width: 720px) { .welcome .scene { border-radius: 28px; -webkit-mask-image: none; mask-image: none; box-shadow: 0 14px 40px rgba(7, 43, 77, .35); } }
+
+
+/* ---------- landing page: light-blue page, one deep-blue card (phone: stacked; laptop: two columns) ---------- */
+.landing { min-height: 100vh; padding: 22px 14px 36px; display: grid; justify-items: center; align-content: start; gap: 18px;
+  background: radial-gradient(120% 60% at 10% 0%, #e6f6fc 0%, transparent 60%), radial-gradient(90% 50% at 100% 20%, #cfeaf7 0%, transparent 60%), linear-gradient(180deg, #d9f1fa 0%, #bfe4f4 100%); }
+.l-brand { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.l-brand .wordmark { font-size: 1.9rem; letter-spacing: .03em; }
+.l-tag { display: flex; align-items: center; gap: 10px; color: var(--navy); font-style: italic; font-weight: 600; }
+.l-tag i, .l-slogan i { display: block; height: 2px; width: 34px; background: #19c3b1; border-radius: 2px; }
+.l-card { width: 100%; max-width: 520px; border-radius: 30px; overflow: hidden; color: #fff; display: grid;
+  background: linear-gradient(180deg, #0c3d6e 0%, #0a3459 100%); border: 2px solid rgba(255, 255, 255, .55); box-shadow: 0 18px 48px rgba(11, 58, 102, .35), 0 0 0 6px rgba(255, 255, 255, .35); }
+.l-copy { padding: 30px 24px 8px; display: grid; gap: 14px; justify-items: center; text-align: center; }
+.l-copy h1 { color: #fff; font-size: clamp(1.9rem, 7.6vw, 2.7rem); line-height: 1.12; letter-spacing: -.01em; }
+.l-copy h1 em { display: block; font-style: normal; color: #36e0d2; }
+.l-underline { width: 150px; height: 12px; margin-top: -6px; }
+.l-copy p { margin: 0; color: #e3f3fb; line-height: 1.55; font-size: 1rem; }
+.l-cta { max-width: 420px; min-height: 56px; font-size: 1.25rem; font-weight: 800; background: linear-gradient(90deg, #19e0cd, #12b9c0); color: #fff; box-shadow: 0 10px 24px rgba(18, 185, 192, .45); }
+.l-demo { background: none; border: 0; color: #36e0d2; font-weight: 700; font-size: 1.05rem; text-decoration: underline; text-underline-offset: 6px; cursor: pointer; }
+.l-feat { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 10px; }
+.l-feat div { display: grid; justify-items: center; align-content: start; gap: 10px; padding: 0 6px; font-size: .86rem; line-height: 1.25; }
+.l-feat div + div { border-left: 1px solid rgba(255, 255, 255, .16); }
+.l-ico { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 18px; background: rgba(23, 184, 181, .2); border: 1px solid rgba(54, 224, 210, .28); }
+.l-copy .get-app { margin-top: 8px; max-width: 420px; }
+.l-scene { position: relative; min-height: 260px; display: grid; align-items: end; }
+.sea-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.l-slogan { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; padding: 16px 12px 20px; font-style: italic; font-weight: 600; font-size: 1rem; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
+.l-slogan i { width: 40px; background: #36e0d2; }
+@media (min-width: 900px) {
+  .landing { padding: 36px 40px 48px; gap: 22px; }
+  .l-brand .wordmark { font-size: 2.3rem; }
+  .l-card { max-width: 1160px; grid-template-columns: 1.05fr 1fr; border-radius: 36px; }
+  .l-copy { padding: 54px 48px 44px; justify-items: start; text-align: left; align-content: center; }
+  .l-copy h1 { font-size: clamp(2.4rem, 3.4vw, 3.3rem); }
+  .l-underline { margin-top: -4px; }
+  .l-copy p { font-size: 1.1rem; max-width: 34em; }
+  .l-cta, .l-copy .get-app { max-width: 460px; }
+  .l-feat { max-width: 560px; }
+  .l-scene { min-height: 560px; }
+}
+.landing .get-app { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 999px; border: 1.5px solid #36e0d2; background: rgba(54, 224, 210, .12); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.landing .get-app:hover { background: rgba(54, 224, 210, .24); }
+.landing .get-app-note { color: #b9dcec; font-size: .8rem; padding-bottom: 14px; }
+.l-scene { min-height: 330px; }
+.l-slogan { white-space: nowrap; font-size: .92rem; gap: 8px; } .l-slogan i { width: 22px; }
+@media (min-width: 900px) { .l-scene { min-height: 560px; } .l-slogan { font-size: 1.05rem; } .l-slogan i { width: 40px; } }
+.l-scene { background: #0a3459; min-height: 300px; }
+@media (min-width: 900px) { .l-scene { min-height: 480px; } }
+.l-card { background: linear-gradient(180deg, #0a3459 0%, #0a3459 100%); }
