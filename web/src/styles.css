@@ -201,3 +201,13 @@ table { display: block; overflow-x: auto; max-width: 100%; }
   .screen-head { margin-top: 4px; }
 }
 @media (min-width: 1080px) { nav.tabbar { left: auto; right: 28px; transform: none; } }
+
+/* ---------- welcome on wide screens: keep the phone-like column instead of stretching the scene ---------- */
+.welcome .scene { max-height: none; }
+@media (min-width: 720px) {
+  .welcome { background: linear-gradient(180deg, #d9f1f8 0%, #eaf7fc 10%, #0b3a66 46%, #062944 100%); }
+  .welcome .hero, .welcome .scene-wrap, .welcome .copy { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
+  .welcome .scene { max-height: none; }
+  .welcome h1 { font-size: 2.2rem; }
+}
+@media (min-width: 720px) { .welcome .scene { border-radius: 28px; -webkit-mask-image: none; mask-image: none; box-shadow: 0 14px 40px rgba(7, 43, 77, .35); } }
