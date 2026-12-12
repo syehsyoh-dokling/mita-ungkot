@@ -10,9 +10,9 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from ..engine.pack import Pack
-from ..harness import loop, template_model
 from ..harness.models import Model
 from ..marine.service import active_warnings
+from ..orchestrator import orchestrate
 from .schemas import AdviceRequest
 
 
@@ -28,19 +28,7 @@ def advise(
     The fallback is itself verified, and the response says which model produced the answer.
     """
     warnings = active_warnings(session, pack.id, now) if session is not None else []
-    engine_request = req.engine_request()
-    args = {"now": now, "lang": req.lang, "official_warning": bool(warnings)}
-    outcome = loop.run(engine_request, pack, model, **args)
-    used = "llm" if model is not template_model else "template"
-    if outcome.status == "refused" and model is not template_model:
-        fallback = loop.run(engine_request, pack, template_model, **args)
-        fallback.attempts = [*outcome.attempts, *fallback.attempts]
-        outcome, used = fallback, "template_fallback"
-    body = outcome.as_dict()
-    body["model"] = used
-    body["warnings"] = warnings
-    body["pack"] = pack.id
-    return body
+    return orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings)
 
 
 def canonical_sha256(payload: Any) -> str:

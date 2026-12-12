@@ -42,6 +42,7 @@ ENV MITA_HOST=0.0.0.0 \
     MITA_DATABASE_URL=sqlite:////app/state/mitaungkot.sqlite \
     MITA_PACKAGES_DIR=/app/state/packages \
     MITA_PACKS_DIR=/app/state/packs \
+    MITA_EPHEMERIS_DIR=/app/state/ephemeris \
     MITA_REFRESH_INTERVAL_SEC=21600
 
 VOLUME ["/app/state"]

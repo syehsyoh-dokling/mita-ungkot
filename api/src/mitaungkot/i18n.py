@@ -123,6 +123,7 @@ CHECKS: dict[str, dict[Lang, str]] = {
     "species": {"id": "jenis ikan tidak didukung data", "en": "species not supported by the data"},
     "gear": {"id": "alat tangkap tidak cocok", "en": "gear does not match"},
     "caveats": {"id": "batasan saran tidak dicantumkan", "en": "advice limits not stated"},
+    "crosscheck": {"id": "mesin independen tidak membenarkan hitungan", "en": "an independent engine does not confirm the calculation"},
     "numbers_in_text": {"id": "ada angka yang bukan dari engine", "en": "a number in the text is not from the engine"},
     "model_error": {"id": "model gagal menjawab", "en": "the model failed to answer"},
 }

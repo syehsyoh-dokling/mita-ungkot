@@ -16,7 +16,8 @@ from .config import get_settings
 from .engine.geo import NM_KM, bearing_deg, haversine_km
 from .engine.pack import Pack
 from .engine.route import NoRouteError, RouteGrid, plan_route
-from .harness import loop, template_model
+from .harness import template_model
+from .orchestrator import orchestrate
 
 mcp = MCPServer("Mita Ungkot")
 
@@ -47,8 +48,7 @@ def plan_trip(
         request["depart_time"] = depart_time
     if species:
         request["species"] = species
-    outcome = loop.run(request, _pack(pack), template_model, lang=lang)
-    body = outcome.as_dict()
+    body = orchestrate(request, _pack(pack), template_model, lang=lang)
     body["evidence"] = {k: v for k, v in body["evidence"].items() if k != "candidates"} | {
         "candidates": [{k: v for k, v in c.items() if k != "sky"} for c in body["evidence"]["candidates"]]
     }

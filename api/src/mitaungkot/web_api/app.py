@@ -15,9 +15,9 @@ from fastapi.staticfiles import StaticFiles
 
 from .. import __version__
 from ..config import get_settings
+from ..connectors.service import scheduler, seed_packs
 from ..db import init_engine
 from ..engine.pack import PackError
-from ..connectors.service import scheduler, seed_packs
 from ..mcp_server import http_app as mcp_http_app
 from .routes_account import auth, missions, trips
 from .routes_connectors import reload_pack
@@ -39,6 +39,9 @@ def _warm_up() -> None:
         pack = _registry(str(settings.packs_dir), settings.default_pack).get()
         habitat_fields(pack)
         RouteGrid.from_pack(pack, 1.0)
+        from ..engines import astronomy
+
+        log.info("ephemeris for the sky cross-check: %s", "ready" if astronomy.available() else "unavailable")
         log.info("pack %s warmed up", pack.id)
     except Exception:
         log.exception("warm-up failed")

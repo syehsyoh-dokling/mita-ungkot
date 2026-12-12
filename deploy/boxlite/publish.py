@@ -30,13 +30,15 @@ set -e
 cd /app
 mkdir -p state/packages
 [ -f state/secret ] || python -c 'import secrets; print(secrets.token_urlsafe(48))' > state/secret
-if [ ! -x venv/bin/mita-api ]; then
-  python -m venv venv
+DEPS="$(md5sum api/pyproject.toml | cut -d' ' -f1)"
+if [ ! -x venv/bin/mita-api ] || [ "$(cat state/deps 2>/dev/null)" != "$DEPS" ]; then
+  [ -d venv ] || python -m venv venv
   venv/bin/pip install -q --no-cache-dir -e api
+  echo "$DEPS" > state/deps
 fi
 export MITA_HOST=0.0.0.0 MITA_PORT=8000 MITA_SECRET_KEY="$(cat state/secret)" \\
   MITA_DATABASE_URL=sqlite:////app/state/mitaungkot.sqlite MITA_PACKAGES_DIR=/app/state/packages \\
-  MITA_PACKS_DIR=/app/state/packs MITA_REFRESH_INTERVAL_SEC=21600
+  MITA_PACKS_DIR=/app/state/packs MITA_EPHEMERIS_DIR=/app/state/ephemeris MITA_REFRESH_INTERVAL_SEC=21600
 exec venv/bin/mita-api
 """
 

@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     default_pack: str = "id-aceh"
     database_url: str = f"sqlite:///{REPO_ROOT / 'data' / 'mitaungkot.sqlite'}"
     packages_dir: Path = REPO_ROOT / "data" / "packages"
+    ephemeris_dir: Path = REPO_ROOT / "data" / "ephemeris"
     secret_key: str = "dev-only-change-me-dev-only-change-me"
     token_ttl_hours: int = 24 * 7
     # the last two are the origins of the Android app's WebView (Capacitor)

@@ -12,6 +12,7 @@ from typing import Any
 
 from ..engine.advisor import build_evidence
 from ..engine.pack import Pack
+from ..engines import crosscheck
 from ..i18n import Lang, check_text, text
 from .checks import verify
 from .models import Model
@@ -59,8 +60,12 @@ def run(
     max_retries: int = 2,
     lang: Lang = "id",
     official_warning: bool = False,
+    evidence: dict[str, Any] | None = None,
 ) -> Outcome:
-    evidence = build_evidence(pack, request, now, lang=lang, official_warning=official_warning)
+    """Pass ``evidence`` (already cross-checked) to reuse it, as the orchestrator does between retries."""
+    if evidence is None:
+        evidence = build_evidence(pack, request, now, lang=lang, official_warning=official_warning)
+        evidence["verification"] = crosscheck.run(evidence)  # independent engines re-derive the numbers
     attempts: list[dict[str, Any]] = []
     feedback: list[dict[str, str]] = []
     for number in range(1, max_retries + 2):

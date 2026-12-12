@@ -29,13 +29,21 @@ separate stdio MCP server that reuses the same engine. State lives in SQLite (or
    say — layer freshness, candidate zones per species, route, distance, fuel, sea state along the
    route, sunrise/moon, any active official warning. It also produces the trip-level **blockers**
    and the **confidence**.
+   **Cross-check** (`engines/crosscheck`): for each feasible zone, independent public engines
+   re-derive the figures (geodesic length and bearing via pyproj, sun and moon via Skyfield and the
+   JPL DE421 ephemeris, fuel rebuilt from hours and burn rates with pint). Each comparison is a
+   receipt in `evidence.verification` with both readings, the tolerance, the difference and a status
+   (agree, disagree, unavailable). Tolerances are loose enough for the engine's spherical geometry
+   (0.7 % on distance) and tight enough to catch a real error. The orchestrator
+   (`orchestrator/pipeline.py`) runs these steps in a fixed order and returns a `trace`.
 3. **Wording**: a model turns the evidence into an `Answer` (decision, zone, steps, species, gear,
    caveats). The default is a deterministic template model. If `MITA_LLM_*` is set, an
    OpenAI-compatible model is used instead.
 4. **Verification** (`harness/checks`): the answer is checked against the evidence — decision
    matches blockers, no-go reasons are given, zone exists and is feasible, distance and fuel
    match, species and gear come from the zone, required caveats are present, **every number in
-   the text is one the evidence contains**, and the schema is valid.
+   the text is one the evidence contains**, no receipt for the chosen zone is a "disagree", and the
+   schema is valid.
 5. **Loop** (`harness/loop`): on failure the model gets the failures as feedback and retries, up
    to a bounded number of times. A model that crashes counts as a failed attempt. If every attempt
    fails the user gets an honest refusal listing the failed checks, never the model's text.

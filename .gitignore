@@ -20,3 +20,4 @@ mobile/out/
 *.apk
 web/tsconfig.tsbuildinfo
 *.tsbuildinfo
+data/ephemeris/

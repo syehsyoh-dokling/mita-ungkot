@@ -97,7 +97,7 @@ def _download(client: httpx.Client, spec: GridSpec, bbox: list[float]) -> bytes:
     last = "no attempt"
     for flip in (False, True):
         url = f"{ERDDAP}/{spec.dataset}.nc?{_query(spec, bbox, flip)}"
-        for attempt in range(3):
+        for _ in range(3):
             try:
                 response = client.get(url)
             except httpx.HTTPError as exc:

@@ -152,6 +152,21 @@ def check_caveats(a: Answer, ev: Evidence) -> Failure | None:
     return None
 
 
+def check_crosscheck(a: Answer, ev: Evidence) -> Failure | None:
+    """A "go" must not rest on a figure that an independent engine contradicts."""
+    cand = _feasible(a, ev)
+    if cand is None:
+        return None
+    bad = [
+        r for r in (ev.get("verification") or {}).get("receipts", [])
+        if r["status"] == "disagree" and r["id"].endswith(f":{cand['id']}")
+    ]
+    if bad:
+        names = [f"{r['quantity']} (engine {r['primary']['value']} vs {r['secondary']['value']} {r['unit']})" for r in bad]
+        return Failure("crosscheck", f"an independent engine contradicts the numbers for zone {cand['id']}: {names}")
+    return None
+
+
 def _allowed_quantities(ev: Evidence, cand: dict[str, Any] | None) -> list[float]:
     values: list[float] = []
     if ev.get("vessel"):
@@ -186,6 +201,7 @@ CHECKS: tuple[Check, ...] = (
     check_fuel,
     check_species_and_gear,
     check_caveats,
+    check_crosscheck,
     check_numbers_in_text,
 )
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds the debug APK inside a Linux container (useful when Gradle cannot open loopback sockets on the host).
 #   docker run --rm -v "$PWD/mobile:/work" -v mita-gradle:/root/.gradle -v mita-androidsdk:/sdk \
-#     eclipse-temurin:17-jdk sh /work/build-apk.sh
+#     eclipse-temurin:21-jdk sh /work/build-apk.sh
 set -e
 export ANDROID_HOME=/sdk
 if [ ! -d "$ANDROID_HOME/build-tools/35.0.0" ]; then

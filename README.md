@@ -33,7 +33,9 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
 | Part | What it does |
 |---|---|
 | **Engine** (`api/src/mitaungkot/engine`) | Habitat suitability (SST, chlorophyll, depth, thermal fronts), Dijkstra route around land on the bathymetry grid, current-aware fuel with reserve, wave-limit check per vessel, moon/sun, data-freshness policy. |
-| **Harness** (`api/src/mitaungkot/harness`) | The verification loop described above. |
+| **Harness** (`api/src/mitaungkot/harness`) | The verification loop described above, including a check that a "go" never rests on a number an independent engine contradicts. |
+| **Independent engines** (`api/src/mitaungkot/engines`) | Second opinions, recorded as receipts in `evidence.verification`: route length and bearing against a WGS84 geodesic (pyproj / GeographicLib), sunrise, sunset and moon illumination against the JPL DE421 ephemeris (Skyfield), and the fuel figure rebuilt from hours and burn rates with unit checking (pint). A check that cannot run is reported as unavailable, never skipped silently. |
+| **Orchestrator** (`api/src/mitaungkot/orchestrator`) | A fixed sequence (data freshness, official warnings, engine evidence, cross-check, wording and verification, template fallback) that returns a per-step `trace` with tool, status and time. Deterministic by design: the language model words an answer, it never picks tools or numbers. |
 | **REST API** (`/api/v1`, OpenAPI at `/docs`) | Advice, evidence, route, sky, distance; accounts (JWT); missions with offline packages; idempotent trip sync; marine snapshots and official warnings. |
 | **MCP server** (`mita-mcp` over stdio, and `/mcp` over streamable HTTP) | Tools `plan_trip`, `data_freshness`, `route_between`, `distance_and_bearing`, `list_regions`; resources `mitaungkot://vessels`, `mitaungkot://species`. Any MCP client or agent can plan a trip. |
 | **Data connectors** (`api/src/mitaungkot/connectors`) | Official sources -> data pack -> database provenance. NOAA ERDDAP (sea temperature, chlorophyll, sea level and currents, ETOPO depth) and Open-Meteo (waves, current, wind) for seven Asia-Pacific regions. A scheduled job refreshes every installed pack (default every 6 h in Docker) and records source URL, SHA-256 and time range per layer; a failed layer keeps its previous file. |
@@ -94,7 +96,7 @@ $env:VITE_API_BASE = "https://<your-host>"        # server the app calls when on
 npm --prefix web run build -- --outDir dist-android
 cd mobile; npm ci; npx cap sync android
 # build in a Linux container (no local Android SDK needed):
-docker run --rm -v "${PWD}:/work" -v mita-gradle:/root/.gradle -v mita-androidsdk:/sdk eclipse-temurin:17-jdk sh /work/build-apk.sh
+docker run --rm -v "${PWD}:/work" -v mita-gradle:/root/.gradle -v mita-androidsdk:/sdk eclipse-temurin:21-jdk sh /work/build-apk.sh
 ```
 
 The debug APK lands in `mobile/out/`. The WebView origin (`https://localhost`) is on the API's CORS list.
