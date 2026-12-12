@@ -36,7 +36,7 @@ What is built (`api/src/mitaungkot/baseline.py`, endpoints `/api/v1/baseline`, a
 4. Provenance: every raw year records its steps, size and SHA-256 in the metadata, with the provider, licence and dataset ids; a lookup returns them.
 5. Rebuild, do not edit: statistics are recomputed from the raw years, so a fix needs no new download. A weekly job refreshes the current year (`MITA_BASELINE_REFRESH_INTERVAL_SEC`).
 6. Use: every advice answer carries `baseline` (the usual range at the origin for the departure week), kept outside the verified evidence; the public endpoint and the MCP tool also take an observed value and return its z-score and whether it is below, within or above the usual range. A coastal cell with too little data borrows the nearest valid cell within 0.5 degree and says so (`nearest_valid_cell`).
-7. Not yet: the engines do not use the baseline to decide go / no-go. It is context and a reference for calculations.
+7. The engines use the baseline in one place: a forecast of waves or wind above the 90th percentile of past years for that place and week, and already near the vessel limit, makes the zone "rough for the season" and blocks it. Sea and chlorophyll temperature comparisons are shown as context only. The rule is conservative and not tuned on field outcomes.
 
 Sources and what to check first:
 

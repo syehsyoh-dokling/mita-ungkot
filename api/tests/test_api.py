@@ -161,3 +161,8 @@ def test_failing_llm_falls_back_to_verified_template(client, advice_body, monkey
 def test_openapi_documents_the_surface(client):
     paths = client.get("/openapi.json").json()["paths"]
     assert {"/api/v1/advice", "/api/v1/missions", "/api/v1/trips/batch", "/api/v1/marine/warnings"} <= set(paths)
+
+
+def test_unknown_api_paths_are_404_not_the_web_page(client):
+    assert client.get(f"{API}/no-such-route").status_code == 404
+    assert client.get("/api/nothing").status_code == 404

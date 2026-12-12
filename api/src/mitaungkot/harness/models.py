@@ -86,7 +86,8 @@ You are given EVIDENCE computed by deterministic engines. Rules:
 4. "steps" is a short ordered list of instructions in the language given by EVIDENCE.lang ("id" Indonesian, "en" English), plain words, one action per step.
 5. A "go" answer needs at least one caveat saying the zone score is a habitat match from satellite data, not a sighting of fish. Add one more caveat for each data layer whose status is "aging".
 6. If EVIDENCE.region_limited is not null, add a caveat saying better zones may lie outside the downloaded region (use the word "region" or "wilayah").
-7. Reply with one JSON object and nothing else, with exactly these keys:
+7. A DRAFT answer made by the deterministic template is given. Keep every fact and number of the DRAFT, keep one step per action in the same order, and rewrite the steps and caveats in warm, plain language a fisher would say aloud. Do not drop a step, do not repeat a caveat, do not add facts.
+8. Reply with one JSON object and nothing else, with exactly these keys:
    decision, zone_id, target_lat, target_lon, species, gear, distance_one_way_nm, fuel_required_l, steps, reasons, caveats."""
 
 _KEEP = ("depart_time", "timezone", "lang", "confidence", "data", "vessel", "species_names", "recommended_id", "blockers", "region_limited")
@@ -106,6 +107,7 @@ def slim_evidence(evidence: dict[str, Any]) -> dict[str, Any]:
 
 def build_prompt(request: dict[str, Any], evidence: dict[str, Any], feedback: list[dict[str, str]]) -> str:
     parts = [SYSTEM_PROMPT, "", "REQUEST:", json.dumps(request, ensure_ascii=False), "", "EVIDENCE:", json.dumps(slim_evidence(evidence), ensure_ascii=False)]
+    parts += ["", "DRAFT:", json.dumps(template_model(request, evidence, []), ensure_ascii=False)]
     if feedback:
         parts += ["", "Your previous answer was rejected by the verifier. Fix exactly these problems:"]
         parts += [f"- [{f['check']}] {f['message']}" for f in feedback]
@@ -121,6 +123,14 @@ def parse_json_answer(reply: str) -> dict[str, Any]:
     if not isinstance(obj, dict):
         raise ValueError("model reply is not a JSON object")
     return obj
+
+
+def _tidy(answer: dict[str, Any]) -> dict[str, Any]:
+    """Drop repeated or empty lines a model sometimes emits; nothing else is changed."""
+    for key in ("steps", "reasons", "caveats"):
+        if isinstance(answer.get(key), list):
+            answer[key] = list(dict.fromkeys(x for x in answer[key] if isinstance(x, str) and x.strip()))
+    return answer
 
 
 class OpenAICompatModel:
@@ -148,7 +158,7 @@ class OpenAICompatModel:
         try:
             response = client.post(self.endpoint, json=body, headers=headers)
             response.raise_for_status()
-            return parse_json_answer(response.json()["choices"][0]["message"]["content"])
+            return _tidy(parse_json_answer(response.json()["choices"][0]["message"]["content"]))
         finally:
             if self._client is None:
                 client.close()

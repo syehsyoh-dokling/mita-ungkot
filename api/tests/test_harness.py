@@ -133,3 +133,11 @@ def test_unsafe_sea_blocks_a_small_boat_but_not_a_big_one(pack):
 def test_official_warning_turns_zones_infeasible(pack):
     ev = build_evidence(pack, REQ, AS_OF, official_warning=True)
     assert ev["recommended_id"] is None and "official_warning" in {b["code"] for b in ev["blockers"]}
+
+
+def test_prompt_carries_the_template_draft_and_repeats_are_dropped(evidence):
+    from mitaungkot.harness.models import _tidy, build_prompt
+
+    assert "DRAFT:" in build_prompt(REQ, evidence, [])
+    tidy = _tidy({"steps": ["a", "a", " ", "b"], "caveats": ["x", "x"], "reasons": []})
+    assert tidy["steps"] == ["a", "b"] and tidy["caveats"] == ["x"]
