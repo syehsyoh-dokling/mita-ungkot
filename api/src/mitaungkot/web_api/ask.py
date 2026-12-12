@@ -17,6 +17,8 @@ import httpx
 logger = logging.getLogger("mitaungkot.ask")
 
 FORBIDDEN = ("pasti aman", "dijamin", "pasti dapat", "guaranteed", "definitely safe", "for sure")
+#: numbers spelled out would slip past the digit check
+SPELLED = (" koma ", " point ")
 DAY_NAMES = {
     "id": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"],
     "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -25,15 +27,18 @@ VERDICT = {"go": {"id": "layak berangkat", "en": "fit to go"}, "no_go": {"id": "
 
 STORM = {"id": ", waspada badai petir", "en": ", watch for thunderstorms"}
 
+WHEN = {"id": ("hari ini", "besok"), "en": ("today", "tomorrow")}
+
 
 def facts(outlook: dict[str, Any], lang: str, fish_names: dict[str, str]) -> list[dict[str, Any]]:
     """The outlook boiled down to what an answer may use."""
     out = []
-    for day in outlook["days"]:
+    for index, day in enumerate(outlook["days"]):
         d = date.fromisoformat(day["date"])
         weather = day["weather"] or {}
         out.append({
             "day": f"{DAY_NAMES[lang][d.weekday()]} {d.day}/{d.month}",
+            **({"when": WHEN[lang][index]} if index < 2 else {}),
             "verdict": VERDICT[day["verdict"]][lang] + (STORM[lang] if day.get("storm") else ""),
             "max_wave_m": weather.get("max_wave_m"), "max_wind_ms": weather.get("max_wind_ms"), "rain_mm": weather.get("rain_mm"),
             "spots": [{"fish": [fish_names.get(s, s) for s in spot["species"]], "distance_km": spot["distance_km"], "fuel_l": spot["fuel_required_l"]} for spot in day["spots"]],
@@ -47,7 +52,7 @@ def _numbers(text: str) -> set[float]:
 
 def check(answer: str, context: str) -> bool:
     lowered = answer.lower()
-    if not answer.strip() or len(answer) > 900 or any(w in lowered for w in FORBIDDEN):
+    if not answer.strip() or len(answer) > 900 or any(w in lowered for w in FORBIDDEN + SPELLED):
         return False
     known = _numbers(context)
     known |= {float(round(v)) for v in known}
@@ -71,7 +76,8 @@ def fallback(question: str, items: list[dict[str, Any]], best: str | None, lang:
             tail = (" Ikan yang mungkin: " if lang == "id" else " Likely fish: ") + ", ".join(fish[:4]) + "."
         return f"{item['day']}: {item['verdict']}" + (f" ({', '.join(sea)})" if sea else "") + "." + tail
 
-    parts = [line(items[0])]
+    asked_tomorrow = len(items) > 1 and any(w in question.lower() for w in ("besok", "tomorrow"))
+    parts = [line(items[1 if asked_tomorrow else 0])]
     top = next((i for i in items if i["day"] == best), None)
     if top and top is not items[0]:
         parts.append(("Hari terbaik minggu ini. " if lang == "id" else "Best day this week. ") + line(top))
@@ -90,9 +96,11 @@ def answer(question: str, outlook: dict[str, Any], lang: str, fish_names: dict[s
         language = "Indonesian" if lang == "id" else "English"
         prompt = (
             f"You help a small-boat fisher. Answer in {language}, in at most 4 short sentences of plain words.\n"
-            "Use only the DATA below. Do not add numbers, places or fish that are not in it. Never promise safety or a catch. "
-            "If the DATA cannot answer, say so.\n\n"
-            f"DATA (today is the first day):\n{context}\n\nQUESTION: {question}"
+            "Use only the DATA below. Do not add numbers, places or fish that are not in it. Never promise safety or a catch. Write numbers with digits, exactly as in DATA. "
+            "Answer the question directly in the first sentence: name the day, whether it is fit to go, its wave height (max_wave_m) and which fish. "
+            "DATA.days lists the coming days in order; the field 'when' marks today and tomorrow. "
+            "If the question is about something else than these days, the sea or these fish, say plainly that you only know the sea conditions and likely fish for these days.\n\n"
+            f"DATA:\n{context}\n\nQUESTION: {question}"
         )
         http = client or httpx.Client(timeout=25.0)
         try:
