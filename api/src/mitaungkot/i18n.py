@@ -34,8 +34,8 @@ BLOCKERS: dict[str, dict[Lang, str]] = {
         "en": "The downloaded region is too small for the boat's reach, so a suitable zone cannot be ruled out. Enlarge the region when you have signal.",
     },
     "out_of_fuel_range": {
-        "id": "Zona yang cocok memerlukan BBM melebihi kapasitas tangki.",
-        "en": "The suitable zones need more fuel than the tank holds.",
+        "id": "Zona yang cocok memerlukan BBM lebih banyak dari yang ada di kapal.",
+        "en": "The suitable zones need more fuel than is aboard.",
     },
     "unsafe_weather": {
         "id": "Gelombang atau angin di rute melebihi batas aman kapal.",

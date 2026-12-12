@@ -18,10 +18,11 @@ interface Props {
   radiusKm: number;
   onOtherTime: () => void;
   onSeeMap: () => void;
+  onFuel: () => void;
 }
 
 /** The answer in one card: the verdict, why, two numbers and one button. Everything behind it is folded away. */
-export function Result({ outcome, request, places, visit, radiusKm, onOtherTime, onSeeMap }: Props) {
+export function Result({ outcome, request, places, visit, radiusKm, onOtherTime, onSeeMap, onFuel }: Props) {
   const { t, lang } = useI18n();
   const { user } = useSession();
   const go = useNavigate();
@@ -42,7 +43,7 @@ export function Result({ outcome, request, places, visit, radiusKm, onOtherTime,
     ? rec?.fuel ? t("sumGo", { fish: fishList(rec.species, t, ev.species_names), nm: n(rec.fuel.distance_one_way_nm) }) : ""
     : noData ? t("sumData")
     : kind === "refused" ? t("sumRefused")
-    : !places ? t("sumNone", { r: radiusKm })
+    : !places ? (causes[0] === "out_of_fuel_range" ? t("sumFuelNone", { r: radiusKm }) : t("sumNone", { r: radiusKm }))
     : t(causes[0] === "unsafe_weather" || causes[0] === "official_warning" ? "sumSea" : causes[0] === "out_of_fuel_range" ? "sumFuel" : causes[0] === "forecast_not_covering" ? "sumForecast" : "sumOther");
 
   const saveAndPackage = async () => {
@@ -87,7 +88,7 @@ export function Result({ outcome, request, places, visit, radiusKm, onOtherTime,
       </dl>
 
       {kind !== "go" ? (
-        <button type="button" className="rec-main" onClick={onOtherTime}><Icon name="calendar" size={18} />{t("otherTime")}</button>
+        <button type="button" className="rec-main" onClick={causes[0] === "out_of_fuel_range" ? onFuel : onOtherTime}><Icon name={causes[0] === "out_of_fuel_range" ? "boat" : "calendar"} size={18} />{t(causes[0] === "out_of_fuel_range" ? "addFuel" : "otherTime")}</button>
       ) : user || hasToken() ? (
         <button type="button" className="rec-main" onClick={saveAndPackage} disabled={busy}><Icon name="download" size={18} />{t("savePack")}</button>
       ) : (

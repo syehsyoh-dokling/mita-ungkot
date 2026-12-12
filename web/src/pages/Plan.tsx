@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, type Reference } from "../api";
+import { cleanSpecs, loadBoat, saveBoat } from "../boat";
+import { FuelCard } from "../FuelCard";
 import { dateOf, departureFields, openHours, type Day } from "../departure";
 import { Icon } from "../brand";
 import { haversineKm } from "../geo";
@@ -9,7 +11,7 @@ import { useI18n } from "../i18n";
 import { errorText, fishList, fishName, locale, portName, regionName, vesselName } from "../names";
 import { contains, regionFor } from "../region";
 import { useSession } from "../state";
-import type { AdviceBody, GeoJSON, Lang, Outcome, PackSummary, Port, Position, RegionAt } from "../types";
+import type { AdviceBody, BoatSpecs, GeoJSON, Lang, Outcome, PackSummary, Port, Position, RegionAt } from "../types";
 import { Result } from "./Result";
 
 type Choice = { kind: "port"; id: string } | { kind: "custom"; lat: number; lon: number };
@@ -89,6 +91,13 @@ export function Plan() {
   const { fix, choice, manual, region, vessel, species, day, date, time, hours, radius, stops } = form;
   const pack = regionFor(packs, region, fix, here?.status === "ready" ? here.pack : undefined);
   const departDate = dateOf(day, date);
+  const [mine, setMine] = useState(loadBoat);
+  const keep = (next: typeof mine) => { setMine(next); saveBoat(next); };
+  const base = ref?.vessels.find((v) => v.id === vessel);
+  const specs = base ? cleanSpecs(base, mine.specs[vessel]) : {};
+  const boat = base ? { ...base, ...specs } : undefined;
+  const fuel = boat ? Math.min(mine.fuel[vessel] ?? boat.tank_l, boat.tank_l) : undefined;
+  const setSpec = (key: keyof BoatSpecs, text: string) => keep({ ...mine, specs: { ...mine.specs, [vessel]: { ...mine.specs[vessel], [key]: text === "" ? undefined : +text } } });
   const update = (patch: Partial<typeof memo>) => {
     Object.assign(memo, patch);
     setForm((f) => ({ ...f, ...patch }));
@@ -174,7 +183,7 @@ export function Plan() {
   const bodyFor = (c: Choice | null): AdviceBody | null => {
     const origin = originOf(c);
     return origin && {
-      origin, vessel, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
+      origin, vessel, boat: Object.keys(specs).length ? specs : undefined, fuel_l: fuel, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
       ...departureFields(departDate, time), pack: pack?.id,
     };
   };
@@ -213,6 +222,19 @@ export function Plan() {
     return stopGps;
   }, [startGps, stopGps]);
 
+  // another amount of fuel or another boat figure means another answer: ask again once the typing stops
+  const asks = `${fuel}|${JSON.stringify(specs)}`;
+  const asked_ = useRef(asks);
+  useEffect(() => {
+    if (asked_.current === asks) return;
+    const timer = setTimeout(() => {
+      asked_.current = asks;
+      const body = choice && bodyFor(choice);
+      if (body) run(body);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [asks]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const typed = manual.lat.trim() !== "" && manual.lon.trim() !== "" && Math.abs(+manual.lat) <= 90 && Math.abs(+manual.lon) <= 180
     ? { lat: +manual.lat, lon: +manual.lon } : null;
 
@@ -232,7 +254,6 @@ export function Plan() {
   const offline = error instanceof ApiError && error.status === 0;
   const center = origin ?? (listed[0] ? { lat: listed[0].lat, lon: listed[0].lon } : null);
   const chosenPort = choice?.kind === "custom" ? null : ports.find((p) => p.id === choice?.id) ?? listed[0];
-  const boat = ref?.vessels.find((v) => v.id === vessel);
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const toggle = (id: string) => update({ species: species.includes(id) ? species.filter((s) => s !== id) : [...species, id] });
 
@@ -314,6 +335,10 @@ export function Plan() {
             )}
           </fieldset>
 
+          {showPorts && boat && fuel !== undefined && (
+            <FuelCard boat={boat} fuel={fuel} hours={hours} radiusKm={radius} onFuel={(l) => keep({ ...mine, fuel: { ...mine.fuel, [vessel]: l } })} />
+          )}
+
         </div>
 
         <div className="h-col">
@@ -348,7 +373,7 @@ export function Plan() {
           {answer && (
             <Result outcome={answer.outcome} request={asked ?? answer.request} places={pins.length} visit={found} radiusKm={shownRadius}
               onOtherTime={() => { scrollTo("when"); document.querySelector<HTMLButtonElement>(".h-days button.on")?.focus({ preventScroll: true }); }}
-              onSeeMap={() => scrollTo("fishmap")} />
+              onSeeMap={() => scrollTo("fishmap")} onFuel={() => scrollTo("fuel")} />
           )}
 
           <details className="h-card h-settings">
@@ -363,6 +388,19 @@ export function Plan() {
                   {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{vesselName(v, t)} · {v.tank_l} L</option>)}
                 </select>
               </label>
+              {base && (
+                <fieldset><legend>{t("boatTitle")}</legend>
+                  <div className="h-two">
+                    {([["tank_l", "boatTank"], ["cruise_lph", "boatBurn"], ["speed_kn", "boatSpeed"], ["max_wave_m", "boatWave"], ["max_wind_ms", "boatWind"]] as const).map(([key, label]) => (
+                      <label key={key}>{t(label)}
+                        <input type="number" inputMode="decimal" step="any" min={0} max={key.startsWith("max_") ? base[key] : undefined}
+                          value={mine.specs[vessel]?.[key] ?? ""} placeholder={String(base[key])} onChange={(e) => setSpec(key, e.target.value)} />
+                      </label>
+                    ))}
+                  </div>
+                  <p className="h-hint">{t("boatHint")}</p>
+                </fieldset>
+              )}
               <fieldset><legend>{t("species")}</legend>
                 <div className="chips">
                   {(ref?.species ?? []).map((s) => (

@@ -7,6 +7,7 @@ export interface Vessel {
   id: string; name_id: string; speed_kn: number; cruise_lph: number; idle_lph: number; tank_l: number;
   reserve_frac: number; max_wave_m: number; max_wind_ms: number; draft_m: number; gears: string[];
 }
+export type BoatSpecs = Partial<Pick<Vessel, "speed_kn" | "cruise_lph" | "tank_l" | "max_wave_m" | "max_wind_ms">>;
 export interface Species { id: string; name_id: string; name_en: string; gears: string[]; calibration?: { label: string } }
 export interface Port { id: string; name: string; lat: number; lon: number }
 
@@ -59,7 +60,7 @@ export interface Outcome {
 }
 export interface TraceStep { step: string; phase: "reason" | "connect" | "act" | "prove"; tool: string; status: string; ms: number; detail: string }
 export interface AdviceBody {
-  origin: Position; vessel: string; gears?: string[]; species?: string[]; depart_time?: string; depart_candidates?: string[]; fishing_hours: number; radius_km?: number; stops?: number; pack?: string; lang: Lang;
+  origin: Position; vessel: string; boat?: BoatSpecs; fuel_l?: number; gears?: string[]; species?: string[]; depart_time?: string; depart_candidates?: string[]; fishing_hours: number; radius_km?: number; stops?: number; pack?: string; lang: Lang;
 }
 export type Role = "root" | "superadmin" | "enduser";
 export interface User { id: string; email: string; name: string; role: Role; country: string | null }

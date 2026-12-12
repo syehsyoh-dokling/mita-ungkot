@@ -29,9 +29,21 @@ class Vessel(BaseModel):
     gears: list[str] = Field(min_length=1)
 
 
+class BoatSpecs(BaseModel):
+    """The fisher's own figures on top of a vessel profile. Wave and wind limits can only be lowered."""
+
+    speed_kn: float | None = Field(default=None, gt=0, le=40)
+    cruise_lph: float | None = Field(default=None, gt=0, le=2000)
+    tank_l: float | None = Field(default=None, gt=0, le=50000)
+    max_wave_m: float | None = Field(default=None, gt=0, le=15)
+    max_wind_ms: float | None = Field(default=None, gt=0, le=60)
+
+
 class AdviceRequest(BaseModel):
     origin: Position
     vessel: str | Vessel = "perahu_5gt"
+    boat: BoatSpecs | None = None
+    fuel_l: float | None = Field(default=None, ge=0, le=50000, description="Fuel aboard now; a full tank is assumed when omitted.")
     gears: list[str] | None = None
     species: list[str] | None = None
     depart_time: datetime | None = None
@@ -53,6 +65,10 @@ class AdviceRequest(BaseModel):
             "radius_km": self.radius_km,
             "stops": self.stops,
         }
+        if self.boat:
+            out["boat"] = self.boat.model_dump(exclude_none=True)
+        if self.fuel_l is not None:
+            out["fuel_l"] = self.fuel_l
         if self.gears:
             out["gears"] = self.gears
         if self.species:

@@ -94,6 +94,12 @@ def resolve_vessel(pack: Pack, request: dict[str, Any]) -> dict[str, Any]:
         else:
             raise KeyError(vessel)
     resolved = dict(vessel)
+    for key, value in (request.get("boat") or {}).items():
+        resolved[key] = min(value, resolved[key]) if key in ("max_wave_m", "max_wind_ms") else value
+    if request.get("fuel_l") is not None:
+        # every range and fuel check works on what is aboard, not on what the tank could hold
+        resolved["tank_capacity_l"] = resolved["tank_l"]
+        resolved["tank_l"] = min(float(request["fuel_l"]), float(resolved["tank_l"]))
     if request.get("gears"):
         resolved["gears"] = list(request["gears"])
     return resolved
@@ -387,6 +393,9 @@ def build_evidence(
     elif not evidence["candidates"]:
         # a cut region may simply end before the boat's reach does
         code = "region_too_small" if evidence["region_limited"] else "no_suitable_habitat"
+        radius_nm = radius_km / NM_KM
+        if reach_nm < radius_nm and any(find_zones(fields, p, origin, radius_nm, 1, MIN_HABITAT_SCORE) for p in targets):
+            code = "out_of_fuel_range"  # fish habitat is there, the fuel aboard does not reach it
         blockers.append(_blocker(code, lang))
     else:
         codes: list[str] = []
