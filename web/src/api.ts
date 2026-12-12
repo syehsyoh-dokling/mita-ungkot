@@ -5,7 +5,7 @@ import type {
 
 // Empty in the browser build (same origin); the Android build sets VITE_API_BASE to the server URL.
 const BASE = `${import.meta.env.VITE_API_BASE ?? ""}/api/v1`;
-let token: string | null = localStorage.getItem("mita.token");
+let token: string | null = localStorage.getItem("mita.token") ?? sessionStorage.getItem("mita.token");
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -13,10 +13,12 @@ export class ApiError extends Error {
   }
 }
 
-export const setToken = (t: string | null) => {
+/** `remember` keeps the token after the browser is closed; otherwise it lasts for this session only. */
+export const setToken = (t: string | null, remember = true) => {
   token = t;
-  if (t) localStorage.setItem("mita.token", t);
-  else localStorage.removeItem("mita.token");
+  localStorage.removeItem("mita.token");
+  sessionStorage.removeItem("mita.token");
+  if (t) (remember ? localStorage : sessionStorage).setItem("mita.token", t);
 };
 export const hasToken = () => token !== null;
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api";
+import { api, ApiError } from "../api";
 import { Icon } from "../brand";
 import { isNativeApp } from "./Download";
 import { ErrorNote } from "../components";
@@ -20,21 +20,22 @@ function GetApp() {
   );
 }
 
-function PasswordField({ value, onChange, placeholder, autoComplete, id }: { value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string; id: string }) {
+export function PasswordField({ value, onChange, placeholder, autoComplete, id, slashWhenHidden = false }: { value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string; id: string; slashWhenHidden?: boolean }) {
   const [shown, setShown] = useState(false);
   const { t } = useI18n();
   return (
     <div className="field">
       <Icon name="lock" />
       <input id={id} type={shown ? "text" : "password"} minLength={8} value={value} onChange={(e) => onChange(e.target.value)} required placeholder={placeholder} autoComplete={autoComplete} aria-label={placeholder} />
-      <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? t("hidePassword") : t("showPassword")}><Icon name={shown ? "eyeoff" : "eye"} /></button>
+      <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? t("hidePassword") : t("showPassword")}><Icon name={shown !== slashWhenHidden ? "eyeoff" : "eye"} /></button>
     </div>
   );
 }
 
-export function Account() {
-  const { t, lang, languages, setLang } = useI18n();
-  const { user, signIn, signOut } = useSession();
+/** Sign-in and registration state, shared by the account page and the front page. */
+export function useAuthForm({ remember = true, onDone }: { remember?: boolean; onDone?: () => void } = {}) {
+  const { t } = useI18n();
+  const { signIn } = useSession();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,6 +43,38 @@ export function Account() {
   const [confirm, setConfirm] = useState("");
   const [agree, setAgree] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const switchMode = (m: "in" | "up") => { setMode(m); setError(null); };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (mode === "up") {
+      if (password !== confirm) { setError(t("passwordMismatch")); return; }
+      if (!agree) { setError(t("mustAgree")); return; }
+    }
+    setBusy(true);
+    try {
+      const res = mode === "in" ? await api.login(email, password) : await api.register(name, email, password);
+      signIn(res.access_token, res.user, remember);
+      onDone?.();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const status = err instanceof ApiError ? err.status : -1;
+      setError(status === 0 ? t("noteApi") : status === 401 ? t("badLogin") : status === 409 ? t("emailTaken") : message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return { mode, switchMode, name, setName, email, setEmail, password, setPassword, confirm, setConfirm, agree, setAgree, error, busy, submit };
+}
+
+export function Account() {
+  const { t, lang, languages, setLang } = useI18n();
+  const { user, signOut } = useSession();
+  const { mode, switchMode, name, setName, email, setEmail, password, setPassword, confirm, setConfirm, agree, setAgree, error, busy, submit } = useAuthForm();
 
   if (user) {
     return (
@@ -69,21 +102,6 @@ export function Account() {
     );
   }
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    if (mode === "up") {
-      if (password !== confirm) { setError(t("passwordMismatch")); return; }
-      if (!agree) { setError(t("mustAgree")); return; }
-    }
-    try {
-      const res = mode === "in" ? await api.login(email, password) : await api.register(name, email, password);
-      signIn(res.access_token, res.user);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
   return (
     <section className="screen">
       <GetApp />
@@ -109,11 +127,11 @@ export function Account() {
               <span>{t("agreePrivacy")} <Link to="/privacy">{t("privacyPolicy")}</Link></span></label>
           </>
         )}
-        <button className="primary wide">{mode === "in" ? t("signIn") : t("signUp")} <Icon name="arrow" /></button>
+        <button className="primary wide" disabled={busy}>{mode === "in" ? t("signIn") : t("signUp")} <Icon name="arrow" /></button>
         <ErrorNote error={error} />
         <p style={{ textAlign: "center", margin: 0 }} className="muted">
           {mode === "in" ? t("noAccount") : t("haveAccount")}{" "}
-          <button type="button" className="link" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(null); }}>{mode === "in" ? t("signUpNow") : t("signIn")}</button>
+          <button type="button" className="link" onClick={() => switchMode(mode === "in" ? "up" : "in")}>{mode === "in" ? t("signUpNow") : t("signIn")}</button>
         </p>
       </form>
     </section>

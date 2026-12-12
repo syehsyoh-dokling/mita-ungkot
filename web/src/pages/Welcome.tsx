@@ -1,7 +1,11 @@
-import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Icon, Logo, LogoMark } from "../brand";
-import { useI18n } from "../i18n";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Icon, Logo } from "../brand";
+import { ErrorNote } from "../components";
+import { useI18n, type Key } from "../i18n";
+import type { Lang } from "../types";
+import { PasswordField, useAuthForm } from "./Account";
+import { isNativeApp } from "./Download";
 
 /** Shown once per session while the app checks itself. */
 export function Splash({ onDone }: { onDone: () => void }) {
@@ -21,108 +25,241 @@ export function Splash({ onDone }: { onDone: () => void }) {
   );
 }
 
-const stroke = { fill: "none", stroke: "#e8fbff", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+/* ---------- artwork: the mark and line icons of the front page (the photographs are image files) ---------- */
 
-function FishIcon() {
+/** The mark as it appears on the front page: ring with two pointers, signal arcs, map pin, boat with flag, wave. */
+function GateMark({ tone }: { tone: "light" | "dark" }) {
+  const main = tone === "light" ? "#fff" : "#0b3a66";
   return (
-    <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden>
-      <path d="M8 30c5-8 14-10 22-6 3 1.5 5 3.5 8 6-3 2.5-5 4.5-8 6-8 4-17 2-22-6z" {...stroke} />
-      <path d="M38 30l5-5v10z" {...stroke} /><circle cx="17" cy="29" r="1.4" fill="#e8fbff" />
-      <path d="M16 15c3-3 8-3 11 0M19 18.5c2-1.8 5-1.8 7 0" {...stroke} />
-    </svg>
-  );
-}
-function HazardIcon() {
-  return (
-    <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden>
-      <path d="M31 6l8 14H23z" {...stroke} /><path d="M31 11v4.5M31 18v.1" {...stroke} />
-      <path d="M5 28c4-4 8 4 12 0s8 4 12 0 8 4 12 0M5 37c4-4 8 4 12 0s8 4 12 0 8 4 12 0" {...stroke} />
-    </svg>
-  );
-}
-function SatelliteIcon() {
-  return (
-    <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden>
-      <rect x="17" y="17" width="14" height="14" rx="2" transform="rotate(45 24 24)" {...stroke} />
-      <path d="M12 12l8 8M28 28l8 8M9 21l-3 3 6 6 3-3M39 27l3-3-6-6-3 3" {...stroke} />
-      <path d="M30 40c4 0 8-4 8-8M30 44c7 0 12-5 12-12" {...stroke} />
+    <svg className="g-mark" viewBox="6 8 130 102" role="img" aria-label="Mitaungkot">
+      <path d="M43 96a42 42 0 1157 0" fill="none" stroke={main} strokeWidth="7" />
+      <path d="M8 64l17-9v18zM135 64l-17-9v18z" fill={main} />
+      <path d="M51 23q20-14 42 0M60 33q12-7 24 0" fill="none" stroke="#10cdbd" strokeWidth="6" strokeLinecap="round" />
+      <circle cx="71.5" cy="44" r="7" fill="none" stroke={tone === "light" ? "#e6fbff" : "#10b8b0"} strokeWidth="6" />
+      <path d="M68 68h6v6h5v8H63v-8h5zM52 81h39l-6 13H58z" fill={main} />
+      <path d="M82 72V56" stroke={main} strokeWidth="1.8" />
+      <path d="M82 55l11 3-11 4z" fill="#e8747c" />
+      <path d="M40 108c8-13 18-12 28-9s20-5 36-5c-6 12-14 11-24 9s-22 8-40 5z" fill="#10cdbd" />
     </svg>
   );
 }
 
-/** Calm daytime sea with a fishing boat under the Indonesian flag, drawn in SVG so it is sharp everywhere and works offline. */
-function SeaScene() {
+const line = { fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const Art = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 48 48" aria-hidden>{children}</svg>;
+
+const WIDE_ART = [
+  <Art key="f"><path d="M5 24c6-9 16-11 25-4l12-8v24l-12-8c-9 7-19 5-25-4z" {...line} /><circle cx="14" cy="22" r="2" fill="currentColor" /></Art>,
+  <Art key="w"><path d="M7 16c6-6 11 4 17 0s11-6 17 0M7 25c6-6 11 4 17 0s11-6 17 0M7 34c6-6 11 4 17 0s11-6 17 0" {...line} /></Art>,
+  <Art key="p"><path d="M24 36s11-10 11-19a11 11 0 10-22 0c0 9 11 19 11 19z" {...line} /><circle cx="24" cy="17" r="3.5" {...line} /><path d="M14 36c-10 4 3 8 10 8s20-4 10-8" {...line} /></Art>,
+];
+const PHONE_ART = [
+  <Art key="f"><path d="M6 31c6-9 17-10 25-4l10-6-3 10 3 10-10-6c-8 6-19 5-25-4z" {...line} /><circle cx="14" cy="30" r="1.8" fill="currentColor" /><path d="M16 14c5-5 13-5 18 0M21 19c2-2 6-2 8 0M26 29q3 3 0 6" {...line} /></Art>,
+  <Art key="h"><path d="M32 5l9 16H23z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M32 11v4M32 18.5v.1" stroke="#0d5471" strokeWidth="2.4" strokeLinecap="round" /><path d="M6 27c4-4 8 3 12 0s8 4 12 0 8 3 12 0M6 34c4-4 8 3 12 0s8 4 12 0 8 3 12 0M6 41c4-4 8 3 12 0s8 4 12 0 8 3 12 0" {...line} /></Art>,
+  <Art key="s"><path d="M17 16l8-8 8 8-8 8zM7 15l5-5 8 8-5 5zM29 27l5-5 8 8-5 5zM20 21l5 5M12 36l7-7M8 30c0 6 4 10 10 10" {...line} /><path d="M31 41c6 0 11-4 11-10M31 36c3 0 6-2 6-5" {...line} /></Art>,
+];
+
+const UserPlus = () => (
+  <svg viewBox="0 0 32 28" aria-hidden><path d="M12 13a6 6 0 100-12 6 6 0 000 12zM2 26c0-13 20-13 20 0zM26 8v10M21 13h10" {...line} strokeWidth="2.2" /></svg>
+);
+const UserSolid = () => (
+  <svg viewBox="0 0 24 28" aria-hidden><circle cx="12" cy="7" r="6.5" fill="currentColor" /><path d="M1 27c0-16 22-16 22 0z" fill="currentColor" /></svg>
+);
+const SailBoat = () => (
+  <svg viewBox="0 0 40 36" aria-hidden><path d="M19 2v23H6zM22 8l11 17H22zM3 28h34l-6 7H9z" fill="currentColor" /></svg>
+);
+
+/** The teal ribbon under the photograph. It is traced from the design, in two halves so that wide screens stretch only the right one. */
+function Wave() {
   return (
-    <svg className="sea-scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Fishing boat at sea">
-      <defs>
-        <linearGradient id="ls-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0a3459" /><stop offset=".3" stopColor="#2f78b0" /><stop offset=".7" stopColor="#a9d9ee" /><stop offset="1" stopColor="#d6eef7" />
-        </linearGradient>
-        <linearGradient id="ls-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b9cc4" /><stop offset=".35" stopColor="#176a9c" /><stop offset="1" stopColor="#0a3a66" /></linearGradient>
-        <linearGradient id="ls-glint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-      </defs>
-      <rect width="400" height="300" fill="url(#ls-sky)" />
-      <g fill="#fff">
-        <ellipse cx="38" cy="126" rx="42" ry="14" opacity=".9" /><ellipse cx="66" cy="114" rx="26" ry="13" opacity=".95" /><ellipse cx="20" cy="118" rx="22" ry="12" />
-        <ellipse cx="372" cy="122" rx="40" ry="13" opacity=".9" /><ellipse cx="350" cy="110" rx="24" ry="12" opacity=".95" /><ellipse cx="392" cy="116" rx="20" ry="11" />
-      </g>
-      <path d="M0 160 L40 146 L90 158 L140 144 L190 160 V170 H0Z" fill="#5f97c0" opacity=".75" />
-      <path d="M200 164 L250 148 L300 160 L350 142 L400 156 V170 H200Z" fill="#4c86b2" opacity=".8" />
-      <rect y="158" width="400" height="142" fill="url(#ls-sea)" />
-      <path d="M60 160 H190 L150 300 H20 Z" fill="url(#ls-glint)" opacity=".5" />
-      <g stroke="#cdeefa" strokeWidth="1.4" strokeLinecap="round" opacity=".55" fill="none">
-        <path d="M30 190h14M70 204h22M120 182h12M16 226h26M96 244h18M150 216h20M60 268h30M20 282h18M330 210h20M300 270h26" />
-      </g>
-      <g>
-        <path d="M232 218 L242 244 Q300 252 352 236 L366 214 Z" fill="#12385f" />
-        <path d="M232 218 H366 L364 224 H234 Z" fill="#c63a35" />
-        <rect x="270" y="190" width="54" height="28" rx="3" fill="#e9eef2" />
-        <rect x="278" y="197" width="11" height="9" rx="1.5" fill="#12385f" /><rect x="295" y="197" width="11" height="9" rx="1.5" fill="#12385f" /><rect x="311" y="197" width="9" height="9" rx="1.5" fill="#12385f" />
-        <rect x="266" y="184" width="62" height="7" rx="2" fill="#c63a35" />
-        <path d="M298 184 V150" stroke="#12385f" strokeWidth="2.6" />
-        <rect x="298" y="150" width="26" height="8" fill="#e8312f" /><rect x="298" y="158" width="26" height="8" fill="#fff" />
-        <path d="M248 222 V168 M248 172 L226 214 M248 172 L276 214" stroke="#12385f" strokeWidth="2" fill="none" />
-        <path d="M228 246 Q290 258 360 240" stroke="#e8fbff" strokeWidth="2.4" fill="none" opacity=".8" />
-        <path d="M222 250 q-12 4 -22 10 M370 244 q14 3 26 9" stroke="#e8fbff" strokeWidth="2" fill="none" opacity=".6" strokeLinecap="round" />
-      </g>
-      <path d="M0 262 q50 -14 100 0 t100 0 t100 0 t100 0 V300 H0Z" fill="#0f5d93" opacity=".6" />
-      <path d="M0 278 q50 -12 100 0 t100 0 t100 0 t100 0 V300 H0Z" fill="#0a3a66" opacity=".85" />
-    </svg>
+    <div className="g-wave" aria-hidden>
+      <svg className="g-wave-l" viewBox="0 870 866 154" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gw-l" x1="0" x2="1"><stop offset="0" stopColor="#0d9fae" /><stop offset=".55" stopColor="#1fe0d6" /><stop offset="1" stopColor="#10a9ad" /></linearGradient>
+        </defs>
+        <path className="g-sea" d="M0 935C200 975 300 992 420 989S640 970 768 953L866 941V1024H0Z" />
+        <path fill="url(#gw-l)" d="M0 915C80 927 180 960 300 971S520 981 640 963S780 940 866 927V942C820 946 790 950 768 953C640 972 540 990 420 989S200 975 0 935Z" />
+      </svg>
+      <svg className="g-wave-r" viewBox="865 870 671 154" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gw-r" x1="0" x2="1"><stop offset="0" stopColor="#10a9ad" /><stop offset=".62" stopColor="#22eadc" /><stop offset="1" stopColor="#0c8b9c" /></linearGradient>
+        </defs>
+        <path className="g-sea" d="M865 942C990 920 1100 907 1200 908S1420 925 1536 960V1024H865Z" />
+        <path fill="url(#gw-r)" d="M865 927C1000 912 1180 888 1330 888S1480 900 1536 912V960C1440 928 1340 908 1220 908S990 920 865 942Z" />
+      </svg>
+    </div>
   );
 }
 
-export function Welcome({ onSeen }: { onSeen: () => void }) {
+function GetApp() {
   const { t } = useI18n();
   const go = useNavigate();
-  const start = (to: string) => { onSeen(); go(to); };
+  if (isNativeApp()) return null;
   return (
-    <div className="landing">
-      <header className="l-brand">
-        <LogoMark size={86} />
-        <span className="wordmark">MITAUNGKOT</span>
-        <div className="l-tag"><i /><span>{t("landTag")}</span><i /></div>
-      </header>
+    <div className="g-get">
+      <button type="button" onClick={() => go("/download")}><Icon name="download" size={16} />{t("getApp")}</button>
+      <small>{t("getAppNote")}</small>
+    </div>
+  );
+}
 
-      <main className="l-card">
-        <div className="l-copy">
-          <h1>{t("landTitle1")}<em>{t("landTitle2")}</em></h1>
-          <svg className="l-underline" viewBox="0 0 260 14" aria-hidden><path d="M4 9c50-9 150-9 252-2" fill="none" stroke="#2fd8c8" strokeWidth="3.5" strokeLinecap="round" /></svg>
-          <p>{t("landBody")}</p>
-          <button className="primary teal wide l-cta" onClick={() => start("/account")}>{t("landStart")} <Icon name="arrow" /></button>
-          <button className="l-demo" onClick={() => start("/")}>{t("landDemo")}</button>
-          <div className="l-feat">
-            <div><span className="l-ico"><FishIcon /></span><b>{t("landF1")}</b></div>
-            <div><span className="l-ico"><HazardIcon /></span><b>{t("landF2")}</b></div>
-            <div><span className="l-ico"><SatelliteIcon /></span><b>{t("landF3")}</b></div>
+/** Sign-in and sign-up on a glass card. */
+function AuthCard({ onDone, onGuest }: { onDone: (remember: boolean) => void; onGuest: () => void }) {
+  const { t, lang, languages, setLang } = useI18n();
+  const [remember, setRemember] = useState(true);
+  const [note, setNote] = useState<"forgot" | "privacy" | null>(null);
+  const f = useAuthForm({ remember, onDone: () => onDone(remember) });
+  const signingIn = f.mode === "in";
+
+  return (
+    <div className="g-card">
+      <div className="g-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected={signingIn} onClick={() => f.switchMode("in")}><UserSolid />{t("signIn")}</button>
+        <button type="button" role="tab" aria-selected={!signingIn} onClick={() => f.switchMode("up")}><UserPlus />{t("signUp")}</button>
+      </div>
+      <h2>{t(signingIn ? "gateLoginTitle" : "gateRegisterTitle")}</h2>
+      <p className="g-lead">{t(signingIn ? "gateLoginLead" : "registerLead")}</p>
+      <form className={signingIn ? "" : "g-register"} onSubmit={f.submit}>
+        {!signingIn && (
+          <div className="field"><Icon name="user" /><input value={f.name} onChange={(e) => f.setName(e.target.value)} required placeholder={t("fullName")} aria-label={t("fullName")} autoComplete="name" /></div>
+        )}
+        <div className="field"><Icon name="mail" /><input type="email" value={f.email} onChange={(e) => f.setEmail(e.target.value)} required placeholder={t("gateEmail")} aria-label={t("gateEmail")} autoComplete="email" /></div>
+        <PasswordField id="g-pw" value={f.password} onChange={f.setPassword} placeholder={t("gatePassword")} autoComplete={signingIn ? "current-password" : "new-password"} slashWhenHidden />
+        {signingIn ? (
+          <div className="g-row">
+            <label><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />{t("rememberMe")}</label>
+            <button type="button" onClick={() => setNote("forgot")}>{t("forgotPassword")}</button>
           </div>
-          <button className="get-app" onClick={() => start("/download")}><Icon name="download" size={18} /> {t("getApp")}</button>
-          <small className="get-app-note">{t("getAppNote")}</small>
+        ) : (
+          <>
+            <PasswordField id="g-pw2" value={f.confirm} onChange={f.setConfirm} placeholder={t("confirmPassword")} autoComplete="new-password" slashWhenHidden />
+            <div className="field"><Icon name="globe" />
+              <select aria-label={t("language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}</select>
+            </div>
+            <div className="g-row">
+              <label><input type="checkbox" checked={f.agree} onChange={(e) => f.setAgree(e.target.checked)} />{t("agreePrivacy")}</label>
+              <button type="button" onClick={() => setNote("privacy")}>{t("privacyPolicy")}</button>
+            </div>
+          </>
+        )}
+        <ErrorNote error={f.error} />
+        <button className="g-main" disabled={f.busy}>{t(signingIn ? "signIn" : "signUp")}<Icon name="arrow" /></button>
+      </form>
+      {signingIn && (
+        <>
+          <div className="g-or"><span>{t("orWord")}</span></div>
+          <button type="button" className="g-new" onClick={() => f.switchMode("up")}>{t("newAccount")}</button>
+        </>
+      )}
+      <button type="button" className="g-try" onClick={onGuest}><SailBoat />{t("tryFree")}</button>
+      {note && (
+        <div className="g-note" role="dialog" aria-modal="true">
+          <div>
+            {note === "forgot" ? <p>{t("forgotNote")}</p> : <><h3>{t("privacyPolicy")}</h3><p>{t("privacy1")}</p><p>{t("privacy2")}</p><p>{t("privacy3")}</p></>}
+            <button type="button" autoFocus onClick={() => setNote(null)}>{t("closeNote")}</button>
+          </div>
         </div>
-        <div className="l-scene">
-          <SeaScene />
-          <p className="l-slogan"><i /><span>{t("welcomeTag")}</span><i /></p>
-        </div>
-      </main>
+      )}
+    </div>
+  );
+}
+
+const WIDE = "(min-width: 900px)";
+const useWide = () =>
+  useSyncExternalStore(
+    (changed) => {
+      const q = window.matchMedia(WIDE);
+      q.addEventListener("change", changed);
+      return () => q.removeEventListener("change", changed);
+    },
+    () => window.matchMedia(WIDE).matches,
+  );
+
+const FEATURES = ["landF1", "landF2", "landF3"] as const;
+
+function Features({ art }: { art: ReactNode[] }) {
+  const { t } = useI18n();
+  return (
+    <ul className="g-feat">
+      {FEATURES.map((key, i) => {
+        const [first, second] = splitLabel(t(key));
+        return <li key={key}><span>{art[i]}</span><b>{first}<br />{second}</b></li>;
+      })}
+    </ul>
+  );
+}
+
+/** Two balanced lines, as in the design: "Arus Laut & / Potensi Bahaya". */
+function splitLabel(text: string): [string, string] {
+  const words = text.split(" ");
+  let cut = 1;
+  for (let i = 2; i < words.length; i++) {
+    const longest = (n: number) => Math.max(words.slice(0, n).join(" ").length, words.slice(n).join(" ").length);
+    if (longest(i) < longest(cut)) cut = i;
+  }
+  return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+}
+
+/**
+ * The front page. Wide screens show the pitch and the sign-in card together; phones show a landing page first
+ * and the card after "Start". `onSeen(keep)` leaves the page; `keep` says whether to skip it on the next visit.
+ */
+export function Welcome({ onSeen }: { onSeen: (keep: boolean) => void }) {
+  const { t } = useI18n();
+  const go = useNavigate();
+  const { state } = useLocation();
+  const wide = useWide();
+  const signing = (state as { gate?: string } | null)?.gate === "auth";
+  const enter = (keep: boolean) => { onSeen(keep); go("/", { replace: true }); };
+  const card = <AuthCard onDone={enter} onGuest={() => enter(true)} />;
+
+  if (wide) {
+    return (
+      <div className="gate wide">
+        <img className="g-photo" src="/gate-fisher.webp" alt="" />
+        <Wave />
+        <header className="g-brand">
+          <GateMark tone="light" />
+          <div><span>MITAUNGKOT</span><em>{t("landTag")}</em></div>
+        </header>
+        <main className="g-copy">
+          <h1>{t("gateTitle1")}<em>{t("gateTitle2")}</em></h1>
+          <p>{t("gateBody")}</p>
+          <Features art={WIDE_ART} />
+        </main>
+        {card}
+        <p className="g-slogan">{t("welcomeTag")}</p>
+        <GetApp />
+      </div>
+    );
+  }
+
+  return (
+    <div className={`gate phone ${signing ? "auth" : "home"}`}>
+      {signing && <button type="button" className="g-back" onClick={() => go(-1)}><Icon name="arrow" size={18} className="flip" />{t("goBack")}</button>}
+      <header className="g-brand">
+        <GateMark tone="dark" />
+        <span>MITAUNGKOT</span>
+        <em>{t("landTag")}</em>
+      </header>
+      {signing ? card : (
+        <main className="g-hero">
+          <svg className="g-crest" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden>
+            <path d="M0 0H400V12C360 4 335 34 290 28S230 2 180 14S90 46 50 30S10 18 0 24Z" fill="#35b4cf" opacity=".45" />
+            <path d="M0 0H400V6C350 2 330 20 290 16S220 -2 170 8S80 30 40 18S10 10 0 14Z" fill="#8fe4ee" opacity=".55" />
+          </svg>
+          <h1>{t("landTitle1")}<em>{t("landTitle2")}</em></h1>
+          <svg className="g-swoosh" viewBox="0 0 120 14" aria-hidden><path d="M3 11c24-14 44-2 64-4s30-8 50-5c-22 2-30 9-52 9S30 5 3 11z" fill="#2fd8c8" /></svg>
+          <p>{t("landBody")}</p>
+          <button type="button" className="g-main" onClick={() => go("/", { state: { gate: "auth" } })}>{t("landStart")}<Icon name="arrow" /></button>
+          <button type="button" className="g-demo" onClick={() => enter(true)}>{t("landDemo")}</button>
+          <Features art={PHONE_ART} />
+          <div className="g-scene">
+            <img src="/gate-boat.webp" alt="" />
+            <p className="g-slogan">{t("welcomeTag")}</p>
+          </div>
+        </main>
+      )}
+      <GetApp />
     </div>
   );
 }

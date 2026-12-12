@@ -5,7 +5,7 @@ import type { Lang, Outcome, AdviceBody, User } from "./types";
 
 interface Session {
   user: User | null;
-  signIn: (token: string, user: User) => void;
+  signIn: (token: string, user: User, remember?: boolean) => void;
   signOut: () => void;
   last: { outcome: Outcome; request: AdviceBody } | null;
   setLast: (v: { outcome: Outcome; request: AdviceBody } | null) => void;
@@ -61,7 +61,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const session = useMemo<Session>(
     () => ({
       user, online, last, setLast,
-      signIn: (token, u) => { setToken(token); setUser(u); },
+      signIn: (token, u, remember) => { setToken(token, remember); setUser(u); },
       signOut: () => { setToken(null); setUser(null); },
     }),
     [user, online, last],

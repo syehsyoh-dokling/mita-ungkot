@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Icon, Logo, SeaFooter } from "./brand";
 import { useI18n, type Key } from "./i18n";
+import { hasToken } from "./api";
 import { Account, Privacy } from "./pages/Account";
 import { AdminLogin, RootApp, SuperadminApp } from "./pages/Admin";
 import { Data } from "./pages/Data";
@@ -27,11 +28,16 @@ export function App() {
 function FisherApp() {
   const { t, lang, languages, setLang } = useI18n();
   const { online, user } = useSession();
+  const { pathname } = useLocation();
   const [splash, setSplash] = useState(() => sessionStorage.getItem("mita.splash") !== "1");
   const [seen, setSeen] = useState(() => localStorage.getItem("mita.seen") === "1");
 
   if (splash) return <Splash onDone={() => { sessionStorage.setItem("mita.splash", "1"); setSplash(false); }} />;
-  if (!seen && !user) return <Welcome onSeen={() => { localStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
+  // a stored token means someone is already signed in, even before the server has answered
+  if (!seen && !user && !hasToken() && pathname !== "/download") {
+    // a sign-in that is not remembered shows the front page again next time
+    return <Welcome onSeen={(keep) => { if (keep) localStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
+  }
 
   const tabs = [["/", "navHome", "home"], ["/data", "navMap", "map"], ["/missions", "navPlans", "calendar"], ["/account", "navAccount", "user"]] as const;
   return (
