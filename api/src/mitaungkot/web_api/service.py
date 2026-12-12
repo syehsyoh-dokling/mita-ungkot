@@ -12,12 +12,36 @@ from sqlalchemy.orm import Session
 from .. import archive, baseline
 from ..config import get_settings
 from ..db import User
+from ..engine.advisor import build_evidence
 from ..engine.pack import Pack
 from ..harness.models import Model
 from ..integrations import from_settings
 from ..marine.service import active_warnings
 from ..orchestrator import orchestrate
 from .schemas import AdviceRequest
+
+
+def choose_departure(pack: Pack, req: AdviceRequest, now: datetime, official_warning: bool) -> tuple[AdviceRequest, dict[str, Any]]:
+    """Pick the departure time among the candidates from the forecast: rules on engine evidence, no language model.
+
+    Prefers a time with a recommended zone, then more feasible zones, then lower waves and wind; ties go to the earliest.
+    """
+    scored: list[tuple[tuple[float, ...], datetime]] = []
+    for when in sorted(req.depart_candidates or []):
+        request = {**req.engine_request(), "depart_time": when.isoformat(), "stops": 1}
+        ev = build_evidence(pack, request, now, lang=req.lang, official_warning=official_warning, climate=baseline.provider(pack.id))
+        best = next((c for c in ev["candidates"] if c["id"] == ev.get("recommended_id")), None)
+        sea = (best or {}).get("safety") or {}
+        score = (
+            float(best is not None),
+            float(sum(bool(c["feasible"]) for c in ev["candidates"])),
+            -float(sea.get("max_wave_m") or 0.0),
+            -float(sea.get("max_wind_ms") or 0.0),
+        )
+        scored.append((score, when))
+    top = max(scored, key=lambda item: item[0])  # max keeps the first, i.e. earliest, of equals
+    chosen = req.model_copy(update={"depart_time": top[1], "depart_candidates": None})
+    return chosen, {"chosen": top[1].isoformat(), "considered": len(scored), "safe_zone": bool(top[0][0])}
 
 
 def advise(
@@ -37,10 +61,15 @@ def advise(
     """
     warnings = active_warnings(session, pack.id, now) if session is not None else []
     wellknown, sandbox = from_settings(get_settings())  # both None unless the operator switched them on
+    choice = None
+    if req.depart_candidates:
+        req, choice = choose_departure(pack, req, now, bool(warnings))
     body = orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox, climate=baseline.provider(pack.id))
     normal = baseline.context(pack.id, req.origin.lat, req.origin.lon, (req.depart_time or now).date())
     if normal:  # what is usual here that week, from the stored long history; kept outside the verified evidence
         body["baseline"] = normal
+    if choice:
+        body["departure_choice"] = choice
     if session is not None:
         body["archive_id"] = archive.record(session, source=source, request=req.engine_request(), outcome=body, user=user, api_key_id=api_key_id) or None
     return body

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, type Reference } from "../api";
+import { dateOf, departureFields, openHours, type Day } from "../departure";
 import { Icon } from "../brand";
 import { haversineKm } from "../geo";
 import { HomeMap, type Pin } from "../HomeMap";
@@ -8,12 +9,6 @@ import { useI18n } from "../i18n";
 import { useSession } from "../state";
 import type { AdviceBody, GeoJSON, Lang, Outcome, PackSummary, Port, Position } from "../types";
 import { Result } from "./Result";
-
-const defaultDeparture = () => {
-  const d = new Date(Date.now() + 6 * 3600_000);
-  d.setMinutes(0, 0, 0);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
 
 type Choice = { kind: "port"; id: string } | { kind: "custom"; lat: number; lon: number };
 type Fix = Position & { source: "gps" | "manual" };
@@ -25,7 +20,9 @@ const memo = {
   manual: { lat: "", lon: "" },
   vessel: "perahu_5gt",
   species: [] as string[],
-  depart: defaultDeparture(),
+  day: "today" as Day,
+  date: "",
+  time: "auto",
   hours: 4,
   radius: 100,
   stops: 1,
@@ -86,7 +83,8 @@ export function Plan() {
   const [busy, setBusy] = useState(pending !== null);
   const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
   const [error, setError] = useState<string | null>(null);
-  const { fix, choice, manual, vessel, species, depart, hours, radius, stops } = form;
+  const { fix, choice, manual, vessel, species, day, date, time, hours, radius, stops } = form;
+  const departDate = dateOf(day, date);
   const update = (patch: Partial<typeof memo>) => {
     Object.assign(memo, patch);
     setForm((f) => ({ ...f, ...patch }));
@@ -153,7 +151,7 @@ export function Plan() {
     const origin = originOf(c);
     return origin && {
       origin, vessel, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
-      depart_time: new Date(depart).toISOString(), pack: pack?.id,
+      ...departureFields(departDate, time), pack: pack?.id,
     };
   };
   const search = (c: Choice) => {
@@ -162,19 +160,34 @@ export function Plan() {
     if (body && !(busy && JSON.stringify(body) === JSON.stringify(pending))) run(body);
   };
 
-  const useGps = () => {
+  const watch = useRef<number | null>(null);
+  const stopGps = useCallback(() => {
+    if (watch.current !== null) navigator.geolocation.clearWatch(watch.current);
+    watch.current = null;
+  }, []);
+  // follow the phone's position while the screen is open; a position typed by hand is left alone until GPS is asked for again
+  const startGps = useCallback((asked: boolean) => {
     if (!("geolocation" in navigator)) { setGps("denied"); return; }
-    setGps("wait");
-    navigator.geolocation.getCurrentPosition(
+    stopGps();
+    if (asked && memo.fix?.source === "manual") memo.fix = null;
+    setForm((f) => ({ ...f, fix: memo.fix }));
+    setGps(memo.fix ? "idle" : "wait");
+    watch.current = navigator.geolocation.watchPosition(
       (p) => {
-        const here = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) };
-        update({ fix: { ...here, source: "gps" }, manual: { lat: String(here.lat), lon: String(here.lon) } });
         setGps("idle");
+        const here = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) };
+        const old = memo.fix;
+        if (old && (old.source === "manual" || haversineKm(old.lat, old.lon, here.lat, here.lon) < 0.05)) return;
+        update({ fix: { ...here, source: "gps" }, manual: { lat: String(here.lat), lon: String(here.lon) } });
       },
       () => setGps("denied"),
-      { enableHighAccuracy: true, timeout: 15_000 },
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
     );
-  };
+  }, [stopGps]);
+  useEffect(() => {
+    startGps(false);
+    return stopGps;
+  }, [startGps, stopGps]);
 
   const typed = manual.lat.trim() !== "" && manual.lon.trim() !== "" && Math.abs(+manual.lat) <= 90 && Math.abs(+manual.lon) <= 180
     ? { lat: +manual.lat, lon: +manual.lon } : null;
@@ -183,7 +196,12 @@ export function Plan() {
   const origin = originOf(choice);
   const answer = last && origin && last.request.origin.lat === origin.lat && last.request.origin.lon === origin.lon ? last : null;
   const current = bodyFor(choice);
-  const changed = !!answer && !!current && JSON.stringify({ ...current, lang: answer.request.lang }) !== JSON.stringify(answer.request);
+  // candidate hours drop out as the day goes by; only the last one tells which day was asked for
+  const same = (b: AdviceBody) => JSON.stringify({ ...b, lang: undefined, depart_candidates: b.depart_candidates?.at(-1) });
+  const changed = !!answer && !!current && same(current) !== same(answer.request);
+  const picked = answer?.outcome.departure_choice;
+  const asked: AdviceBody | null = answer && picked ? { ...answer.request, depart_time: picked.chosen, depart_candidates: undefined } : answer?.request ?? null;
+  const clock = (iso: string) => new Date(iso).toLocaleString(lang === "id" ? "id-ID" : "en-US", { weekday: "long", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const shownRadius = answer?.request.radius_km ?? radius;
   const pins = answer ? pinsFrom(answer.outcome, (n) => t("fishPoint", { n })) : [];
   const found = pins.filter((p) => p.ok).length;
@@ -206,9 +224,35 @@ export function Plan() {
 
       <div className="h-grid">
         <div className="h-col">
+          <div className="h-when">
+            <h2>{t("whenTitle")}</h2>
+            <div className="h-card">
+              <h3><Icon name="calendar" />{t("departPlan")}</h3>
+              <div className="h-days" role="group" aria-label={t("departPlan")}>
+                {(["today", "tomorrow", "date"] as const).map((d) => (
+                  <button key={d} type="button" className={day === d ? "on" : ""} aria-pressed={day === d}
+                    onClick={() => update({ day: d, time: "auto", ...(d === "date" && !date ? { date: dateOf("tomorrow", "") } : {}) })}>
+                    {t(d === "today" ? "dayToday" : d === "tomorrow" ? "dayTomorrow" : "dayPick")}
+                  </button>
+                ))}
+              </div>
+              {day === "date" && <input type="date" className="h-date" aria-label={t("dayPick")} value={departDate} min={dateOf("today", "")} onChange={(e) => update({ date: e.target.value, time: "auto" })} />}
+              <label className="h-time">
+                <span><Icon name="clock" size={18} />{t("departAt")}</span>
+                <select value={time} onChange={(e) => update({ time: e.target.value })}>
+                  <option value="auto">{t("timeAuto")}</option>
+                  {openHours(departDate).map((h) => <option key={h} value={String(h)}>{String(h).padStart(2, "0")}:00</option>)}
+                </select>
+              </label>
+              {picked && asked?.depart_time && (
+                <p className="h-hint" role="status">{t(picked.safe_zone ? "timePicked" : "timeNoneSafe", { at: clock(asked.depart_time), n: picked.considered })}</p>
+              )}
+            </div>
+          </div>
+
           <div className="h-card h-where">
             <h2><Icon name="pin" />{t("yourLocation")}</h2>
-            <button type="button" className="h-gps" onClick={useGps} disabled={gps === "wait"}><Icon name="gps" size={24} />{gps === "wait" ? t("gpsWaiting") : t("useGpsPhone")}</button>
+            <button type="button" className="h-gps" onClick={() => startGps(true)} disabled={gps === "wait"}><Icon name="gps" size={24} />{gps === "wait" ? t("gpsWaiting") : t("useGpsPhone")}</button>
             <p className="h-detected" aria-live="polite">
               <Icon name="pin" size={16} />
               {fix ? t(fix.source === "gps" ? "detectedAt" : "manualAt", { p: coordinates(fix, lang) }) : t("notDetected")}
@@ -221,13 +265,13 @@ export function Plan() {
             <legend className="h-sr">{t("nearTpi", { r: radius })}</legend>
             <h2 aria-hidden><Icon name="port" />{t("nearTpi", { r: radius })}</h2>
             {fix && !near.length && ranked.length > 0 && <p className="h-warn">{t("noTpiInRadius", { r: radius })}</p>}
-            {listed.map((p) => (
+            {!fix && <p className="h-hint" role="status">{t(gps === "wait" ? "gpsWaiting" : "tpiNeedGps")}</p>}
+            {fix && listed.map((p) => (
               <label key={p.id} className={choice?.kind === "port" && choice.id === p.id ? "on" : ""}>
                 <input type="radio" name="tpi" checked={choice?.kind === "port" && choice.id === p.id} onChange={() => search({ kind: "port", id: p.id })} />
-                <b>{portName(p)}</b>{p.km !== null && <span>• {kilometres(p.km, lang)}</span>}
+                <b>{portName(p)}</b>{p.km !== null && <span aria-live="polite">• {kilometres(p.km, lang)}</span>}
               </label>
             ))}
-            {!fix && listed.length > 0 && <p className="h-hint">{t("tpiNeedGps")}</p>}
             {loadError && (
               <div className="h-warn">{t("noteApi")} <button type="button" onClick={() => setAttempt((a) => a + 1)}>{t("retry")}</button></div>
             )}
@@ -254,7 +298,6 @@ export function Plan() {
                   ))}
                 </div>
               </fieldset>
-              <label>{t("departAt")}<input type="datetime-local" required value={depart} onChange={(e) => update({ depart: e.target.value })} /></label>
               <div className="h-three">
                 <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => update({ hours: +e.target.value })} /></label>
                 <label>{t("radiusLabel")}<input type="number" min={5} max={500} step={5} defaultValue={radius}
@@ -283,7 +326,8 @@ export function Plan() {
         </div>
 
         <div className="h-col">
-          <div className="h-card h-zones" aria-busy={busy}>
+          {!choice && <p className="h-box h-wait">{t(fix ? "pickTpi" : "waitGpsFirst")}</p>}
+          {choice && <div className="h-card h-zones" aria-busy={busy}>
             <h2><Icon name="fish" />{t(choice?.kind === "custom" ? "zonesTitleCustom" : "zonesTitle")}</h2>
             <div className="h-mapbox">
               {center && (
@@ -297,7 +341,6 @@ export function Plan() {
               )}
             </div>
 
-            {!busy && !choice && <p className="h-box">{t("pickTpi")}</p>}
             {!busy && error && (
               <div className="h-box bad" role="alert">
                 <Icon name={error === "offline" ? "wifioff" : "warn"} />
@@ -332,9 +375,9 @@ export function Plan() {
               </div>
             )}
             {changed && !busy && <button type="button" className="h-again" onClick={() => choice && search(choice)}>{t("changedAgain")}<Icon name="sync" /></button>}
-          </div>
+          </div>}
 
-          {answer && pack && <Result pack={pack} outcome={answer.outcome} request={answer.request} hideMap />}
+          {answer && pack && <Result pack={pack} outcome={answer.outcome} request={asked ?? answer.request} hideMap />}
         </div>
       </div>
     </section>

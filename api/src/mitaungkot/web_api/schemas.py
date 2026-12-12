@@ -35,6 +35,9 @@ class AdviceRequest(BaseModel):
     gears: list[str] | None = None
     species: list[str] | None = None
     depart_time: datetime | None = None
+    depart_candidates: list[datetime] | None = Field(
+        default=None, max_length=8, description="Let the engine pick the departure time: the best of these by zones, waves and wind."
+    )
     fishing_hours: float = Field(default=4.0, ge=0, le=24)
     radius_km: float = Field(default=100.0, ge=5, le=500, description="Only zones within this distance of the origin are considered.")
     stops: int = Field(default=1, ge=1, le=5, description="How many fishing zones to visit in one trip.")

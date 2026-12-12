@@ -376,3 +376,17 @@ nav.tabbar a.active { background: #67e7d7; color: #042f52; }
   .h-pin-text, .h-badge-text { font-size: 21px; }
 }
 @media (min-width: 900px) { .app.at-home { background: none; } }
+
+/* ---------- home: when are you heading out ---------- */
+.h-when { display: grid; gap: 8px; }
+.h-when > h2 { margin: 0; color: #fff; font-size: 1.3rem; }
+.h-when h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; color: var(--navy); font-size: 1.02rem; }
+.h-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.h-days button { min-height: 48px; border: 0; border-radius: 12px; background: #e6f5fa; color: var(--navy); font-weight: 700; font-size: .92rem; cursor: pointer; }
+.h-days button.on { background: var(--navy); color: #fff; }
+.h-date { width: 100%; margin-top: 8px; }
+.h-time { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0; color: var(--navy); }
+.h-time span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.h-time select { width: auto; border: 0; background-color: transparent; font-weight: 700; color: var(--navy); }
+.h-when .h-hint { margin: 8px 0 0; }
+.h-wait { background: #fff; color: var(--navy); border-radius: 18px; }

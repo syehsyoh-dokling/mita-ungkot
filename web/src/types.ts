@@ -49,6 +49,7 @@ export interface Answer {
   gear: string[]; distance_one_way_nm: number | null; fuel_required_l: number | null; steps: string[]; reasons: string[]; caveats: string[];
 }
 export interface Outcome {
+  departure_choice?: { chosen: string; considered: number; safe_zone: boolean };
   status: "answered" | "refused"; answer: Answer | null; refusal: { message: string; reasons: string[] } | null;
   evidence: Evidence; attempts: { attempt: number; failures: { check: string; message: string }[] }[];
   model: string; warnings: { text: string; issuer: string; severity: string }[]; pack: string;
@@ -56,7 +57,7 @@ export interface Outcome {
 }
 export interface TraceStep { step: string; phase: "reason" | "connect" | "act" | "prove"; tool: string; status: string; ms: number; detail: string }
 export interface AdviceBody {
-  origin: Position; vessel: string; gears?: string[]; species?: string[]; depart_time?: string; fishing_hours: number; radius_km?: number; stops?: number; pack?: string; lang: Lang;
+  origin: Position; vessel: string; gears?: string[]; species?: string[]; depart_time?: string; depart_candidates?: string[]; fishing_hours: number; radius_km?: number; stops?: number; pack?: string; lang: Lang;
 }
 export type Role = "root" | "superadmin" | "enduser";
 export interface User { id: string; email: string; name: string; role: Role; country: string | null }

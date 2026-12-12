@@ -183,6 +183,17 @@ def test_package_leaves_out_a_base_map_the_device_already_has(client, advice_bod
     assert wrong["reused"]["basemap"] is False and wrong["basemap"] is not None
 
 
+def test_engine_picks_the_departure_time_among_candidates(client, advice_body):
+    times = ["2026-12-13T21:00:00Z", "2026-12-14T00:00:00Z", "2026-12-14T06:00:00Z"]
+    body = {k: v for k, v in advice_body.items() if k != "depart_time"} | {"depart_candidates": times}
+    r = client.post(f"{API}/advice", json=body).json()
+    pick = r["departure_choice"]
+    assert pick["considered"] == 3
+    assert r["evidence"]["depart_time"][:16] == pick["chosen"][:16]
+    assert pick["chosen"][:16] in {t[:16] for t in times}
+    assert client.post(f"{API}/advice", json=body | {"depart_candidates": times * 3}).status_code == 422
+
+
 def test_advice_accepts_radius_and_stops(client, advice_body):
     r = client.post(f"{API}/advice", json={**advice_body, "radius_km": 60, "stops": 2}).json()
     ev = r["evidence"]
