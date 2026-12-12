@@ -1,0 +1,65 @@
+{
+ "date": "2026-12-12",
+ "key_configured": true,
+ "smoke": {
+  "exit": 0,
+  "stdout": "mitaungkot-sandbox-ok\nPython 3.9.25",
+  "provider": "ec2",
+  "sandbox": "sbx_01a26878-74b8-720a-8c92-fc4ef94d0b88"
+ },
+ "answer": "answered",
+ "trace": [
+  {
+   "step": "data_freshness",
+   "phase": "reason",
+   "status": "ok",
+   "detail": "layers: {'sst': 'fresh', 'chlorophyll': 'fresh'}"
+  },
+  {
+   "step": "official_warnings",
+   "phase": "reason",
+   "status": "ok",
+   "detail": "none active"
+  },
+  {
+   "step": "engine_evidence",
+   "phase": "reason",
+   "status": "ok",
+   "detail": "18 candidate zones, recommended=cakalang-2"
+  },
+  {
+   "step": "cross_check",
+   "phase": "prove",
+   "status": "ok",
+   "detail": "{'agree': 35, 'disagree': 0, 'unavailable': 0}"
+  },
+  {
+   "step": "sandbox_verify",
+   "phase": "prove",
+   "status": "ok",
+   "detail": "10/10 agree in sbx_01a26878-aab6-7694-bbe6-6125d559c4d4"
+  },
+  {
+   "step": "wording_and_verification",
+   "phase": "act",
+   "status": "answered",
+   "detail": "1 attempt(s)"
+  }
+ ],
+ "verification": {
+  "status": "confirmed",
+  "counts": {
+   "agree": 45,
+   "disagree": 0,
+   "unavailable": 0
+  },
+  "sandbox": {
+   "status": "ran",
+   "sandbox_id": "sbx_01a26878-aab6-7694-bbe6-6125d559c4d4",
+   "provider": "ec2",
+   "stdout_sha": "ef7c95760ae56dc7",
+   "agree": 10,
+   "total": 10
+  }
+ }
+}

@@ -40,3 +40,5 @@ event's flow **Reason → Connect → Act → Prove**; every trace step in an an
 checks that a contradicting sandbox blocks a "go", that a missing key or registry outage leaves the answer
 unchanged, and that the sandbox is destroyed after a failed command. `evidence/live_wellknown.py` runs the real
 registry through the real pipeline (output in `evidence/2026-12-12/live-wellknown.json`).
+
+Live result (12 Dec 2026): a real sandbox on provider `ec2` re-derived 10 of 10 figures in agreement with the engine; combined with the two local engines 45 of 45 receipts agree (`evidence/live_sandcovery.py`, `evidence/2026-12-12/live-sandcovery.json`).
