@@ -128,7 +128,7 @@ def plan_mission(mission_id: str, session: SessionDep, user: UserDep, packs: Pac
 
     mission = _mission(session, user, mission_id)
     req = AdviceRequest.model_validate(mission.request)
-    mission.outcome = advise(session, packs.get(mission.pack), req, model, req.as_of or utcnow())
+    mission.outcome = advise(session, packs.get(mission.pack), req, model, req.as_of or utcnow(), source="mission", user=user)
     mission.package_sha256 = None
     log(session, "mission_plan", mission.name, user.id)
     return _out(mission)

@@ -30,6 +30,18 @@ def _pack(name: str | None = None) -> Pack:
     return _registry(str(settings.packs_dir), settings.default_pack).get(name)
 
 
+def _archive(request: dict[str, Any], body: dict[str, Any]) -> None:
+    from . import archive
+    from .db import session_scope
+
+    session = session_scope()
+    try:
+        if archive.record(session, source="mcp", request=request, outcome=body):
+            session.commit()
+    finally:
+        session.close()
+
+
 @mcp.tool()
 def plan_trip(
     lat: float,
@@ -49,6 +61,7 @@ def plan_trip(
     if species:
         request["species"] = species
     body = orchestrate(request, _pack(pack), template_model, lang=lang)
+    _archive(request, body)
     body["evidence"] = {k: v for k, v in body["evidence"].items() if k != "candidates"} | {
         "candidates": [{k: v for k, v in c.items() if k != "sky"} for c in body["evidence"]["candidates"]]
     }

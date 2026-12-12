@@ -1,0 +1,59 @@
+# Public API, MCP and archive
+
+Base URL: `https://mitaungkot.muwahid.org` (served from a BoxLite Cloud box behind a Cloudflare Worker; the box sleeps
+when idle and wakes on the next request, so the first call after a quiet spell can take a few seconds).
+
+Interactive reference: `/docs` (OpenAPI), machine-readable: `/openapi.json`.
+
+## Calling the API as an outside party
+
+The mobile app is treated like any other external client: it only uses the endpoints below.
+
+| Caller | How | Limit |
+| --- | --- | --- |
+| Anonymous | nothing | 30 requests / minute / address |
+| Signed-in person | `Authorization: Bearer <token>` | 90 / minute |
+| Developer or app | `X-API-Key: mk_...` | set per key (default 120 / minute) |
+
+Responses carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`; over the limit you get `429` with `Retry-After`.
+CORS is open (`*`) because credentials travel in headers, never cookies.
+
+```
+curl -X POST https://mitaungkot.muwahid.org/api/v1/advice \
+  -H "X-API-Key: mk_..." -H "content-type: application/json" \
+  -d '{"origin":{"lat":5.578,"lon":95.323},"vessel":"perahu_5gt","lang":"en"}'
+```
+
+Public endpoints: `GET /api/v1/health`, `/packs`, `/packs/{name}/reference`, `POST /advice`, `/evidence`, `/route`.
+Every `advice` response includes `archive_id`, the id of the stored record.
+
+### Keys
+
+Keys are issued by the root account only: `POST /api/v1/admin/api-keys {"name": "...", "rate_per_min": 120}`. The full key is
+shown once; only its SHA-256 hash is stored. `GET /admin/api-keys` lists prefix, calls and last use;
+`DELETE /admin/api-keys/{id}` revokes.
+
+## MCP
+
+Remote MCP (streamable HTTP) at `https://mitaungkot.muwahid.org/mcp` with the same tools as the local `mita-mcp`
+(`plan_trip`, `data_freshness`, `route_between`, `distance_and_bearing`, ...).
+
+```
+claude mcp add --transport http mita-ungkot https://mitaungkot.muwahid.org/mcp
+```
+
+Checked against the live URL (initialize, tools/list, tools/call `plan_trip`); MCP answers are archived with source `mcp`.
+
+## History, context and the archive
+
+Every advice answer (web, API key, MCP, saved-mission replan) is archived with: the request (position rounded to about
+100 m), the decision, the verification status and receipt counts, the age and status of each data layer, a SHA-256 of
+the evidence, and the full outcome (compressed) so any answer can be re-opened and re-checked.
+
+* A person: `GET /history`, `GET /history/{id}` (full outcome), `POST /history/{id}/context` and
+  `POST /history/mission/{mission_id}/context` (a note and tags: what they knew that the data did not), `DELETE /history/context/{note_id}`.
+  Only the owner can read their entries.
+* Administrators: `GET /admin/archive/stats?days=30` (by source, decision, zone, verification, stale layers, per day),
+  `GET /admin/archive`, `GET /admin/archive/export.jsonl[?full=true]` for analysis offline. A superadmin sees only their country.
+
+The archive lives in the box's SQLite file on its persistent disk, so it survives idle stops and redeploys.

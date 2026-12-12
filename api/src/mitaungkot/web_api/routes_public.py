@@ -14,6 +14,7 @@ from ..engine.pack import PackError
 from ..engine.route import NoRouteError, RouteGrid, plan_route
 from ..engine.sky import sky
 from .deps import ModelDep, PacksDep, SessionDep, current_user_optional, utcnow
+from .metering import CallerDep
 from .schemas import AdviceRequest, RouteRequest
 from .service import advise
 
@@ -69,14 +70,16 @@ def advice(
     packs: PacksDep,
     model: ModelDep,
     user: Annotated[User | None, Depends(current_user_optional)],
+    who: CallerDep,
 ) -> dict[str, Any]:
     """Verified go/no-go advice: engine evidence, a model-worded answer, harness verification."""
     now = body.as_of or utcnow()
-    return advise(session, packs.get(body.pack), body, model, now)
+    source = "api" if who.kind == "api_key" else "web"
+    return advise(session, packs.get(body.pack), body, model, now, source=source, user=user, api_key_id=who.key_id)
 
 
 @router.post("/evidence")
-def evidence(body: AdviceRequest, session: SessionDep, packs: PacksDep) -> dict[str, Any]:
+def evidence(body: AdviceRequest, session: SessionDep, packs: PacksDep, _who: CallerDep) -> dict[str, Any]:
     """Engine evidence only (no wording step): what the numbers say."""
     from ..marine.service import active_warnings
 
@@ -86,7 +89,7 @@ def evidence(body: AdviceRequest, session: SessionDep, packs: PacksDep) -> dict[
 
 
 @router.post("/route")
-def route(body: RouteRequest, packs: PacksDep) -> dict[str, Any]:
+def route(body: RouteRequest, packs: PacksDep, _who: CallerDep) -> dict[str, Any]:
     pack = packs.get(body.pack)
     if not (pack.contains(body.start.lat, body.start.lon) and pack.contains(body.goal.lat, body.goal.lon)):
         raise HTTPException(422, "both points must lie inside the pack region")

@@ -21,13 +21,7 @@ class Settings(BaseSettings):
     ephemeris_dir: Path = REPO_ROOT / "data" / "ephemeris"
     secret_key: str = "dev-only-change-me-dev-only-change-me"
     token_ttl_hours: int = 24 * 7
-    # the last two are the origins of the Android app's WebView (Capacitor)
-    cors_origins: list[str] = [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "https://localhost",
-        "capacitor://localhost",
-    ]
+    cors_origins: list[str] = ["*"]  # public API: credentials are headers, not cookies, so any origin may call it
     web_dist: Path = REPO_ROOT / "web" / "dist"
 
     # Optional OpenAI-compatible model that words the verified answer (never decides it).
@@ -49,7 +43,7 @@ class Settings(BaseSettings):
     sandcovery_api_key: str = Field("", validation_alias=AliasChoices("SANDCOVERY_API_KEY", "MITA_SANDCOVERY_API_KEY"))
     sandcovery_base_url: str = "https://www.sandcovery.com/api/v1"
     sandbox_verify: bool = False  # run the third, sandboxed cross-check on every trip question
-    public_base_url: str = "https://mita.muwahid.org"
+    public_base_url: str = "https://mitaungkot.muwahid.org"
 
     @property
     def llm_enabled(self) -> bool:

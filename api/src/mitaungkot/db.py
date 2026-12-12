@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, create_engine, event
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, LargeBinary, String, create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
@@ -182,3 +182,59 @@ def session_scope() -> Session:
 
 def log(session: Session, action: str, detail: str = "", user_id: str | None = None) -> None:
     session.add(Activity(action=action, detail=detail[:300], user_id=user_id))
+
+
+class ApiKey(Base):
+    """A key issued by the root account to an outside developer or app. Only a hash is stored."""
+
+    __tablename__ = "api_keys"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: _id("key"))
+    name: Mapped[str] = mapped_column(String(80))
+    prefix: Mapped[str] = mapped_column(String(12))  # shown in lists so a key can be recognised, never enough to use it
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    rate_per_min: Mapped[int] = mapped_column(Integer, default=120)
+    created_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    calls: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class AdviceArchive(Base):
+    """Every trip question and its verified outcome, kept as an archive and as a corpus for analysis.
+
+    The compact columns answer most questions; ``outcome_gz`` holds the full outcome (evidence, receipts, trace)
+    so any answer can be re-examined later.
+    """
+
+    __tablename__ = "advice_archive"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: _id("adv"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    source: Mapped[str] = mapped_column(String(12), index=True)  # web, api, mcp, mission
+    user_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True, index=True)
+    api_key_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    pack: Mapped[str] = mapped_column(String(64), index=True)
+    request: Mapped[dict[str, Any]] = mapped_column(JSON)  # origin rounded to ~100 m
+    status: Mapped[str] = mapped_column(String(12), index=True)  # answered / refused
+    decision: Mapped[str | None] = mapped_column(String(8), nullable=True, index=True)  # go / no_go
+    zone_id: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    model: Mapped[str] = mapped_column(String(24))
+    confidence: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    verification: Mapped[dict[str, Any]] = mapped_column(JSON)  # status and receipt counts
+    data_state: Mapped[dict[str, Any]] = mapped_column(JSON)  # age and status of each data layer at the time
+    evidence_sha256: Mapped[str] = mapped_column(String(64))
+    outcome_gz: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class ContextNote(Base):
+    """What the person knew that the data did not: a note and tags attached to an archived answer or a mission."""
+
+    __tablename__ = "context_notes"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: _id("ctx"))
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    advice_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    mission_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    text: Mapped[str] = mapped_column(String(2000))
+    tags: Mapped[list[str]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)

@@ -9,7 +9,9 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from .. import archive
 from ..config import get_settings
+from ..db import User
 from ..engine.pack import Pack
 from ..harness.models import Model
 from ..integrations import from_settings
@@ -24,6 +26,10 @@ def advise(
     req: AdviceRequest,
     model: Model,
     now: datetime,
+    *,
+    source: str = "web",
+    user: User | None = None,
+    api_key_id: str | None = None,
 ) -> dict[str, Any]:
     """Run the verified loop. If a configured LLM cannot pass verification, fall back to the template.
 
@@ -31,7 +37,10 @@ def advise(
     """
     warnings = active_warnings(session, pack.id, now) if session is not None else []
     wellknown, sandbox = from_settings(get_settings())  # both None unless the operator switched them on
-    return orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox)
+    body = orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox)
+    if session is not None:
+        body["archive_id"] = archive.record(session, source=source, request=req.engine_request(), outcome=body, user=user, api_key_id=api_key_id) or None
+    return body
 
 
 def canonical_sha256(payload: Any) -> str:
