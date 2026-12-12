@@ -85,6 +85,7 @@ export function Welcome({ onSeen }: { onSeen: () => void }) {
         </div>
         <button className="primary teal wide" onClick={() => start("/account")}>{t("startUsing")} <Icon name="arrow" /></button>
         <button className="btn-light-link" onClick={() => start("/")}>{t("exploreDemo")}</button>
+        <p className="tagline">{t("welcomeTag")}</p>
       </div>
     </div>
   );

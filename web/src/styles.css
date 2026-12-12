@@ -185,3 +185,5 @@ table { display: block; overflow-x: auto; max-width: 100%; }
   .welcome .scene { max-height: 380px; }
   .welcome h1 { font-size: 2.4rem; }
 }
+
+.welcome .tagline { margin-top: 6px; font-weight: 700; color: #36e0d2; font-size: .95rem; }
