@@ -30,16 +30,18 @@ export function Result({ outcome, request, places, visit, radiusKm, onOtherTime,
   const ev = outcome.evidence;
   const ans = outcome.answer;
   const rec = ev.candidates.find((c) => c.id === ev.recommended_id);
-  const kind = outcome.status === "refused" ? "refused" : ans?.decision === "go" ? "go" : "nogo";
   const causes = blockerCodes(outcome);
+  // missing data is not bad weather: say it could not be judged instead of telling them to postpone
+  const noData = !ev.candidates.length && causes.some((c) => ["region_too_small", "layer_missing", "data_stale", "origin_outside_region"].includes(c));
+  const kind = outcome.status === "refused" ? "refused" : ans?.decision === "go" ? "go" : noData ? "refused" : "nogo";
   const { steps, caveats } = wording(outcome, request.lang, lang, t);
   const n = (v: number) => num(v, lang);
 
   const reason = kind === "go" ? t("goReason") : causes.length ? code(t, "why", causes[0]) : t(kind === "refused" ? "refusedReason" : "sumOther");
   const summary = kind === "go"
     ? rec?.fuel ? t("sumGo", { fish: fishList(rec.species, t, ev.species_names), nm: n(rec.fuel.distance_one_way_nm) }) : ""
+    : noData ? t("sumData")
     : kind === "refused" ? t("sumRefused")
-    : !ev.candidates.length && causes.some((c) => c === "data_stale" || c === "layer_missing") ? t("sumData")
     : !places ? t("sumNone", { r: radiusKm })
     : t(causes[0] === "unsafe_weather" || causes[0] === "official_warning" ? "sumSea" : causes[0] === "out_of_fuel_range" ? "sumFuel" : causes[0] === "forecast_not_covering" ? "sumForecast" : "sumOther");
 

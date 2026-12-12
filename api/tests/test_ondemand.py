@@ -25,6 +25,13 @@ def test_nearest_sea_from_the_harbour_is_close():
     assert launch and launch["km"] < 20 and pack.contains(launch["lat"], launch["lon"])
 
 
+def test_a_point_near_the_edge_of_a_pack_is_not_served_by_it():
+    pack = Pack(get_settings().packs_dir / "id-aceh")
+    west, south, east, north = pack.region["bbox"]
+    assert ondemand.serves(pack, LAMPULO["lat"], LAMPULO["lon"])
+    assert not ondemand.serves(pack, north - 0.3, (west + east) / 2)
+
+
 def test_route_answers_ready_inside_a_pack_and_refuses_far_away(client):
     ready = client.post(f"{API}/regions/at", json=LAMPULO).json()
     assert ready["status"] == "ready" and ready["pack"] == "id-aceh" and ready["launch"]["km"] < 20

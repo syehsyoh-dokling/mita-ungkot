@@ -81,11 +81,15 @@ def region_at(body: Position, packs: PacksDep) -> dict[str, Any]:
     """
     names = packs.names()
     inside = [n for n in names if packs.get(n).contains(body.lat, body.lon)]
-    if inside:
-        found = next((n for n in inside if not n.startswith(ondemand.PREFIX)), inside[0])
+    inside.sort(key=lambda n: n.startswith(ondemand.PREFIX))  # installed regions first
+    found = next((n for n in inside if ondemand.serves(packs.get(n), body.lat, body.lon)), None)
+    if found:
         result: dict[str, Any] = {"status": "ready", "pack": found}
     else:
+        # nothing reaches far enough around this point: fetch data centred on it
         result = ondemand.ensure(body.lat, body.lon, packs.reload)
+        if result["status"] == "unavailable" and inside:
+            result = {"status": "ready", "pack": inside[0]}
     if result["status"] == "ready":
         pack = packs.get(result["pack"])
         ondemand.refresh_if_stale(pack.id, packs.reload)

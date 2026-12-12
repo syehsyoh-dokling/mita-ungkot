@@ -33,6 +33,8 @@ MAX_AUTO_PACKS = 30
 MAX_BUILDS_PER_DAY = 12
 RETRY_AFTER_SEC = 600
 MIN_SEA_DEPTH_M = 5
+EDGE_MARGIN_DEG = 1.0  # more than the default 100 km radius
+HOME_PORT_KM = 25
 STALE_AFTER_SEC = 6 * 3600
 ACTIVE_FOR_SEC = 24 * 3600
 
@@ -53,6 +55,16 @@ def region_for(lat: float, lon: float) -> Region:
     west = max(-180, min(180 - BOX_DEG, math.floor(lon - BOX_DEG / 2 + 0.5)))
     name = f"{abs(lat):.0f}°{'N' if lat >= 0 else 'S'} {abs(lon):.0f}°{'E' if lon >= 0 else 'W'}"
     return Region(f"{PREFIX}{south}_{west}", f"Waters around {name}", (west, south, west + BOX_DEG, south + BOX_DEG), "UTC", ())
+
+
+def serves(pack: Pack, lat: float, lon: float) -> bool:
+    """Whether an installed pack covers the surroundings of a point, not merely the point itself."""
+    if not pack.contains(lat, lon):
+        return False
+    west, south, east, north = pack.region["bbox"]
+    if min(lat - south, north - lat, lon - west, east - lon) >= EDGE_MARGIN_DEG:
+        return True
+    return any(float(haversine_km(lat, lon, p["lat"], p["lon"])) <= HOME_PORT_KM for p in pack.region.get("ports", []))
 
 
 def nearest_sea(pack: Pack, lat: float, lon: float) -> dict[str, float] | None:

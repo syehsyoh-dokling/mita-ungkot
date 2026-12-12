@@ -6,8 +6,8 @@ export const contains = (pack: PackSummary, p: Position) => {
   return p.lat >= s && p.lat <= n && p.lon >= w && p.lon <= e;
 };
 
-export function regionFor(packs: PackSummary[], picked: string, fix: Position | null): PackSummary | null {
-  const chosen = packs.find((p) => p.id === picked);
+export function regionFor(packs: PackSummary[], picked: string, fix: Position | null, served?: string): PackSummary | null {
+  const chosen = packs.find((p) => p.id === picked) ?? packs.find((p) => p.id === served); // the server knows which data reaches around the phone
   if (chosen) return chosen;
   return (fix && packs.find((p) => contains(p, fix))) || packs.find((p) => p.id === "id-aceh") || packs[0] || null;
 }

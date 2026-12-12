@@ -87,7 +87,7 @@ export function Plan() {
   const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
   const [error, setError] = useState<unknown>(null);
   const { fix, choice, manual, region, vessel, species, day, date, time, hours, radius, stops } = form;
-  const pack = regionFor(packs, region, fix);
+  const pack = regionFor(packs, region, fix, here?.status === "ready" ? here.pack : undefined);
   const departDate = dateOf(day, date);
   const update = (patch: Partial<typeof memo>) => {
     Object.assign(memo, patch);
