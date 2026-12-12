@@ -14,7 +14,7 @@ interface Props {
 
 type Ring = number[][];
 
-function rings(geo: GeoJSON | null): Ring[] {
+export function rings(geo: GeoJSON | null): Ring[] {
   const out: Ring[] = [];
   for (const f of geo?.features ?? []) {
     const { type, coordinates } = f.geometry as { type: string; coordinates: Ring[] | Ring[][] };

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import { api, type Reference } from "../api";
-import { Icon, IconTile } from "../brand";
-import { ErrorNote } from "../components";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api, ApiError, type Reference } from "../api";
+import { Icon } from "../brand";
+import { haversineKm } from "../geo";
+import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
 import { useSession } from "../state";
-import type { AdviceBody, PackSummary, Position } from "../types";
+import type { AdviceBody, GeoJSON, Lang, Outcome, PackSummary, Port, Position } from "../types";
 import { Result } from "./Result";
 
 const defaultDeparture = () => {
@@ -13,121 +15,327 @@ const defaultDeparture = () => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
+type Choice = { kind: "port"; id: string } | { kind: "custom"; lat: number; lon: number };
+type Fix = Position & { source: "gps" | "manual" };
+
+/** The trip form survives a visit to another tab. */
+const memo = {
+  fix: null as Fix | null,
+  choice: null as Choice | null,
+  manual: { lat: "", lon: "" },
+  vessel: "perahu_5gt",
+  species: [] as string[],
+  depart: defaultDeparture(),
+  hours: 4,
+  radius: 100,
+  stops: 1,
+};
+
+/* One request per question: asking the same thing again while it runs joins it, and only the latest answer is shown. */
+const flights = new Map<string, Promise<Outcome>>();
+let latest = 0;
+let pending: AdviceBody | null = null;
+
+function ask(body: AdviceBody): Promise<Outcome> {
+  const key = JSON.stringify(body);
+  let flight = flights.get(key);
+  if (!flight) {
+    flight = api.advice(body);
+    flights.set(key, flight);
+    const done = () => void flights.delete(key);
+    flight.then(done, done);
+  }
+  return flight;
+}
+
+function coordinates(p: Position, lang: Lang) {
+  const number = (v: number) => Math.abs(v).toLocaleString(lang === "id" ? "id-ID" : "en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const [north, south, east, west] = lang === "id" ? ["LU", "LS", "BT", "BB"] : ["N", "S", "E", "W"];
+  return `${number(p.lat)}° ${p.lat >= 0 ? north : south}, ${number(p.lon)}° ${p.lon >= 0 ? east : west}`;
+}
+
+const kilometres = (km: number, lang: Lang) => `${km.toLocaleString(lang === "id" ? "id-ID" : "en-US", { maximumFractionDigits: km < 10 ? 1 : 0 })} km`;
+const portName = (p: Port) => p.name.split(",")[0];
+
+/** Zones of several species can sit on the same water: show each place once. */
+function pinsFrom(outcome: Outcome, label: (n: number) => string): Pin[] {
+  const ev = outcome.evidence;
+  const open = outcome.status === "answered" && outcome.answer?.decision === "go";
+  const ranked = [...ev.candidates].sort((a, b) =>
+    Number(b.id === ev.recommended_id) - Number(a.id === ev.recommended_id) || Number(b.feasible) - Number(a.feasible) || b.habitat_score - a.habitat_score);
+  const places: typeof ranked = [];
+  for (const c of ranked) if (!places.some((p) => haversineKm(p.lat, p.lon, c.lat, c.lon) < 3)) places.push(c);
+  let n = 0;
+  return places.map((c) => {
+    const ok = open && c.feasible;
+    const fish = c.species.map((s) => ev.species_names[s] ?? s).join(", ");
+    if (ok) n++;
+    return { lat: c.lat, lon: c.lon, ok, main: ok && c.id === ev.recommended_id, n: ok ? n : undefined, label: ok ? label(n) : "", title: `${ok ? label(n) + ": " : ""}${fish}` };
+  });
+}
+
 export function Plan() {
   const { t, lang } = useI18n();
   const { last, setLast, online } = useSession();
   const [pack, setPack] = useState<PackSummary | null>(null);
   const [ref, setRef] = useState<Reference | null>(null);
-  const [pos, setPos] = useState<Position>({ lat: 5.578, lon: 95.323 });
-  const [vessel, setVessel] = useState("perahu_5gt");
-  const [species, setSpecies] = useState<string[]>([]);
-  const [depart, setDepart] = useState(defaultDeparture);
-  const [hours, setHours] = useState(4);
-  const [radius, setRadius] = useState(100);
-  const [stops, setStops] = useState(1);
-  const [busy, setBusy] = useState(false);
+  const [land, setLand] = useState<GeoJSON | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [form, setForm] = useState({ ...memo });
+  const [busy, setBusy] = useState(pending !== null);
   const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
   const [error, setError] = useState<string | null>(null);
+  const { fix, choice, manual, vessel, species, depart, hours, radius, stops } = form;
+  const update = (patch: Partial<typeof memo>) => {
+    Object.assign(memo, patch);
+    setForm((f) => ({ ...f, ...patch }));
+  };
 
   useEffect(() => {
-    api.packs().then((p) => setPack(p[0] ?? null)).catch(() => setError(t("noteApi")));
-  }, [t]);
+    setLoadError(false);
+    api.packs()
+      .then(async (packs) => {
+        const first = packs[0] ?? null;
+        setPack(first);
+        if (first) setRef(await api.reference(first.id));
+      })
+      .catch(() => setLoadError(true));
+  }, [attempt]);
   useEffect(() => {
-    if (pack) api.reference(pack.id).then(setRef).catch(() => undefined);
+    if (pack) api.basemap(pack.id).then(setLand).catch(() => undefined);
   }, [pack]);
 
-  const outside = useMemo(() => {
-    if (!pack) return false;
+  const run = useCallback((body: AdviceBody) => {
+    const seq = ++latest;
+    pending = body;
+    setBusy(true);
+    setError(null);
+    setLast(null);
+    ask(body).then(
+      (outcome) => {
+        if (seq !== latest) return;
+        pending = null;
+        setBusy(false);
+        setLast({ outcome, request: body });
+      },
+      (err) => {
+        if (seq !== latest) return;
+        pending = null;
+        setBusy(false);
+        setError(err instanceof ApiError && err.status === 0 ? "offline" : err instanceof Error ? err.message : String(err));
+      },
+    );
+  }, [setLast]);
+  useEffect(() => {
+    if (pending) run(pending); // came back while the answer was still on its way
+  }, [run]);
+
+  const ports = ref?.ports ?? pack?.ports ?? [];
+  const ranked = ports
+    .map((p) => ({ ...p, km: fix ? haversineKm(fix.lat, fix.lon, p.lat, p.lon) : null }))
+    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
+  const near = ranked.filter((p) => p.km === null || p.km <= radius);
+  const listed = near.length ? near : ranked.slice(0, 1);
+
+  const inside = (p: Position) => {
+    if (!pack) return true;
     const [w, s, e, n] = pack.bbox;
-    return pos.lat < s || pos.lat > n || pos.lon < w || pos.lon > e;
-  }, [pack, pos]);
+    return p.lat >= s && p.lat <= n && p.lon >= w && p.lon <= e;
+  };
+  const originOf = (c: Choice | null): Position | null => {
+    if (!c) return null;
+    if (c.kind === "custom") return { lat: c.lat, lon: c.lon };
+    const port = ports.find((p) => p.id === c.id);
+    return port ? { lat: port.lat, lon: port.lon } : null;
+  };
+  const bodyFor = (c: Choice | null): AdviceBody | null => {
+    const origin = originOf(c);
+    return origin && {
+      origin, vessel, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
+      depart_time: new Date(depart).toISOString(), pack: pack?.id,
+    };
+  };
+  const search = (c: Choice) => {
+    update({ choice: c });
+    const body = bodyFor(c);
+    if (body && !(busy && JSON.stringify(body) === JSON.stringify(pending))) run(body);
+  };
 
   const useGps = () => {
+    if (!("geolocation" in navigator)) { setGps("denied"); return; }
     setGps("wait");
     navigator.geolocation.getCurrentPosition(
-      (p) => { setPos({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) }); setGps("idle"); },
+      (p) => {
+        const here = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) };
+        update({ fix: { ...here, source: "gps" }, manual: { lat: String(here.lat), lon: String(here.lon) } });
+        setGps("idle");
+      },
       () => setGps("denied"),
       { enableHighAccuracy: true, timeout: 15_000 },
     );
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    const body: AdviceBody = {
-      origin: pos, vessel, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
-      depart_time: new Date(depart).toISOString(), pack: pack?.id,
-    };
-    try {
-      setLast({ outcome: await api.advice(body), request: body });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const typed = manual.lat.trim() !== "" && manual.lon.trim() !== "" && Math.abs(+manual.lat) <= 90 && Math.abs(+manual.lon) <= 180
+    ? { lat: +manual.lat, lon: +manual.lon } : null;
 
-  const toggle = (id: string) => setSpecies((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  // the answer on screen belongs to the current choice; settings may have moved on since
+  const origin = originOf(choice);
+  const answer = last && origin && last.request.origin.lat === origin.lat && last.request.origin.lon === origin.lon ? last : null;
+  const current = bodyFor(choice);
+  const changed = !!answer && !!current && JSON.stringify({ ...current, lang: answer.request.lang }) !== JSON.stringify(answer.request);
+  const shownRadius = answer?.request.radius_km ?? radius;
+  const pins = answer ? pinsFrom(answer.outcome, (n) => t("fishPoint", { n })) : [];
+  const found = pins.filter((p) => p.ok).length;
+  const refused = answer?.outcome.status === "refused";
+  const center = origin ?? (listed[0] ? { lat: listed[0].lat, lon: listed[0].lon } : null);
+  const chosenPort = choice?.kind === "custom" ? null : ports.find((p) => p.id === choice?.id) ?? listed[0];
+  const vesselName = ref?.vessels.find((v) => v.id === vessel)?.name_id;
+  const toggle = (id: string) => update({ species: species.includes(id) ? species.filter((s) => s !== id) : [...species, id] });
 
   return (
-    <section className="screen">
-      <div className="screen-head">
-        <IconTile name="fish" tone="navy" />
-        <div><h2>{t("homeTitle")}</h2><p className="lead">{t("homeLead")}</p></div>
-      </div>
-      <div className="grid-2">
-        <form className="card" onSubmit={submit}>
-          <h3><Icon name="pin" size={18} /> {t("position")}</h3>
-          <div className="row">
-            <label>{t("lat")}<input type="number" step="0.0001" value={pos.lat} min={-90} max={90} onChange={(e) => setPos({ ...pos, lat: +e.target.value })} /></label>
-            <label>{t("lon")}<input type="number" step="0.0001" value={pos.lon} min={-180} max={180} onChange={(e) => setPos({ ...pos, lon: +e.target.value })} /></label>
-          </div>
-          <div className="chips">
-            <button type="button" className="chip pick" onClick={useGps} disabled={gps === "wait"}><Icon name="gps" size={16} /> {gps === "wait" ? t("gpsWaiting") : t("useGps")}</button>
-            {ref?.ports.map((p) => (
-              <button key={p.id} type="button" className="chip pick" onClick={() => setPos({ lat: p.lat, lon: p.lon })}>{p.name.split(",")[0]}</button>
-            ))}
-          </div>
-          {gps === "denied" && <p className="error">{t("gpsDenied")}</p>}
-          {outside && <p className="error">{pack?.name}</p>}
+    <section className="home">
+      <header className="h-hero">
+        <span className="h-fish"><svg viewBox="0 0 48 48" aria-hidden><path d="M6 24c8-13 22-13 29-3l8-7v20l-8-7c-7 10-21 10-29-3z" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinejoin="round" /><circle cx="15" cy="22" r="2.4" fill="currentColor" /></svg></span>
+        <div>
+          <h1>{t("homeTitleA")} <em>{t("homeTitleB")}</em></h1>
+          <p>{t("homeSub", { r: radius })}</p>
+        </div>
+        <img src="/home-lighthouse.webp" alt="" />
+      </header>
 
-          <label>{t("vessel")}
-            <div className="field"><Icon name="boat" />
-              <select value={vessel} onChange={(e) => setVessel(e.target.value)}>
-                {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{v.name_id} · {v.tank_l} L</option>)}
-              </select>
-            </div>
-          </label>
-          <fieldset><legend>{t("species")}</legend>
-            <div className="chips">
-              {(ref?.species ?? []).map((s) => (
-                <button key={s.id} type="button" className={`chip pick ${species.includes(s.id) ? "on" : ""}`} aria-pressed={species.includes(s.id)} onClick={() => toggle(s.id)}>
-                  {lang === "id" ? s.name_id.split(" (")[0] : s.name_en}
-                </button>
-              ))}
-            </div>
+      <div className="h-grid">
+        <div className="h-col">
+          <div className="h-card h-where">
+            <h2><Icon name="pin" />{t("yourLocation")}</h2>
+            <button type="button" className="h-gps" onClick={useGps} disabled={gps === "wait"}><Icon name="gps" size={24} />{gps === "wait" ? t("gpsWaiting") : t("useGpsPhone")}</button>
+            <p className="h-detected" aria-live="polite">
+              <Icon name="pin" size={16} />
+              {fix ? t(fix.source === "gps" ? "detectedAt" : "manualAt", { p: coordinates(fix, lang) }) : t("notDetected")}
+            </p>
+            {gps === "denied" && <p className="h-warn" role="alert">{t("gpsDenied")}</p>}
+            {fix && !inside(fix) && pack && <p className="h-warn">{t("outsidePack", { name: pack.name })}</p>}
+          </div>
+
+          <fieldset className="h-card h-ports">
+            <legend className="h-sr">{t("nearTpi", { r: radius })}</legend>
+            <h2 aria-hidden><Icon name="port" />{t("nearTpi", { r: radius })}</h2>
+            {fix && !near.length && ranked.length > 0 && <p className="h-warn">{t("noTpiInRadius", { r: radius })}</p>}
+            {listed.map((p) => (
+              <label key={p.id} className={choice?.kind === "port" && choice.id === p.id ? "on" : ""}>
+                <input type="radio" name="tpi" checked={choice?.kind === "port" && choice.id === p.id} onChange={() => search({ kind: "port", id: p.id })} />
+                <b>{portName(p)}</b>{p.km !== null && <span>• {kilometres(p.km, lang)}</span>}
+              </label>
+            ))}
+            {!fix && listed.length > 0 && <p className="h-hint">{t("tpiNeedGps")}</p>}
+            {loadError && (
+              <div className="h-warn">{t("noteApi")} <button type="button" onClick={() => setAttempt((a) => a + 1)}>{t("retry")}</button></div>
+            )}
           </fieldset>
-          <div className="row">
-            <label>{t("departAt")}<input type="datetime-local" value={depart} onChange={(e) => setDepart(e.target.value)} /></label>
-            <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => setHours(+e.target.value)} /></label>
+
+          <details className="h-card h-settings">
+            <summary>
+              <Icon name="boat" />
+              <span><b>{t("tripSettings")}</b><small>{[vesselName, `${radius} km`, t("stopsShort", { n: stops })].filter(Boolean).join(" · ")}</small></span>
+              <Icon name="chevron" className="h-turn" />
+            </summary>
+            <form onSubmit={(e) => { e.preventDefault(); if (choice) search(choice); }}>
+              <label>{t("vessel")}
+                <select value={vessel} onChange={(e) => update({ vessel: e.target.value })}>
+                  {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{v.name_id} · {v.tank_l} L</option>)}
+                </select>
+              </label>
+              <fieldset><legend>{t("species")}</legend>
+                <div className="chips">
+                  {(ref?.species ?? []).map((s) => (
+                    <button key={s.id} type="button" className={`chip pick ${species.includes(s.id) ? "on" : ""}`} aria-pressed={species.includes(s.id)} onClick={() => toggle(s.id)}>
+                      {lang === "id" ? s.name_id.split(" (")[0] : s.name_en}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <label>{t("departAt")}<input type="datetime-local" required value={depart} onChange={(e) => update({ depart: e.target.value })} /></label>
+              <div className="h-three">
+                <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => update({ hours: +e.target.value })} /></label>
+                <label>{t("radiusLabel")}<input type="number" min={5} max={500} step={5} defaultValue={radius}
+                  onChange={(e) => { const km = +e.target.value; if (km >= 5 && km <= 500) update({ radius: km }); }}
+                  onBlur={(e) => { e.target.value = String(radius); }} /></label>
+                <label>{t("stopsLabel")}
+                  <select value={stops} onChange={(e) => update({ stops: +e.target.value })}>
+                    {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </label>
+              </div>
+              <p className="h-hint">{t("radiusHint")}</p>
+              <fieldset><legend>{t("manualTitle")}</legend>
+                <div className="h-two">
+                  <label>{t("lat")}<input type="number" step="any" min={-90} max={90} value={manual.lat} onChange={(e) => update({ manual: { ...manual, lat: e.target.value } })} /></label>
+                  <label>{t("lon")}<input type="number" step="any" min={-180} max={180} value={manual.lon} onChange={(e) => update({ manual: { ...manual, lon: e.target.value } })} /></label>
+                </div>
+                <div className="h-two">
+                  <button type="button" className="secondary" disabled={!typed} onClick={() => typed && update({ fix: { ...typed, source: "manual" } })}>{t("useAsMine")}</button>
+                  <button type="button" className="secondary" disabled={!typed || !pack || !inside(typed)} onClick={() => typed && search({ kind: "custom", ...typed })}>{t("searchHere")}</button>
+                </div>
+              </fieldset>
+              <button className="h-again" disabled={!choice || busy}>{t("again")}<Icon name="arrow" /></button>
+            </form>
+          </details>
+        </div>
+
+        <div className="h-col">
+          <div className="h-card h-zones" aria-busy={busy}>
+            <h2><Icon name="fish" />{t(choice?.kind === "custom" ? "zonesTitleCustom" : "zonesTitle")}</h2>
+            <div className="h-mapbox">
+              {center && (
+                <HomeMap land={land} center={center} radiusKm={shownRadius} radiusText={t("radiusBadge", { r: shownRadius })} pins={pins}
+                  centerIsPort={choice?.kind !== "custom"} centerLabel={choice?.kind === "custom" ? t("chosenPoint") : chosenPort ? portName(chosenPort) : ""} />
+              )}
+              {busy && (
+                <div className="h-loading" role="status">
+                  <div className="spinner" /><b>{t("searching")}</b><span>{t("searchingNote")}</span>
+                </div>
+              )}
+            </div>
+
+            {!busy && !choice && <p className="h-box">{t("pickTpi")}</p>}
+            {!busy && error && (
+              <div className="h-box bad" role="alert">
+                <Icon name={error === "offline" ? "wifioff" : "warn"} />
+                <div>
+                  <b>{error === "offline" ? t("noteApi") : error}</b>
+                  {(error === "offline" || !online) && <p>{t("offlineAdvice")} <Link to="/missions">{t("openSaved")}</Link></p>}
+                </div>
+              </div>
+            )}
+            {!busy && choice && !answer && <button type="button" className="h-again" onClick={() => search(choice)}>{t("again")}<Icon name="arrow" /></button>}
+
+            {answer && found > 0 && (
+              <>
+                <p className="h-box ok" role="status"><span className="h-tick"><Icon name="check" size={18} /></span><b>{t("found", { n: found, r: shownRadius })}</b></p>
+                <p className="h-hint">{t("foundNote")}{pins.length > found && ` ${t("greyNote")}`}</p>
+              </>
+            )}
+            {answer && refused && (
+              <div className="h-box bad" role="alert">
+                <Icon name="warn" />
+                <div><b>{t("refused")}</b><p>{answer.outcome.refusal?.message}</p></div>
+              </div>
+            )}
+            {answer && !refused && found === 0 && (
+              <div className="h-box info" role="status">
+                <Icon name="info" />
+                <div>
+                  <b>{t(pins.length ? "noneSafeTitle" : "noResultTitle")}</b>
+                  <p>{pins.length ? t("noneSafe", { n: pins.length }) : t("noneInRadius", { r: shownRadius })}</p>
+                  {answer.outcome.evidence.blockers?.map((b) => <p key={b.code}>{b.message}</p>)}
+                </div>
+              </div>
+            )}
+            {changed && !busy && <button type="button" className="h-again" onClick={() => choice && search(choice)}>{t("changedAgain")}<Icon name="sync" /></button>}
           </div>
-          <div className="row">
-            <label>{t("radiusLabel")}<input type="number" min={5} max={500} step={5} value={radius} onChange={(e) => setRadius(Math.min(500, Math.max(5, +e.target.value || 100)))} /></label>
-            <label>{t("stopsLabel")}
-              <select value={stops} onChange={(e) => setStops(+e.target.value)}>
-                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-          </div>
-          <p className="muted small">{t("radiusHint")}</p>
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <span className={`pill ${online ? "on" : "off"}`}><span className="dot" />{online ? t("online") : t("offline")}</span>
-          </div>
-          <button className="primary wide" disabled={busy || !pack || outside}>{busy ? t("finding") : t("findTrip")} <Icon name="arrow" /></button>
-          <ErrorNote error={error} />
-        </form>
-        <div>{last && pack ? <Result pack={pack} outcome={last.outcome} request={last.request} /> : <div className="card tint"><p className="lead">{t("homeEmpty")}</p></div>}</div>
+
+          {answer && pack && <Result pack={pack} outcome={answer.outcome} request={answer.request} hideMap />}
+        </div>
       </div>
     </section>
   );

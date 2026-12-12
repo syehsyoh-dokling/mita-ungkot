@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { Icon, Logo, SeaFooter } from "./brand";
+import { Icon, SeaFooter } from "./brand";
 import { useI18n, type Key } from "./i18n";
 import { hasToken } from "./api";
 import { Account, Privacy } from "./pages/Account";
@@ -12,7 +12,7 @@ import { Missions } from "./pages/Missions";
 import { Navigate } from "./pages/Navigate";
 import { Offline } from "./pages/Offline";
 import { Plan } from "./pages/Plan";
-import { Splash, Welcome } from "./pages/Welcome";
+import { GateMark, Splash, Welcome } from "./pages/Welcome";
 import { useSession } from "./state";
 
 /** Each role gets its own shell: root and superadmin see dashboards, everyone else the fishing app. */
@@ -41,9 +41,9 @@ function FisherApp() {
 
   const tabs = [["/", "navHome", "home"], ["/data", "navMap", "map"], ["/missions", "navPlans", "calendar"], ["/account", "navAccount", "user"]] as const;
   return (
-    <div className="app">
+    <div className={`app ${pathname === "/" ? "at-home" : ""}`}>
       <div className="brandbar">
-        <Logo size={44} tagline={false} />
+        <div className="b-logo"><GateMark tone="dark" /><span>MITAUNGKOT</span></div>
         <div className="status">
           {!online && <span className="pill off"><Icon name="wifioff" size={14} />{t("offline")}</span>}
           {languages.length > 1 && (
@@ -65,7 +65,7 @@ function FisherApp() {
           <Route path="/download" element={<Download />} />
           <Route path="/history" element={<History />} />
         </Routes>
-        <SeaFooter />
+        {pathname !== "/" && <SeaFooter />}
       </main>
       <nav className="tabbar" aria-label="main">
         {tabs.map(([to, key, icon]) => (

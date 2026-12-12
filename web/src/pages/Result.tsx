@@ -8,7 +8,7 @@ import { SeaMap } from "../SeaMap";
 import { useSession } from "../state";
 import type { AdviceBody, GeoJSON, Outcome, PackSummary } from "../types";
 
-export function Result({ pack, outcome, request }: { pack: PackSummary; outcome: Outcome; request: AdviceBody }) {
+export function Result({ pack, outcome, request, hideMap = false }: { pack: PackSummary; outcome: Outcome; request: AdviceBody; hideMap?: boolean }) {
   const { t } = useI18n();
   const { user } = useSession();
   const go = useNavigate();
@@ -55,7 +55,7 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
       <DataChips data={ev.data} />
       <p className="muted">{t("confidence")}: <b>{t(`conf_${ev.confidence}` as never)}</b></p>
 
-      <SeaMap bbox={pack.bbox} land={land} origin={ev.origin} candidates={ev.candidates} recommendedId={ev.recommended_id} />
+      {!hideMap && <SeaMap bbox={pack.bbox} land={land} origin={ev.origin} candidates={ev.candidates} recommendedId={ev.recommended_id} />}
 
       {ans && ans.decision === "go" && rec?.fuel && (
         <dl className="facts">

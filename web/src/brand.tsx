@@ -70,6 +70,7 @@ const PATHS: Record<string, string> = {
   map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",
+  port: "M3 9l9-5 9 5zM6 9v9M10 9v9M14 9v9M18 9v9M3 20h18",
   pin: "M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",
   fish: "M3 12c3-5 8-6 12-3l5-2-1.5 5L20 17l-5-2c-4 3-9 2-12-3z",
   mail: "M3 6h18v12H3zM3 7l9 7 9-7",

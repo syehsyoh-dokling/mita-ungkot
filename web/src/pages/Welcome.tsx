@@ -28,10 +28,10 @@ export function Splash({ onDone }: { onDone: () => void }) {
 /* ---------- artwork: the mark and line icons of the front page (the photographs are image files) ---------- */
 
 /** The mark as it appears on the front page: ring with two pointers, signal arcs, map pin, boat with flag, wave. */
-function GateMark({ tone }: { tone: "light" | "dark" }) {
+export function GateMark({ tone }: { tone: "light" | "dark" }) {
   const main = tone === "light" ? "#fff" : "#0b3a66";
   return (
-    <svg className="g-mark" viewBox="6 8 130 102" role="img" aria-label="Mitaungkot">
+    <svg className="g-mark" viewBox="6 8 130 102" aria-hidden>
       <path d="M43 96a42 42 0 1157 0" fill="none" stroke={main} strokeWidth="7" />
       <path d="M8 64l17-9v18zM135 64l-17-9v18z" fill={main} />
       <path d="M51 23q20-14 42 0M60 33q12-7 24 0" fill="none" stroke="#10cdbd" strokeWidth="6" strokeLinecap="round" />
