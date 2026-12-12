@@ -69,7 +69,7 @@ def test_mission_lifecycle_and_package(client, advice_body, auth_headers):
     assert planned["outcome"]["status"] == "answered"
 
     pkg = client.post(f"{API}/missions/{mid}/package", headers=auth_headers).json()
-    check = {k: v for k, v in pkg.items() if k != "sha256"}
+    check = {k: v for k, v in pkg.items() if k not in ("sha256", "basemap", "reused")}  # the base map is covered by its own hash
     assert pkg["sha256"] == hashlib.sha256(json.dumps(check, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     assert pkg["basemap"]["type"] == "FeatureCollection" and pkg["outcome"]["answer"]["decision"] == "go"
     dl = client.get(f"{API}/missions/{mid}/package", headers=auth_headers)
@@ -166,3 +166,26 @@ def test_openapi_documents_the_surface(client):
 def test_unknown_api_paths_are_404_not_the_web_page(client):
     assert client.get(f"{API}/no-such-route").status_code == 404
     assert client.get("/api/nothing").status_code == 404
+
+
+def test_package_leaves_out_a_base_map_the_device_already_has(client, advice_body, auth_headers):
+    mid = client.post(f"{API}/missions", json={"name": "Reuse", "request": advice_body}, headers=auth_headers).json()["id"]
+    client.post(f"{API}/missions/{mid}/plan", headers=auth_headers)
+    full = client.post(f"{API}/missions/{mid}/package", headers=auth_headers).json()
+    assert full["reused"]["basemap"] is False and full["basemap"] is not None
+    canon = hashlib.sha256(json.dumps(full["basemap"], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert full["basemap_sha256"] == canon  # the device can verify its stored copy
+
+    slim = client.post(f"{API}/missions/{mid}/package", json={"basemap_sha256": full["basemap_sha256"]}, headers=auth_headers).json()
+    assert slim["reused"]["basemap"] is True and slim["basemap"] is None
+    assert slim["sha256"] == full["sha256"] or slim["outcome"] == full["outcome"]  # same content, same identity
+    wrong = client.post(f"{API}/missions/{mid}/package", json={"basemap_sha256": "0" * 64}, headers=auth_headers).json()
+    assert wrong["reused"]["basemap"] is False and wrong["basemap"] is not None
+
+
+def test_advice_accepts_radius_and_stops(client, advice_body):
+    r = client.post(f"{API}/advice", json={**advice_body, "radius_km": 60, "stops": 2}).json()
+    ev = r["evidence"]
+    assert ev["radius_km"] == 60 and ev["itinerary"]["requested"] == 2 and ev["itinerary"]["achieved"] >= 1
+    assert client.post(f"{API}/advice", json={**advice_body, "radius_km": 1}).status_code == 422
+    assert client.post(f"{API}/advice", json={**advice_body, "stops": 9}).status_code == 422

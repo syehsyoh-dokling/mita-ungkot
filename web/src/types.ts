@@ -23,6 +23,7 @@ export interface Candidate {
   id: string; species: string[]; lat: number; lon: number; habitat_score: number; feasible: boolean;
   blockers: string[]; route: Route | null; fuel: FuelPlan | null; safety: SeaState | null;
   drivers: Record<string, number>;
+  species_scores?: Record<string, number>;
   climate?: Record<string, SeasonCompare>;
 }
 export interface SeasonCompare {
@@ -32,9 +33,16 @@ export interface Blocker { code: string; message: string }
 export interface DataState { status: string; age_days?: number; time_end?: string | null }
 export interface Receipt { id: string; quantity: string; unit: string; primary: { engine: string; value: unknown }; secondary: { engine: string; value: unknown } | null; difference: number | null; status: string; extra?: { sandbox_id?: string } }
 export interface Evidence {
+  radius_km?: number; itinerary?: Itinerary;
   recommended_id: string | null; candidates: Candidate[]; blockers: Blocker[]; confidence: "high" | "medium" | "low";
   data: Record<string, DataState>; species_names: Record<string, string>; origin: Position; depart_time: string; timezone: string;
   verification?: { status: string; counts: { agree: number; disagree: number; unavailable: number }; receipts: Receipt[]; engines: { primary: string; secondary: string[] }; sandbox?: { status: string; reason?: string; sandbox_id?: string; provider?: string } };
+}
+export interface Itinerary {
+  requested: number; achieved: number;
+  stops: { id: string; lat: number; lon: number; species: string[]; habitat_score: number; species_scores: Record<string, number>; straight_leg_nm: number }[];
+  waypoints: [number, number][]; stop_waypoint_index: number[];
+  fuel: FuelPlan & { hours_fishing?: number; fits_tank?: boolean }; safety: SeaState; not_possible: { id?: string; reason: string }[];
 }
 export interface Answer {
   decision: Decision; zone_id: string | null; target_lat: number | null; target_lon: number | null; species: string[];
@@ -48,7 +56,7 @@ export interface Outcome {
 }
 export interface TraceStep { step: string; phase: "reason" | "connect" | "act" | "prove"; tool: string; status: string; ms: number; detail: string }
 export interface AdviceBody {
-  origin: Position; vessel: string; gears?: string[]; species?: string[]; depart_time?: string; fishing_hours: number; pack?: string; lang: Lang;
+  origin: Position; vessel: string; gears?: string[]; species?: string[]; depart_time?: string; fishing_hours: number; radius_km?: number; stops?: number; pack?: string; lang: Lang;
 }
 export type Role = "root" | "superadmin" | "enduser";
 export interface User { id: string; email: string; name: string; role: Role; country: string | null }
@@ -65,7 +73,7 @@ export interface Overview {
 }
 export interface Mission { id: string; name: string; pack: string; request: AdviceBody; outcome: Outcome | null; package_sha256: string | null; updated_at: string }
 export interface OfflinePackage {
-  format: string; sha256: string; created_at: string; mission: { id: string; name: string; request: AdviceBody };
+  format: string; sha256: string; created_at: string; basemap_sha256?: string | null; reused?: { basemap: boolean }; mission: { id: string; name: string; request: AdviceBody };
   outcome: Outcome; pack: PackSummary; basemap: GeoJSON | null;
 }
 export interface GeoJSON { type: string; features: { geometry: { type: string; coordinates: unknown } }[] }

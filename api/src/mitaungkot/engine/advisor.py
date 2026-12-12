@@ -15,6 +15,7 @@ from typing import Any
 from ..i18n import DEFAULT_LANG, Lang, blocker_text
 from . import fuel as fuel_engine
 from . import seastate, sky
+from .geo import NM_KM, haversine_km
 from .habitat import find_zones, habitat_fields, score_species
 from .pack import Pack, PackError, parse_time
 from .route import NoRouteError, RouteGrid, plan_route
@@ -31,6 +32,8 @@ FRESHNESS_DAYS: dict[str, tuple[float, float, float]] = {"sst": (2.0, 4.0, 4.0),
 REQUIRED_STATIC = ("bathymetry", "reference")
 MIN_HABITAT_SCORE = 0.5
 ZONES_PER_SPECIES = 3
+DEFAULT_RADIUS_KM = 100.0
+MIN_STOP_SEPARATION_KM = 3.0  # two candidates closer than this are the same place for a multi-stop trip
 
 #: candidate-level reason -> trip-level blocker code
 CANDIDATE_TO_BLOCKER = {
@@ -177,6 +180,110 @@ def _season_context(climate: Climate | None, sea: dict[str, Any], zone: dict[str
     return out
 
 
+def _plan_itinerary(
+    pack: Pack,
+    grid: RouteGrid,
+    vessel: dict[str, Any],
+    origin: tuple[float, float],
+    feasible: list[dict[str, Any]],
+    best: dict[str, Any],
+    depart: datetime,
+    fishing_hours: float,
+    stops: int,
+    official_warning: bool,
+    climate: Climate | None,
+) -> dict[str, Any]:
+    """One trip that visits up to ``stops`` fishing zones and comes home, with fuel and sea state for the whole route.
+
+    Zones are taken best habitat first, skipping any within MIN_STOP_SEPARATION_KM of one already taken, then visited
+    nearest-first. If the whole trip does not fit the tank or the sea state, the last (lowest-scored) zone is dropped and
+    the reason is recorded, so the answer says why fewer stops than requested were possible.
+    """
+    pool = [best] + sorted((c for c in feasible if c["id"] != best["id"]), key=lambda c: (-c["habitat_score"], c["fuel"]["fuel_required_l"]))
+    zones: list[dict[str, Any]] = []
+    for c in pool:
+        if all(float(haversine_km(c["lat"], c["lon"], z["lat"], z["lon"])) >= MIN_STOP_SEPARATION_KM for z in zones):
+            zones.append(c)
+        if len(zones) == stops:
+            break
+    dropped: list[dict[str, str]] = []
+    if len(zones) < stops:
+        dropped.append({"reason": "too_few_zones"})
+
+    def visit_order(chosen: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        left, here, out = list(chosen), origin, []
+        while left:
+            nxt = min(left, key=lambda z: float(haversine_km(here[0], here[1], z["lat"], z["lon"])))
+            left.remove(nxt)
+            out.append(nxt)
+            here = (nxt["lat"], nxt["lon"])
+        return out
+
+    for k in range(len(zones), 0, -1):
+        chosen = zones[:k]
+        if k == 1:
+            only = chosen[0]
+            result = {"route": only["route"], "fuel": only["fuel"], "safety": only["safety"], "blockers": []}
+            order = chosen
+            waypoints = [tuple(p) for p in only["route"]["waypoints"]]
+            stop_index = [len(waypoints) - 1]
+        else:
+            order = visit_order(chosen)
+            waypoints = [origin]
+            stop_index = []
+            here, failed = origin, False
+            for z in order:
+                try:
+                    leg = plan_route(grid, here, (z["lat"], z["lon"]))
+                except NoRouteError:
+                    failed = True
+                    break
+                waypoints += [tuple(p) for p in leg["waypoints"][1:]]
+                stop_index.append(len(waypoints) - 1)
+                here = (z["lat"], z["lon"])
+            if failed:
+                dropped.append({"id": zones[k - 1]["id"], "reason": "no_route"})
+                continue
+            still = fuel_engine.trip_fuel(waypoints, vessel, fishing_hours=fishing_hours * k)
+            back = depart + timedelta(hours=still["hours_total"])
+            sea = seastate.assess(pack, waypoints, depart, back, vessel)
+            current = seastate.mean_current(pack, waypoints, depart, back)
+            trip = fuel_engine.trip_fuel(waypoints, vessel, current or (0.0, 0.0), wave_m=sea.get("max_wave_m") or 0.0, fishing_hours=fishing_hours * k)
+            trip["current_applied"] = current is not None
+            trip["return_time"] = iso(depart + timedelta(hours=trip["hours_total"]))
+            reasons: list[str] = []
+            if not trip["fits_tank"]:
+                reasons.append("fuel_exceeds_tank")
+            if sea["status"] != "ok":
+                reasons.extend(sea["reasons"])
+            if official_warning:
+                reasons.append("official_warning")
+            if any(c.get("rule_triggered") for z in order for c in _season_context(climate, sea, z, depart.date()).values()):
+                reasons.append("rough_for_season")
+            if reasons:
+                dropped.append({"id": zones[k - 1]["id"], "reason": reasons[0]})
+                continue
+            result = {"fuel": trip, "safety": sea}
+        legs, prev = [], origin
+        for z in order:
+            legs.append(round(float(haversine_km(prev[0], prev[1], z["lat"], z["lon"])) / NM_KM, 1))
+            prev = (z["lat"], z["lon"])
+        return {
+            "requested": stops,
+            "achieved": k,
+            "stops": [
+                {"id": z["id"], "lat": z["lat"], "lon": z["lon"], "species": z["species"], "habitat_score": z["habitat_score"], "species_scores": z["species_scores"], "straight_leg_nm": leg}
+                for z, leg in zip(order, legs, strict=True)
+            ],
+            "waypoints": [[p[0], p[1]] for p in waypoints],
+            "stop_waypoint_index": stop_index,
+            "fuel": result["fuel"],
+            "safety": result["safety"],
+            "not_possible": dropped,
+        }
+    return {"requested": stops, "achieved": 1, "stops": [], "waypoints": [], "stop_waypoint_index": [], "fuel": best["fuel"], "safety": best["safety"], "not_possible": dropped}
+
+
 def build_evidence(
     pack: Pack,
     request: dict[str, Any],
@@ -239,7 +346,9 @@ def build_evidence(
     assert vessel is not None
     fields = habitat_fields(pack)
     grid = RouteGrid.from_pack(pack, draft_m=float(vessel.get("draft_m", 1.5)))
-    reach_nm = fuel_engine.max_one_way_range_nm(vessel, fishing_hours) * 1.15
+    radius_km = float(request.get("radius_km", DEFAULT_RADIUS_KM))
+    evidence["radius_km"] = radius_km
+    reach_nm = min(fuel_engine.max_one_way_range_nm(vessel, fishing_hours) * 1.15, radius_km / NM_KM)
     evidence["region_limited"] = _region_limit(pack.region["bbox"], origin, reach_nm)
     scores = {p["id"]: score_species(fields, p)["score"] for p in targets}
 
@@ -260,6 +369,7 @@ def build_evidence(
                 "lat": zone["lat"],
                 "lon": zone["lon"],
                 "habitat_score": zone["habitat_score"],
+                "species_scores": {p["id"]: round(float(scores[p["id"]][i, j]), 2) for p in targets},
                 "drivers": zone["drivers"],
             }
             candidate.update(
@@ -273,6 +383,7 @@ def build_evidence(
     if feasible:
         best = min(feasible, key=lambda c: (-c["habitat_score"], c["fuel"]["fuel_required_l"]))
         evidence["recommended_id"] = best["id"]
+        evidence["itinerary"] = _plan_itinerary(pack, grid, vessel, origin, feasible, best, depart, fishing_hours, int(request.get("stops", 1)), official_warning, climate)
     elif not evidence["candidates"]:
         # a cut region may simply end before the boat's reach does
         code = "region_too_small" if evidence["region_limited"] else "no_suitable_habitat"

@@ -36,6 +36,8 @@ class AdviceRequest(BaseModel):
     species: list[str] | None = None
     depart_time: datetime | None = None
     fishing_hours: float = Field(default=4.0, ge=0, le=24)
+    radius_km: float = Field(default=100.0, ge=5, le=500, description="Only zones within this distance of the origin are considered.")
+    stops: int = Field(default=1, ge=1, le=5, description="How many fishing zones to visit in one trip.")
     pack: str | None = Field(default=None, description="Pack folder name; defaults to the configured pack.")
     lang: Lang = "id"
     as_of: datetime | None = Field(default=None, description="Evaluate as if now were this instant (testing).")
@@ -45,6 +47,8 @@ class AdviceRequest(BaseModel):
             "origin": self.origin.model_dump(),
             "vessel": self.vessel if isinstance(self.vessel, str) else self.vessel.model_dump(),
             "fishing_hours": self.fishing_hours,
+            "radius_km": self.radius_km,
+            "stops": self.stops,
         }
         if self.gears:
             out["gears"] = self.gears
@@ -95,6 +99,10 @@ class TokenOut(BaseModel):
 class MissionIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     request: AdviceRequest
+
+
+class PackageHave(BaseModel):
+    basemap_sha256: str | None = Field(default=None, max_length=64)
 
 
 class MissionPatch(BaseModel):

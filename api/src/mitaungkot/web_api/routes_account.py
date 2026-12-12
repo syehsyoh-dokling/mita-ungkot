@@ -16,6 +16,7 @@ from .schemas import (
     MissionIn,
     MissionOut,
     MissionPatch,
+    PackageHave,
     Registration,
     TokenOut,
     TripBatch,
@@ -134,16 +135,17 @@ def plan_mission(mission_id: str, session: SessionDep, user: UserDep, packs: Pac
     return _out(mission)
 
 
-def _package(mission: Mission, packs: PacksDep) -> dict[str, Any]:
+def _package(mission: Mission, packs: PacksDep, have: dict[str, str] | None = None) -> dict[str, Any]:
     if mission.outcome is None:
         raise HTTPException(status.HTTP_409_CONFLICT, "plan the mission before packaging it")
-    return build_package(mission.id, mission.name, packs.get(mission.pack), mission.request, mission.outcome, datetime.now(UTC))
+    return build_package(mission.id, mission.name, packs.get(mission.pack), mission.request, mission.outcome, datetime.now(UTC), have)
 
 
 @missions.post("/{mission_id}/package")
-def make_package(mission_id: str, session: SessionDep, user: UserDep, packs: PacksDep) -> dict[str, Any]:
+def make_package(mission_id: str, session: SessionDep, user: UserDep, packs: PacksDep, have: PackageHave | None = None) -> dict[str, Any]:
+    """Build the offline package. Send ``{"basemap_sha256": ...}`` of what the device already stores to skip re-sending the base map."""
     mission = _mission(session, user, mission_id)
-    body = _package(mission, packs)
+    body = _package(mission, packs, have.model_dump() if have else None)
     mission.package_sha256 = body["sha256"]
     log(session, "package", mission.id, user.id)
     return body

@@ -51,20 +51,32 @@ def canonical_sha256(payload: Any) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def build_package(mission_id: str, name: str, pack: Pack, request: dict[str, Any], outcome: dict[str, Any], now: datetime) -> dict[str, Any]:
-    """Self-contained offline package: the plan, its evidence, data provenance and the land basemap."""
+def build_package(
+    mission_id: str, name: str, pack: Pack, request: dict[str, Any], outcome: dict[str, Any], now: datetime, have: dict[str, str] | None = None
+) -> dict[str, Any]:
+    """Self-contained offline package: the plan, its evidence, data provenance and the land basemap.
+
+    ``have`` is what the device already stores (``{"basemap_sha256": ...}``). The base map is large and changes only when the
+    pack is rebuilt, so when the device already has this exact one it is left out and ``reused.basemap`` says so; the device
+    puts its stored copy back. ``sha256`` always covers the base map by its hash, so it is the same either way.
+    """
+    basemap = pack.geojson("basemap") if pack.has("basemap") else None
+    basemap_sha = canonical_sha256(basemap) if basemap is not None else None
+    reuse = basemap is not None and bool(have) and have.get("basemap_sha256") == basemap_sha
     body: dict[str, Any] = {
         "format": "mitaungkot-package-v1",
         "created_at": now.isoformat(timespec="seconds"),
         "mission": {"id": mission_id, "name": name, "request": request},
         "outcome": outcome,
         "pack": pack.summary(now),
-        "basemap": pack.geojson("basemap") if pack.has("basemap") else None,
+        "basemap_sha256": basemap_sha,
+        "basemap": None if reuse else basemap,
+        "reused": {"basemap": reuse},
         "offline_rules": {
             "navigation": "haversine distance and initial bearing to the next waypoint from the device GPS",
             "not_for_navigation": "coarse bathymetry; not a nautical chart; no autopilot",
             "expires_when": "the earliest layer limit in outcome.evidence.data is exceeded",
         },
     }
-    body["sha256"] = canonical_sha256({k: v for k, v in body.items() if k != "sha256"})
+    body["sha256"] = canonical_sha256({k: v for k, v in body.items() if k not in ("sha256", "basemap", "reused")})
     return body

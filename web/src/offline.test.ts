@@ -9,7 +9,7 @@ Object.assign(globalThis, {
   },
 });
 
-const { enqueue, loadQueue, removeFromQueue, packageExpired } = await import("./offline");
+const { enqueue, loadQueue, removeFromQueue, packageExpired, waypointsOf, stopsOf, compareUpdate } = await import("./offline");
 
 beforeEach(() => store.clear());
 
@@ -30,4 +30,30 @@ describe("package expiry", () => {
   it("is fine while the sst is recent", () => expect(packageExpired(pkg("2026-12-10T09:00:00Z"), new Date("2026-12-11T09:00:00Z"))).toBeNull());
   it("expires after four days", () => expect(packageExpired(pkg("2026-12-10T09:00:00Z"), new Date("2026-12-15T09:00:00Z"))).toBe("sst"));
   it("expires on a stale layer", () => expect(packageExpired(pkg("2026-12-10T09:00:00Z", "stale"), new Date("2026-12-10T10:00:00Z"))).toBe("sst"));
+});
+
+describe("multi-stop itinerary", () => {
+  const pkg = (stops: number, wp: number[][], idx: number[]) =>
+    ({
+      mission: { request: { stops } },
+      pack: { layers: { sst: { time_end: "2026-12-12" } } },
+      outcome: { evidence: { origin: { lat: 5, lon: 95 }, recommended_id: "a", candidates: [], itinerary: { achieved: idx.length, stops: idx.map((_, i) => ({ id: `z${i}` })), waypoints: wp, stop_waypoint_index: idx, fuel: { fuel_required_l: 50 } } } },
+    }) as never;
+  it("uses the itinerary waypoints and marks each stop", () => {
+    const p = pkg(2, [[5, 95], [5.1, 95], [5.2, 95], [5.3, 95]], [1, 3]);
+    expect(waypointsOf(p)).toHaveLength(3);
+    const s = stopsOf(p);
+    expect(s.get(0)?.n).toBe(1);
+    expect(s.get(2)?.n).toBe(2);
+    expect(s.has(1)).toBe(false);
+  });
+  it("reports what changed against the previous package", () => {
+    const before = pkg(1, [[5, 95], [5.1, 95]], [1]);
+    const after = pkg(2, [[5, 95], [5.1, 95], [5.2, 95]], [1, 2]);
+    const r = compareUpdate(before, after, true);
+    expect(r.basemapReused).toBe(true);
+    expect(r.stopsBefore).toBe(1);
+    expect(r.stopsAfter).toBe(2);
+    expect(compareUpdate(null, after, false).first).toBe(true);
+  });
 });

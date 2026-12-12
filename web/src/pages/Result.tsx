@@ -68,6 +68,25 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
         </dl>
       )}
 
+      {ev.itinerary && ev.itinerary.stops.length > 0 && ans?.decision === "go" && (
+        <div className="card tint">
+          <h3>{t("itineraryTitle", { n: ev.itinerary.achieved, r: ev.itinerary.requested })}</h3>
+          <ol>
+            {ev.itinerary.stops.map((s) => (
+              <li key={s.id}>{s.species.map((x) => ev.species_names[x] ?? x).join(", ")} · {Math.round(s.habitat_score * 100)}% · {s.straight_leg_nm} nm</li>
+            ))}
+          </ol>
+          <dl className="facts">
+            <div><dt>{t("fuel")}</dt><dd>{ev.itinerary.fuel.fuel_required_l} / {ev.itinerary.fuel.tank_l} L</dd></div>
+            <div><dt>{t("totalTime")}</dt><dd>{ev.itinerary.fuel.hours_total}</dd></div>
+            <div><dt>{t("radiusLabel")}</dt><dd>{ev.radius_km} km</dd></div>
+          </dl>
+          {ev.itinerary.not_possible.length > 0 && (
+            <p className="muted small">{t("fewerStops")}: {ev.itinerary.not_possible.map((x) => `${x.id ? x.id + " " : ""}${x.reason}`).join("; ")}</p>
+          )}
+        </div>
+      )}
+
       {ans && (
         <>
           <h3>{t("steps")}</h3>
@@ -92,7 +111,7 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
             <tbody>
               {ev.candidates.map((c) => (
                 <tr key={c.id} className={c.feasible ? "" : "dim"}>
-                  <td>{c.id}</td><td>{Math.round(c.habitat_score * 100)}%</td>
+                  <td>{c.id}</td><td>{Math.round(c.habitat_score * 100)}%{c.species_scores && <small className="muted"> · {Object.entries(c.species_scores).map(([k, v]) => `${(ev.species_names[k] ?? k).split(" (")[0]} ${Math.round(v * 100)}%`).join(", ")}</small>}</td>
                   <td>{c.feasible ? t("feasible") : c.blockers.join(", ")}</td>
                 </tr>
               ))}

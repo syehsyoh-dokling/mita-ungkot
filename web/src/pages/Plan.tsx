@@ -23,6 +23,8 @@ export function Plan() {
   const [species, setSpecies] = useState<string[]>([]);
   const [depart, setDepart] = useState(defaultDeparture);
   const [hours, setHours] = useState(4);
+  const [radius, setRadius] = useState(100);
+  const [stops, setStops] = useState(1);
   const [busy, setBusy] = useState(false);
   const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function Plan() {
     setBusy(true);
     setError(null);
     const body: AdviceBody = {
-      origin: pos, vessel, species: species.length ? species : undefined, fishing_hours: hours, lang,
+      origin: pos, vessel, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
       depart_time: new Date(depart).toISOString(), pack: pack?.id,
     };
     try {
@@ -110,6 +112,15 @@ export function Plan() {
             <label>{t("departAt")}<input type="datetime-local" value={depart} onChange={(e) => setDepart(e.target.value)} /></label>
             <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => setHours(+e.target.value)} /></label>
           </div>
+          <div className="row">
+            <label>{t("radiusLabel")}<input type="number" min={5} max={500} step={5} value={radius} onChange={(e) => setRadius(Math.min(500, Math.max(5, +e.target.value || 100)))} /></label>
+            <label>{t("stopsLabel")}
+              <select value={stops} onChange={(e) => setStops(+e.target.value)}>
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="muted small">{t("radiusHint")}</p>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
             <span className={`pill ${online ? "on" : "off"}`}><span className="dot" />{online ? t("online") : t("offline")}</span>
           </div>

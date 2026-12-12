@@ -4,8 +4,8 @@ import { api } from "../api";
 import { Icon, IconTile, Screen } from "../brand";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
-import { loadPackage, packageExpired, savePackage, waypointsOf } from "../offline";
-import type { Mission, OfflinePackage } from "../types";
+import { compareUpdate, loadBasemapCache, loadPackage, packageExpired, saveBasemapCache, savePackage, waypointsOf, type UpdateReport } from "../offline";
+import type { Mission, OfflinePackage, PackSummary } from "../types";
 
 const kb = (v: unknown) => `${Math.max(1, Math.round(JSON.stringify(v ?? null).length / 1024))} KB`;
 
@@ -21,10 +21,29 @@ export function Offline() {
   const [pkg, setPkg] = useState<OfflinePackage | null>(loadPackage);
   const [error, setError] = useState<string | null>(null);
   const [gps, setGps] = useState<"ready" | "test" | "denied">("test");
+  const [latest, setLatest] = useState<PackSummary | null>(null);
+  const [report, setReport] = useState<UpdateReport | null>(null);
+  const [movedKm, setMovedKm] = useState<number | null>(null);
 
   useEffect(() => {
     if (id) api.missions().then((all) => setMission(all.find((m) => m.id === id) ?? null)).catch((e) => setError(String(e.message ?? e)));
   }, [id]);
+  useEffect(() => {
+    api.packs().then((p) => setLatest(p[0] ?? null)).catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    // If the phone is already allowed to share its position, see how far it is from where this plan starts.
+    const o = mission?.request.origin;
+    if (!o || !navigator.geolocation) return;
+    navigator.permissions?.query({ name: "geolocation" }).then((perm) => {
+      if (perm.state !== "granted") return;
+      navigator.geolocation.getCurrentPosition((p) => {
+        const r = Math.PI / 180;
+        const a = p.coords.latitude, b = p.coords.longitude;
+        setMovedKm(6371 * 2 * Math.asin(Math.sqrt(Math.sin(((a - o.lat) * r) / 2) ** 2 + Math.cos(o.lat * r) * Math.cos(a * r) * Math.sin(((b - o.lon) * r) / 2) ** 2)));
+      }, () => undefined, { maximumAge: 60_000, timeout: 8_000 });
+    }).catch(() => undefined);
+  }, [mission]);
   useEffect(() => {
     navigator.permissions?.query({ name: "geolocation" }).then((p) => setGps(p.state === "granted" ? "ready" : p.state === "denied" ? "denied" : "test")).catch(() => undefined);
   }, []);
@@ -33,9 +52,19 @@ export function Offline() {
     if (!id) return;
     setStage("build"); setError(null); setStep(0);
     try {
+      const before = pkg && pkg.mission.id === id ? pkg : null;
+      const cached = mission ? loadBasemapCache(mission.pack) : null;
       await api.planMission(id); setStep(1);
-      const built = await api.makePackage(id); setStep(2);
-      savePackage(built); setPkg(built); setStep(3);
+      let built = await api.makePackage(id, cached ? { basemap_sha256: cached.sha } : undefined); setStep(2);
+      let reused = false;
+      if (built.basemap === null && built.reused?.basemap && cached && cached.sha === built.basemap_sha256) {
+        built = { ...built, basemap: cached.geojson };  // the phone's own copy goes back in; the server never re-sent it
+        reused = true;
+      } else if (built.basemap === null && built.reused?.basemap) {
+        built = await api.makePackage(id);  // the claimed copy is not here after all: ask for the full package
+      }
+      if (mission && built.basemap && built.basemap_sha256) saveBasemapCache(mission.pack, built.basemap_sha256, built.basemap);
+      savePackage(built); setPkg(built); setReport(compareUpdate(before, built, reused)); setStep(3);
       setTimeout(() => setStage("verify"), 500);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e)); setStage("choose");
@@ -67,7 +96,16 @@ export function Offline() {
             <div className="check-row" key={k}><Icon name="check" className="" /><IconTile name={k} /><span className="grow">{labels[k]}</span></div>
           ))}
           <p className="muted small"><Icon name="info" size={16} /> {t("prepNote")}</p>
-          <button className="primary wide" onClick={build} disabled={!mission}>{t("prepare")} <Icon name="arrow" /></button>
+          {pkg && pkg.mission.id === id && (
+            <p className="muted small"><Icon name="check" size={16} /> {t("haveForPlace", { when: new Date(pkg.created_at).toLocaleString() })}{latest && Object.entries(latest.layers).every(([k, l]) => pkg.pack.layers[k]?.time_end === l.time_end) ? ` ${t("upToDate")}` : ""}</p>
+          )}
+          {movedKm !== null && movedKm > 5 && (
+            <div className="card tint">
+              <p className="error">{t("moveWarn", { km: Math.round(movedKm) })}</p>
+              <button className="secondary" onClick={() => go("/")}>{t("moveNew")}</button>
+            </div>
+          )}
+          <button className="primary wide" onClick={build} disabled={!mission}>{pkg && pkg.mission.id === id ? t("updateBtn") : t("prepare2")} <Icon name="arrow" /></button>
           <button className="link" onClick={() => go("/missions")}>{t("goBack")}</button>
           <ErrorNote error={error} />
         </div>
@@ -123,6 +161,19 @@ export function Offline() {
             <b><Icon name="wifioff" size={18} /> {t("testOfflineTitle")}</b>
             <span className="muted small">{t("testOfflineBody")}</span>
           </div>
+          {report && (
+            <div className="card tint">
+              <h3>{t("updReport")}</h3>
+              <ul className="caveats">
+                <li>{report.first ? t("updFirst") : report.basemapReused ? t("updReused") : t("updDownloaded")}</li>
+                {report.layers.map((l) => <li key={l.name}>{t("updLayer", { name: l.name, state: l.changed ? t("updNew") : t("updSame") })}</li>)}
+                {!report.first && report.zoneBefore !== report.zoneAfter && <li>{t("updZone", { a: report.zoneBefore ?? "-", b: report.zoneAfter ?? "-" })}</li>}
+                <li>{t("updStops", { a: report.stopsBefore, b: report.stopsAfter, r: report.stopsRequested })}</li>
+                {report.fuelAfter !== null && <li>{t("updFuel", { a: report.fuelBefore ?? "-", b: report.fuelAfter })}</li>}
+                {report.movedKm !== null && report.movedKm > 1 && <li>{t("updMoved", { km: Math.round(report.movedKm) })}</li>}
+              </ul>
+            </div>
+          )}
           {parts && <p className="muted small">{parts.map((p) => `${p.label} ${p.size}`).join(" · ")} · sha256 {pkg.sha256.slice(0, 10)}…</p>}
           <button className="primary wide" onClick={() => go("/missions")}>{t("saveToToday")} <Icon name="arrow" /></button>
           <button className="link" onClick={() => go("/navigate")}>{t("testOffline")}</button>

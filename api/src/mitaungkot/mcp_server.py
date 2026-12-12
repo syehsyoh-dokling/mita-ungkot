@@ -72,12 +72,18 @@ def plan_trip(
     depart_time: str | None = None,
     species: list[str] | None = None,
     fishing_hours: float = 4.0,
+    radius_km: float = 100.0,
+    stops: int = 1,
     lang: Literal["id", "en"] = "en",
     pack: str | None = None,
 ) -> dict[str, Any]:
-    """Plan a fishing trip from a position. Returns status (answered/refused), a verified answer or
-    refusal with reasons, and the engine evidence (zones, route, fuel, sea state, data age)."""
-    request: dict[str, Any] = {"origin": {"lat": lat, "lon": lon}, "vessel": vessel, "fishing_hours": fishing_hours}
+    """Plan a fishing trip from a position. Considers zones within radius_km (default 100) and can visit up to
+    5 zones (stops) in one trip. Returns status (answered/refused), a verified answer or refusal with reasons,
+    and the engine evidence (zones with per-species suitability, route, itinerary, fuel, sea state, data age)."""
+    request: dict[str, Any] = {
+        "origin": {"lat": lat, "lon": lon}, "vessel": vessel, "fishing_hours": fishing_hours,
+        "radius_km": min(max(radius_km, 5.0), 500.0), "stops": min(max(stops, 1), 5),
+    }
     if depart_time:
         request["depart_time"] = depart_time
     if species:

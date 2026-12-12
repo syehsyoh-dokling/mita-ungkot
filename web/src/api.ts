@@ -62,7 +62,7 @@ export const api = {
   createMission: (name: string, request: AdviceBody) => post<Mission>("/missions", { name, request }),
   planMission: (id: string) => post<Mission>(`/missions/${id}/plan`),
   deleteMission: (id: string) => call<void>(`/missions/${id}`, { method: "DELETE" }),
-  makePackage: (id: string) => post<OfflinePackage>(`/missions/${id}/package`),
+  makePackage: (id: string, have?: { basemap_sha256: string }) => post<OfflinePackage>(`/missions/${id}/package`, have),
   syncTrips: (logs: TripEvent[]) => post<{ received: number; duplicates: number; total_server_records: number }>("/trips/batch", { logs }),
   trips: () => call<TripEvent[]>("/trips"),
   history: (limit = 50, offset = 0) => call<HistoryPage>(`/history?limit=${limit}&offset=${offset}`),

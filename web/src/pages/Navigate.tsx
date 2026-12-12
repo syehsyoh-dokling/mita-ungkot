@@ -5,7 +5,7 @@ import { Icon, IconTile, Screen } from "../brand";
 import { ErrorNote } from "../components";
 import { bearingDeg, compassPoint, haversineKm } from "../geo";
 import { useI18n } from "../i18n";
-import { enqueue, loadPackage, loadQueue, markDone, packageExpired, removeFromQueue, waypointsOf } from "../offline";
+import { enqueue, loadPackage, loadQueue, markDone, packageExpired, removeFromQueue, stopsOf, waypointsOf } from "../offline";
 import { SeaMap } from "../SeaMap";
 import { useSession } from "../state";
 import type { OfflinePackage, Position, TripEvent } from "../types";
@@ -61,7 +61,13 @@ export function Navigate() {
   const n = points.length;
   const last = index >= n - 1;
   const from: Position = fix ?? ev.origin;
-  const labelOf = (i: number) => (i === n - 1 ? `${t("pointWord")} ${i + 1} — ${zoneName || t("fishingZone")}` : `${t("pointWord")} ${i + 1} — ${t("viaPoint")}`);
+  const stopAt = stopsOf(pkg);
+  const labelOf = (i: number) => {
+    const s = stopAt.get(i);
+    if (!s) return `${t("pointWord")} ${i + 1} — ${t("viaPoint")}`;
+    const names = (ev.itinerary?.stops.find((x) => x.id === s.id)?.species ?? rec?.species ?? []).map((x) => ev.species_names[x] ?? x).join(", ");
+    return s.of > 1 ? `${t("pointWord")} ${i + 1} — ${t("stopLabel", { n: s.n, of: s.of })} ${names}` : `${t("pointWord")} ${i + 1} — ${zoneName || t("fishingZone")}`;
+  };
   const dist = (i: number, base: Position = from) => haversineKm(base.lat, base.lon, points[i][0], points[i][1]);
   const bearing = (i: number) => bearingDeg(from.lat, from.lon, points[i][0], points[i][1]);
   const target = points[index];
