@@ -104,9 +104,8 @@ async def main() -> None:
             await box.copy_in(str(start), "/workspace/start.sh")
             outside = Path(tmp) / "outside.env"  # keys for outside services and the wording model, from the local environment; never in the bundle
             names = ("WELLKNOWN_API_KEY", "SANDCOVERY_API_KEY", "MITA_LLM_BASE_URL", "MITA_LLM_API_KEY", "MITA_LLM_MODEL")
-            outside.write_text("".join(f"{n}={shlex.quote(os.environ[n])}
-" for n in names if os.environ.get(n)), newline="
-")
+            lines = [f"{n}={shlex.quote(os.environ[n])}" for n in names if os.environ.get(n)]
+            outside.write_text("\n".join(lines) + "\n", newline="\n")
             await box.copy_in(str(outside), "/workspace/outside.env")
         code, out = await run(box, "sh", "-c", "cd /app && tar xzf /workspace/bundle.tgz && mv /workspace/start.sh /app/start.sh && mkdir -p /app/state && mv /workspace/outside.env /app/state/outside.env && chmod 600 /app/state/outside.env && echo unpacked")
         print(out.strip(), code, flush=True)
