@@ -147,12 +147,15 @@ The optional LLM is any OpenAI-compatible endpoint (`MITA_LLM_BASE_URL`, `MITA_L
 api/    FastAPI app, engine, verification harness, MCP server, tests (uv, Python 3.12)
 web/    React + TypeScript PWA (Vite)
 mobile/ Capacitor wrapper and APK build script
-deploy/ BoxLite and Hugging Face deployment scripts
+deploy/ BoxLite deployment script
 data/   data packs (read-only inputs); runtime state is created outside the code tree
 ```
 
 ## Hackathon note
 
 Written during the hackathon window (11–13 Dec 2026) by a single participant. The application code in
-this repository was rewritten for the event. The data pack was fetched on 12 Dec 2026 with a
-pack-building tool from an earlier private project; that tool is not part of this repository.
+this repository was rewritten for the event (see [docs/AUDIT.md](docs/AUDIT.md) for how an earlier
+prototype with the same name informed the design). The committed Aceh pack was first built on 12 Dec
+2026 with a pack-building tool from an earlier private project that is not part of this repository;
+the connectors in `api/src/mitaungkot/connectors` re-fetch and rebuild packs from the public sources
+and are what keeps a deployment current.
