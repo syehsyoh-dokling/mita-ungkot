@@ -390,3 +390,4 @@ nav.tabbar a.active { background: #67e7d7; color: #042f52; }
 .h-time select { width: auto; border: 0; background-color: transparent; font-weight: 700; color: var(--navy); }
 .h-when .h-hint { margin: 8px 0 0; }
 .h-wait { background: #fff; color: var(--navy); border-radius: 18px; }
+.h-region { display: grid; gap: 4px; margin: 10px 0 0; color: var(--navy); font-size: .88rem; } .h-region select { width: 100%; }

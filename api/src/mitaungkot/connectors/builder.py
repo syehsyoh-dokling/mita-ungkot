@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -73,7 +74,13 @@ def _fetch_layer(layer: str, bbox: list[float], client: httpx.Client) -> tuple[x
         }
         return ds, source
     spec = SPECS[layer]
-    ds = fetch_grid(spec, bbox, client)
+    try:
+        ds = fetch_grid(spec, bbox, client)
+    except ConnectorError:
+        if not (spec.fill_gaps_over_time and spec.steps):
+            raise
+        spec = replace(spec, steps=spec.steps * 4)
+        ds = fetch_grid(spec, bbox, client)
     source = {"provider": spec.provider, "dataset": spec.dataset, "url": source_url(spec, bbox), "license": spec.license}
     return ds, source
 

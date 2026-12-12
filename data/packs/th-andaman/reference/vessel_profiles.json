@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "status": "assumed",
+  "note": "Default vessel figures are assumptions for demonstration. Ask the fisher for the real speed, fuel burn and tank size.",
+  "vessels": [
+    {
+      "id": "perahu_5gt", "name_id": "Perahu motor 5 GT",
+      "speed_kn": 7.0, "cruise_lph": 5.0, "idle_lph": 1.0, "tank_l": 120.0, "reserve_frac": 0.25,
+      "max_wave_m": 1.25, "max_wind_ms": 10.0, "draft_m": 1.0,
+      "gears": ["pancing_ulur", "pancing_tonda", "jaring_insang"]
+    },
+    {
+      "id": "kapal_20gt", "name_id": "Kapal motor 20 GT",
+      "speed_kn": 8.0, "cruise_lph": 14.0, "idle_lph": 3.0, "tank_l": 1500.0, "reserve_frac": 0.25,
+      "max_wave_m": 2.0, "max_wind_ms": 13.0, "draft_m": 1.8,
+      "gears": ["pukat_cincin", "pancing_tonda", "pancing_ulur"]
+    }
+  ]
+}

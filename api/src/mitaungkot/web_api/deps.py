@@ -31,7 +31,7 @@ class PackRegistry:
 
     def names(self) -> list[str]:
         root = self.settings.packs_dir
-        return sorted(p.name for p in root.iterdir() if (p / "manifest.json").is_file()) if root.is_dir() else []
+        return sorted(p.name for p in root.iterdir() if (p / "manifest.json").is_file() and not p.name.startswith(".")) if root.is_dir() else []
 
     def get(self, name: str | None = None) -> Pack:
         name = name or self.settings.default_pack

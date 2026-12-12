@@ -12,7 +12,7 @@ export function Data() {
   const { last } = useSession();
   const [packs, setPacks] = useState<PackSummary[]>([]);
   const [land, setLand] = useState<GeoJSON | null>(null);
-  useEffect(() => { api.packs().then(setPacks).catch(() => undefined); }, []);
+  useEffect(() => { api.packs().then((all) => setPacks([...all].sort((a, b) => Number(b.id === "id-aceh") - Number(a.id === "id-aceh")))).catch(() => undefined); }, []);
   useEffect(() => { if (packs[0]) api.basemap(packs[0].id).then(setLand).catch(() => undefined); }, [packs]);
   const first = packs[0];
   return (

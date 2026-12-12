@@ -7,6 +7,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from .. import __version__
+from ..connectors import ondemand
 from ..db import User
 from ..engine import advisor
 from ..engine.geo import haversine_km
@@ -15,7 +16,7 @@ from ..engine.route import NoRouteError, RouteGrid, plan_route
 from ..engine.sky import sky
 from .deps import ModelDep, PacksDep, SessionDep, current_user_optional, utcnow
 from .metering import CallerDep
-from .schemas import AdviceRequest, RouteRequest
+from .schemas import AdviceRequest, Position, RouteRequest
 from .service import advise
 
 router = APIRouter(tags=["public"])
@@ -72,6 +73,26 @@ def pack_reference(name: str, packs: PacksDep) -> dict[str, Any]:
         raise HTTPException(404, str(exc)) from exc
 
 
+@router.post("/regions/at")
+def region_at(body: Position, packs: PacksDep) -> dict[str, Any]:
+    """Data for this position: an installed region, or one built now (poll until ``status`` is ready).
+
+    ``launch`` is the nearest open water, for coasts where no harbour is listed.
+    """
+    names = packs.names()
+    inside = [n for n in names if packs.get(n).contains(body.lat, body.lon)]
+    if inside:
+        found = next((n for n in inside if not n.startswith(ondemand.PREFIX)), inside[0])
+        result: dict[str, Any] = {"status": "ready", "pack": found}
+    else:
+        result = ondemand.ensure(body.lat, body.lon, packs.reload)
+    if result["status"] == "ready":
+        pack = packs.get(result["pack"])
+        ondemand.refresh_if_stale(pack.id, packs.reload)
+        result["launch"] = ondemand.nearest_sea(pack, body.lat, body.lon)
+    return result
+
+
 @router.post("/advice")
 def advice(
     body: AdviceRequest,
@@ -84,6 +105,8 @@ def advice(
     """Verified go/no-go advice: engine evidence, a model-worded answer, harness verification."""
     now = body.as_of or utcnow()
     source = "api" if who.kind == "api_key" else "web"
+    if body.pack and body.pack in packs.names():
+        ondemand.refresh_if_stale(body.pack, packs.reload)
     return advise(session, packs.get(body.pack), body, model, now, source=source, user=user, api_key_id=who.key_id)
 
 

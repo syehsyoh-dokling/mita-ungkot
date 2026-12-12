@@ -119,8 +119,11 @@ async def scheduler(on_reload: Any) -> None:
         return
     await asyncio.sleep(settings.refresh_first_delay_sec)
     while True:
+        from .ondemand import recently_used  # imported here: ondemand builds on this module
+
+        wanted = recently_used() | {settings.default_pack}
         for pack_dir in sorted(Path(settings.packs_dir).iterdir()):
-            if not (pack_dir / "manifest.json").is_file() or pack_dir.name.startswith("."):
+            if not (pack_dir / "manifest.json").is_file() or pack_dir.name not in wanted:
                 continue
             try:
                 result = await asyncio.to_thread(refresh, pack_dir.name)

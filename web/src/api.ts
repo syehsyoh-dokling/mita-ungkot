@@ -1,5 +1,5 @@
 import type {
-  AdminUser, AdviceBody, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
+  AdminUser, AdviceBody, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port, RegionAt,
   Provider, Species, TripEvent, UiConfig, User, Vessel,
 } from "./types";
 
@@ -64,6 +64,7 @@ export const api = {
   createMission: (name: string, request: AdviceBody) => post<Mission>("/missions", { name, request }),
   planMission: (id: string) => post<Mission>(`/missions/${id}/plan`),
   deleteMission: (id: string) => call<void>(`/missions/${id}`, { method: "DELETE" }),
+  regionAt: (p: { lat: number; lon: number }) => post<RegionAt>(`/regions/at`, p),
   makePackage: (id: string, have?: { basemap_sha256: string }) => post<OfflinePackage>(`/missions/${id}/package`, have),
   syncTrips: (logs: TripEvent[]) => post<{ received: number; duplicates: number; total_server_records: number }>("/trips/batch", { logs }),
   trips: () => call<TripEvent[]>("/trips"),

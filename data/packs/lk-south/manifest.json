@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "format": "oceanpack",
+  "region": {
+    "id": "lk-south",
+    "name": "Southern Sri Lanka",
+    "bbox": [
+      78.0,
+      4.5,
+      83.0,
+      9.0
+    ],
+    "timezone": "Asia/Colombo",
+    "ports": [
+      {
+        "id": "galle",
+        "name": "Galle",
+        "lat": 6.03,
+        "lon": 80.22,
+        "position": "approximate"
+      }
+    ],
+    "profile_status": "unvalidated",
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+  },
+  "layers": {
+    "reference": {
+      "source": {
+        "provider": "oceanpack reference tables",
+        "dataset": "starter values copied from the Aceh pack; not validated here",
+        "url": "",
+        "license": "CC0; values are starter envelopes and must be validated locally"
+      },
+      "status": "ok",
+      "kind": "reference",
+      "files": [
+        {
+          "path": "reference/gear_catalog.json",
+          "bytes": 714,
+          "sha256": "b8d81c597a2f3279da307e123bab30d5887f191709fd6bdfa67c3f9187f09ba4"
+        },
+        {
+          "path": "reference/species_profiles.json",
+          "bytes": 5845,
+          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+        },
+        {
+          "path": "reference/vessel_profiles.json",
+          "bytes": 787,
+          "sha256": "9e1fd4baa7395e38649e0135bb1c7b9d329b8e560ec923b508c3d8d0f2c83bbf"
+        }
+      ],
+      "fetched_at": "2026-12-12T01:24:58Z"
+    },
+    "bathymetry": {
+      "variables": {
+        "elevation": {
+          "units": "m",
+          "long_name": "Elevation, negative below sea level"
+        }
+      },
+      "shape": {
+        "lat": 271,
+        "lon": 301
+      },
+      "valid_fraction": {
+        "elevation": 1.0
+      },
+      "resolution_deg": 0.01667,
+      "source": {
+        "provider": "NOAA NCEI ETOPO 2022",
+        "dataset": "ETOPO_2022_v1_15s",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z[(4.5):4:(9.0)][(78.0):4:(83.0)]",
+        "license": "NOAA public data, free to use and redistribute; not for navigation"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "bathymetry/bathymetry.nc",
+          "bytes": 342784,
+          "sha256": "1a08f82797a99b80d5c18d05eb3febd60d88206e244f69bb0d9d71af6e9afb56"
+        }
+      ],
+      "fetched_at": "2026-12-12T11:45:37Z"
+    },
+    "basemap": {
+      "features": 23,
+      "source": {
+        "provider": "NOAA NCEI ETOPO 2022",
+        "dataset": "land polygons traced from elevation > 0",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z[(4.5):4:(9.0)][(78.0):4:(83.0)]",
+        "license": "NOAA public data, free to use and redistribute; not for navigation"
+      },
+      "status": "ok",
+      "kind": "vector",
+      "files": [
+        {
+          "path": "basemap/land.geojson",
+          "bytes": 22022,
+          "sha256": "774333de1afc49436875808513a52b1969ed1747b19055b386db4650310fd1ce"
+        }
+      ],
+      "fetched_at": "2026-12-12T11:45:37Z"
+    },
+    "sst": {
+      "variables": {
+        "sst": {
+          "units": "degree_C",
+          "long_name": "Analysed sea surface temperature"
+        }
+      },
+      "shape": {
+        "time": 8,
+        "lat": 113,
+        "lon": 126
+      },
+      "valid_fraction": {
+        "sst": 0.7778
+      },
+      "resolution_deg": 0.04,
+      "time_start": "2026-12-03T09:00:00Z",
+      "time_end": "2026-12-10T09:00:00Z",
+      "source": {
+        "provider": "NASA JPL PO.DAAC (MUR), served by NOAA CoastWatch",
+        "dataset": "jplMURSST41",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-7:1:last][(4.5):4:(9.0)][(78.0):4:(83.0)]",
+        "license": "JPL PO.DAAC data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "sst/sst.nc",
+          "bytes": 474857,
+          "sha256": "3a2dfaf903c04a3aa1deb1a7a252177661d86c6906b6a7418988936293b659a1"
+        }
+      ],
+      "fetched_at": "2026-12-12T11:45:40Z"
+    },
+    "chlorophyll": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+        }
+      },
+      "shape": {
+        "time": 8,
+        "lat": 109,
+        "lon": 121
+      },
+      "valid_fraction": {
+        "chlor_a": 0.189
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-12-03T12:00:00Z",
+      "time_end": "2026-12-10T12:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT), served by NOAA CoastWatch",
+        "dataset": "erdMH1chla1day_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chla1day_R2022NRT.nc?chlorophyll[last-7:1:last][(4.5):1:(9.0)][(78.0):1:(83.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll/chlorophyll.nc",
+          "bytes": 441405,
+          "sha256": "f192645c51000b20322309b3b5b2bfd8d911f353637c9b6b64e046ee5d7e9df2"
+        }
+      ],
+      "fetched_at": "2026-12-12T11:45:42Z"
+    },
+    "sea_level_currents": {
+      "variables": {
+        "sla": {
+          "units": "m",
+          "long_name": "Sea level anomaly"
+        },
+        "ugos": {
+          "units": "m s-1",
+          "long_name": "Geostrophic current, eastward"
+        },
+        "vgos": {
+          "units": "m s-1",
+          "long_name": "Geostrophic current, northward"
+        }
+      },
+      "shape": {
+        "time": 5,
+        "lat": 19,
+        "lon": 21
+      },
+      "valid_fraction": {
+        "sla": 0.8045,
+        "ugos": 0.8045,
+        "vgos": 0.8045
+      },
+      "resolution_deg": 0.25,
+      "time_start": "2026-11-28T00:00:00Z",
+      "time_end": "2026-12-02T00:00:00Z",
+      "source": {
+        "provider": "NOAA CoastWatch / NESDIS STAR",
+        "dataset": "nesdisSSH1day",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day.nc?sla[last-4:1:last][(4.5):1:(9.0)][(78.0):1:(83.0)],ugos[last-4:1:last][(4.5):1:(9.0)][(78.0):1:(83.0)],vgos[last-4:1:last][(4.5):1:(9.0)][(78.0):1:(83.0)]",
+        "license": "NOAA public data, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "sea_level_currents/sea_level_currents.nc",
+          "bytes": 48750,
+          "sha256": "e9bbd47490fde273784ada9a0c6fcd9007c5fbde77cb3ac1cb4d06ae51a64241"
+        }
+      ],
+      "fetched_at": "2026-12-12T11:45:44Z"
+    },
+    "marine_forecast": {
+      "variables": {
+        "wave_height": {
+          "units": "m",
+          "long_name": "Significant wave height"
+        },
+        "wave_direction": {
+          "units": "degree",
+          "long_name": "Mean wave direction (coming from)"
+        },
+        "wave_period": {
+          "units": "s",
+          "long_name": "Mean wave period"
+        },
+        "current_u": {
+          "units": "m s-1",
+          "long_name": "Surface current, eastward (flowing toward)"
+        },
+        "current_v": {
+          "units": "m s-1",
+          "long_name": "Surface current, northward (flowing toward)"
+        },
+        "wind_speed": {
+          "units": "m s-1",
+          "long_name": "Wind speed at 10 m"
+        },
+        "wind_direction": {
+          "units": "degree",
+          "long_name": "Wind direction at 10 m (coming from)"
+        },
+        "wind_gust": {
+          "units": "m s-1",
+          "long_name": "Wind gust at 10 m"
+        }
+      },
+      "shape": {
+        "time": 144,
+        "lat": 10,
+        "lon": 11
+      },
+      "valid_fraction": {
+        "wave_height": 0.8636,
+        "wave_direction": 0.8636,
+        "wave_period": 0.8636,
+        "current_u": 0.8727,
+        "current_v": 0.8727,
+        "wind_speed": 1.0,
+        "wind_direction": 1.0,
+        "wind_gust": 1.0
+      },
+      "resolution_deg": 0.5,
+      "time_start": "2026-12-12T00:00:00Z",
+      "time_end": "2026-12-17T23:00:00Z",
+      "source": {
+        "provider": "Open-Meteo (marine + weather forecast APIs)",
+        "dataset": "marine-api.open-meteo.com/v1/marine + api.open-meteo.com/v1/forecast",
+        "url": "https://marine-api.open-meteo.com/v1/marine",
+        "license": "CC BY 4.0; free API tier is for non-commercial use"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "marine_forecast/marine_forecast.nc",
+          "bytes": 524627,
+          "sha256": "bd7744bddc4c0ebd0079dc5fb3828b09886e3056077740781cc92f73c83b1e9e"
+        }
+      ],
+      "fetched_at": "2026-12-12T11:45:53Z"
+    }
+  },
+  "built_at": "2026-12-12T11:45:53Z"
+}

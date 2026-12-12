@@ -6,8 +6,9 @@ import { Icon } from "../brand";
 import { haversineKm } from "../geo";
 import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
+import { contains, regionFor } from "../region";
 import { useSession } from "../state";
-import type { AdviceBody, GeoJSON, Lang, Outcome, PackSummary, Port, Position } from "../types";
+import type { AdviceBody, GeoJSON, Lang, Outcome, PackSummary, Port, Position, RegionAt } from "../types";
 import { Result } from "./Result";
 
 type Choice = { kind: "port"; id: string } | { kind: "custom"; lat: number; lon: number };
@@ -18,6 +19,7 @@ const memo = {
   fix: null as Fix | null,
   choice: null as Choice | null,
   manual: { lat: "", lon: "" },
+  region: "",
   vessel: "perahu_5gt",
   species: [] as string[],
   day: "today" as Day,
@@ -74,7 +76,8 @@ function pinsFrom(outcome: Outcome, label: (n: number) => string): Pin[] {
 export function Plan() {
   const { t, lang } = useI18n();
   const { last, setLast, online } = useSession();
-  const [pack, setPack] = useState<PackSummary | null>(null);
+  const [packs, setPacks] = useState<PackSummary[]>([]);
+  const [here, setHere] = useState<RegionAt | null>(null);
   const [ref, setRef] = useState<Reference | null>(null);
   const [land, setLand] = useState<GeoJSON | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -83,7 +86,8 @@ export function Plan() {
   const [busy, setBusy] = useState(pending !== null);
   const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
   const [error, setError] = useState<string | null>(null);
-  const { fix, choice, manual, vessel, species, day, date, time, hours, radius, stops } = form;
+  const { fix, choice, manual, region, vessel, species, day, date, time, hours, radius, stops } = form;
+  const pack = regionFor(packs, region, fix);
   const departDate = dateOf(day, date);
   const update = (patch: Partial<typeof memo>) => {
     Object.assign(memo, patch);
@@ -92,17 +96,36 @@ export function Plan() {
 
   useEffect(() => {
     setLoadError(false);
-    api.packs()
-      .then(async (packs) => {
-        const first = packs[0] ?? null;
-        setPack(first);
-        if (first) setRef(await api.reference(first.id));
-      })
-      .catch(() => setLoadError(true));
+    api.packs().then(setPacks).catch(() => setLoadError(true));
   }, [attempt]);
+  const packId = pack?.id;
+  // ask the server for data around the phone; where none is installed it is fetched now, so poll until it is ready
+  const lat = fix?.lat, lon = fix?.lon;
   useEffect(() => {
-    if (pack) api.basemap(pack.id).then(setLand).catch(() => undefined);
-  }, [pack]);
+    if (lat === undefined || lon === undefined) return;
+    let live = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => api.regionAt({ lat, lon }).then(async (r) => {
+      if (!live) return;
+      setHere(r);
+      if (r.status === "building") timer = setTimeout(check, 5000);
+      else if (r.pack) {
+        const list = await api.packs();
+        if (live) setPacks(list);
+      }
+    }, () => undefined);
+    check();
+    return () => { live = false; clearTimeout(timer); };
+  }, [lat, lon]);
+  useEffect(() => {
+    if (!packId) return;
+    let live = true;
+    setRef(null);
+    setLand(null);
+    api.reference(packId).then((r) => live && setRef(r)).catch(() => live && setLoadError(true));
+    api.basemap(packId).then((l) => live && setLand(l)).catch(() => undefined);
+    return () => { live = false; };
+  }, [packId, attempt]);
 
   const run = useCallback((body: AdviceBody) => {
     const seq = ++latest;
@@ -129,18 +152,19 @@ export function Plan() {
     if (pending) run(pending); // came back while the answer was still on its way
   }, [run]);
 
-  const ports = ref?.ports ?? pack?.ports ?? [];
+  const listedPorts = ref?.ports ?? pack?.ports ?? [];
+  const launch = here?.status === "ready" && here.pack === pack?.id ? here.launch : null;
+  // the closest open water is always offered, so a coast without a listed harbour still has a starting point
+  const ports: Port[] = launch && launch.km <= radius ? [...listedPorts, { id: "launch", name: t("launchName"), lat: launch.lat, lon: launch.lon }] : listedPorts;
+  const outside = !!fix && !!pack && !contains(pack, fix);
   const ranked = ports
     .map((p) => ({ ...p, km: fix ? haversineKm(fix.lat, fix.lon, p.lat, p.lon) : null }))
     .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
+  const showPorts = !!fix || !!region; // a region picked by hand is a choice of its own
   const near = ranked.filter((p) => p.km === null || p.km <= radius);
   const listed = near.length ? near : ranked.slice(0, 1);
 
-  const inside = (p: Position) => {
-    if (!pack) return true;
-    const [w, s, e, n] = pack.bbox;
-    return p.lat >= s && p.lat <= n && p.lon >= w && p.lon <= e;
-  };
+  const inside = (p: Position) => !pack || contains(pack, p);
   const originOf = (c: Choice | null): Position | null => {
     if (!c) return null;
     if (c.kind === "custom") return { lat: c.lat, lon: c.lon };
@@ -258,15 +282,26 @@ export function Plan() {
               {fix ? t(fix.source === "gps" ? "detectedAt" : "manualAt", { p: coordinates(fix, lang) }) : t("notDetected")}
             </p>
             {gps === "denied" && <p className="h-warn" role="alert">{t("gpsDenied")}</p>}
-            {fix && !inside(fix) && pack && <p className="h-warn">{t("outsidePack", { name: pack.name })}</p>}
+            {here?.status === "building" && <p className="h-hint" role="status">{t("regionBuilding")}</p>}
+            {here?.status === "unavailable" && here.reason && <p className="h-warn">{t(here.reason === "daily_limit" ? "regionLimit" : "regionNone")}</p>}
+            {outside && here?.status !== "building" && <p className="h-warn">{t("outsidePack", { name: pack.name })}</p>}
+            {packs.length > 1 && (
+              <label className="h-region">
+                <span>{t("regionLabel")}</span>
+                <select value={region} onChange={(e) => { latest++; pending = null; setBusy(false); setLast(null); update({ region: e.target.value, choice: null, species: [] }); }}>
+                  <option value="">{t("regionAuto")}</option>
+                  {packs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
+              </label>
+            )}
           </div>
 
           <fieldset className="h-card h-ports">
             <legend className="h-sr">{t("nearTpi", { r: radius })}</legend>
             <h2 aria-hidden><Icon name="port" />{t("nearTpi", { r: radius })}</h2>
             {fix && !near.length && ranked.length > 0 && <p className="h-warn">{t("noTpiInRadius", { r: radius })}</p>}
-            {!fix && <p className="h-hint" role="status">{t(gps === "wait" ? "gpsWaiting" : "tpiNeedGps")}</p>}
-            {fix && listed.map((p) => (
+            {!showPorts && <p className="h-hint" role="status">{t(gps === "wait" ? "gpsWaiting" : "tpiNeedGps")}</p>}
+            {showPorts && listed.map((p) => (
               <label key={p.id} className={choice?.kind === "port" && choice.id === p.id ? "on" : ""}>
                 <input type="radio" name="tpi" checked={choice?.kind === "port" && choice.id === p.id} onChange={() => search({ kind: "port", id: p.id })} />
                 <b>{portName(p)}</b>{p.km !== null && <span aria-live="polite">• {kilometres(p.km, lang)}</span>}
@@ -355,7 +390,7 @@ export function Plan() {
             {answer && found > 0 && (
               <>
                 <p className="h-box ok" role="status"><span className="h-tick"><Icon name="check" size={18} /></span><b>{t("found", { n: found, r: shownRadius })}</b></p>
-                <p className="h-hint">{t("foundNote")}{pins.length > found && ` ${t("greyNote")}`}</p>
+                <p className="h-hint">{t("foundNote")}{pins.length > found && ` ${t("greyNote")}`}{pack && pack.id !== "id-aceh" && ` ${t("unvalidatedNote")}`}</p>
               </>
             )}
             {answer && refused && (

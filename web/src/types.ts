@@ -13,6 +13,8 @@ export interface Port { id: string; name: string; lat: number; lon: number }
 export interface LayerInfo { status: string; time_end?: string; age_days?: number; provider?: string }
 export interface PackSummary { id: string; name: string; bbox: number[]; timezone: string; built_at: string; ports: Port[]; layers: Record<string, LayerInfo> }
 
+export interface RegionAt { status: "ready" | "building" | "unavailable"; pack?: string; reason?: string; launch?: { lat: number; lon: number; km: number } | null }
+
 export interface Route { method: "direct" | "around_land"; waypoints: [number, number][]; distance_nm: number }
 export interface FuelPlan {
   distance_one_way_nm: number; hours_out: number; hours_back: number; hours_total: number; fuel_required_l: number;
