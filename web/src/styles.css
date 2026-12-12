@@ -187,3 +187,7 @@ table { display: block; overflow-x: auto; max-width: 100%; }
 }
 
 .welcome .tagline { margin-top: 6px; font-weight: 700; color: #36e0d2; font-size: .95rem; }
+
+.welcome .get-app { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 999px; border: 1.5px solid #36e0d2; background: rgba(54, 224, 210, .12); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.welcome .get-app:hover { background: rgba(54, 224, 210, .24); }
+.welcome .get-app-note { color: #b9dcec; font-size: .78rem; text-align: center; }
