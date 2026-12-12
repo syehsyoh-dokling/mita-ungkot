@@ -155,3 +155,13 @@ label.check { display: flex; gap: 10px; align-items: center; color: var(--ink); 
 }
 .proof { background: var(--sky); border-radius: 14px; padding: 8px 12px; } .proof summary { font-weight: 700; }
 .proof .phase h4 { margin: 8px 0 2px; color: var(--navy); font-size: .9rem; } .proof .phase p { margin: 2px 0; }
+
+/* ---------- production polish: phones and tablets ---------- */
+.welcome .copy { background: rgba(11, 58, 102, .94); border-radius: 24px; padding: 22px 22px 26px; margin: 8px 16px 24px; box-shadow: 0 10px 30px rgba(7, 43, 77, .35); }
+@media (min-width: 560px) { .welcome .copy { margin-left: auto; margin-right: auto; } }
+@media (max-width: 719px) { input, select, textarea { font-size: 16px; } }  /* keeps iOS from zooming on focus */
+html { -webkit-text-size-adjust: 100%; } body { overscroll-behavior-y: none; }
+.app, .brandbar { padding-left: max(0px, env(safe-area-inset-left)); padding-right: max(0px, env(safe-area-inset-right)); }
+button, .pick-row, .tabs button, nav.tabbar a { touch-action: manipulation; min-height: 44px; }
+table { display: block; overflow-x: auto; max-width: 100%; }
+@media (min-width: 720px) and (max-width: 1079px) and (orientation: portrait) { .grid-2 { grid-template-columns: 1fr; } }

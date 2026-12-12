@@ -61,3 +61,9 @@ Sizing and hosting choices (these cost money or need a card on file, so they are
 * Restore: stop the app, then `mita-admin restore FILE` (verifies the copy first), then start it.
 * In-memory rate limiting resets on restart and is per process.
 * Baseline: sea level covers about 10 years only (the satellite record available here); wind, rain and wave history come from ERA5 and ECMWF reanalysis through Open-Meteo on a 1-degree point grid (non-commercial use, attribution kept in the API), so they are coarser than the satellite layers.
+
+## Wording model (production)
+- `nvidia/nemotron-3.5-bolt-e4b` through NVIDIA NIM (OpenAI-compatible), chosen on 12 Dec 2026 by running the real harness on the same trip in Indonesian and English. It was the only one that was both fast (5-10 s) and valid after one retry in both languages. Larger models were slower or failed the schema; Gemma 3 and Mistral Large were not available to the account.
+- The model only words the answer. If its output fails any of the checks twice, the verified template wording is shown instead.
+- The key lives in the git-ignored `.env`, is copied to the box as `/app/state/outside.env` (mode 600) at deploy, and is never in the repository or the bundle.
+- Free-tier limits of the NIM account apply; the template path keeps the service working if the model is unreachable.

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import shlex
 import tarfile
 import tempfile
 from pathlib import Path
@@ -39,6 +40,8 @@ fi
 export MITA_HOST=0.0.0.0 MITA_PORT=8000 MITA_SECRET_KEY="$(cat state/secret)" \\
   MITA_DATABASE_URL=sqlite:////app/state/mitaungkot.sqlite MITA_PACKAGES_DIR=/app/state/packages \\
   MITA_PACKS_DIR=/app/state/packs MITA_EPHEMERIS_DIR=/app/state/ephemeris MITA_REFRESH_INTERVAL_SEC=21600 MITA_PUBLIC_BASE_URL=https://mitaungkot.muwahid.org MITA_BACKUP_INTERVAL_SEC=86400 MITA_BASELINE_REFRESH_INTERVAL_SEC=604800
+[ -f state/outside.env ] && { set -a; . state/outside.env; set +a; }
+export MITA_WELLKNOWN_DISCOVERY=true MITA_SANDBOX_VERIFY=true
 exec venv/bin/mita-api
 """
 
@@ -99,7 +102,13 @@ async def main() -> None:
             start = Path(tmp) / "start.sh"
             start.write_text(START, newline="\n")
             await box.copy_in(str(start), "/workspace/start.sh")
-        code, out = await run(box, "sh", "-c", "cd /app && tar xzf /workspace/bundle.tgz && mv /workspace/start.sh /app/start.sh && echo unpacked")
+            outside = Path(tmp) / "outside.env"  # keys for outside services and the wording model, from the local environment; never in the bundle
+            names = ("WELLKNOWN_API_KEY", "SANDCOVERY_API_KEY", "MITA_LLM_BASE_URL", "MITA_LLM_API_KEY", "MITA_LLM_MODEL")
+            outside.write_text("".join(f"{n}={shlex.quote(os.environ[n])}
+" for n in names if os.environ.get(n)), newline="
+")
+            await box.copy_in(str(outside), "/workspace/outside.env")
+        code, out = await run(box, "sh", "-c", "cd /app && tar xzf /workspace/bundle.tgz && mv /workspace/start.sh /app/start.sh && mkdir -p /app/state && mv /workspace/outside.env /app/state/outside.env && chmod 600 /app/state/outside.env && echo unpacked")
         print(out.strip(), code, flush=True)
         if existing:  # a running process still holds the old code: restart the box to load the new one
             await box.stop()
