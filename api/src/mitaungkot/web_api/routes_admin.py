@@ -16,8 +16,11 @@ from sqlalchemy import func, select
 
 from .. import llm_settings
 from ..db import Activity, AppSetting, Country, Mission, TripLog, User, log
+from ..integrations.sandcovery import SandboxError, Sandcovery
+from ..integrations.wellknown import Wellknown
+from ..integrations.wellknown import manifest as wk_manifest
 from ..security import hash_password
-from .deps import AdminDep, PacksDep, RootDep, SessionDep
+from .deps import AdminDep, PacksDep, RootDep, SessionDep, SettingsDep
 
 LANGUAGES = {"id": "Bahasa Indonesia", "en": "English"}  # the interface languages that exist today
 
@@ -269,3 +272,38 @@ def overview(session: SessionDep, user: AdminDep, packs: PacksDep, country: Anno
         "missions": n_missions, "trip_events": n_trips, "recent": recent, "packs": data,
         "llm": {"configured": llm["configured"], "provider": llm.get("provider"), "model": llm.get("model"), "test_ok": llm.get("test_ok")},
     }
+
+
+# ---------------------------------------------------------------- root: outside services (Wellknown, Sandcovery)
+@admin.get("/integrations")
+def integrations_status(_: RootDep, settings: SettingsDep) -> dict[str, Any]:
+    """Which outside services are configured and switched on. Keys are never returned."""
+    return {
+        "wellknown": {"configured": bool(settings.wellknown_api_key), "in_every_question": settings.wellknown_discovery, "role": "find live data tools; publish our MCP"},
+        "sandcovery": {"configured": bool(settings.sandcovery_api_key), "in_every_question": settings.sandbox_verify, "role": "third cross-check in an isolated sandbox"},
+        "mcp_url": f"{settings.public_base_url.rstrip('/')}/mcp",
+    }
+
+
+@admin.post("/integrations/wellknown/discover")
+def wellknown_discover(_: RootDep, settings: SettingsDep) -> dict[str, Any]:
+    return Wellknown(settings.wellknown_api_key, settings.wellknown_base_url).discover()
+
+
+@admin.post("/integrations/wellknown/publish")
+def wellknown_publish(session: SessionDep, root: RootDep, settings: SettingsDep) -> dict[str, Any]:
+    """List our MCP server in the public registry. Only root can do this, and it is a deliberate click."""
+    result = Wellknown(settings.wellknown_api_key, settings.wellknown_base_url).submit(wk_manifest(settings.public_base_url))
+    log(session, "wellknown_publish", result.get("status", ""), user_id=root.id)
+    session.commit()
+    return result
+
+
+@admin.post("/integrations/sandcovery/test")
+def sandcovery_test(_: RootDep, settings: SettingsDep) -> dict[str, Any]:
+    """Create a sandbox, run one harmless command, destroy it."""
+    try:
+        res = Sandcovery(settings.sandcovery_api_key, settings.sandcovery_base_url).run("echo mitaungkot-sandbox-ok", ttl_seconds=60, timeout_seconds=10)
+    except SandboxError as exc:
+        return {"status": "unavailable", "reason": str(exc)}
+    return {"status": "ok" if res.exit_code == 0 else "failed", "sandbox_id": res.sandbox_id, "provider": res.provider, "stdout": res.stdout.strip()}

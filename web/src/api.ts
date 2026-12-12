@@ -1,5 +1,5 @@
 import type {
-  AdminUser, AdviceBody, Country, GeoJSON, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
+  AdminUser, AdviceBody, Country, GeoJSON, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
   Provider, Species, TripEvent, UiConfig, User, Vessel,
 } from "./types";
 
@@ -68,6 +68,10 @@ export const api = {
   uiConfig: (country: string) => call<UiConfig>(`/ui-config?country=${encodeURIComponent(country)}`),
   admin: {
     providers: () => call<Provider[]>("/admin/providers"),
+    integrations: () => call<IntegrationsView>("/admin/integrations"),
+    wkDiscover: () => post<Record<string, unknown>>("/admin/integrations/wellknown/discover"),
+    wkPublish: () => post<Record<string, unknown>>("/admin/integrations/wellknown/publish"),
+    scTest: () => post<Record<string, unknown>>("/admin/integrations/sandcovery/test"),
     llm: () => call<LlmView>("/admin/llm"),
     saveLlm: (b: { provider: string; base_url: string; model: string; api_key?: string }) => call<LlmView>("/admin/llm", { method: "PUT", body: JSON.stringify(b) }),
     testLlm: (b: { provider?: string; base_url?: string; model?: string; api_key?: string }) => post<LlmTestResult>("/admin/llm/test", b),

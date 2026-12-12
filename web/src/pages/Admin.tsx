@@ -3,7 +3,7 @@ import { api } from "../api";
 import { ErrorNote } from "../components";
 import { useI18n, type Key } from "../i18n";
 import { useSession } from "../state";
-import type { AdminUser, Country, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
+import type { AdminUser, Country, IntegrationsView, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -318,6 +318,44 @@ function UsersPanel() {
   );
 }
 
+// ------------------------------------------------------------------ outside services
+function IntegrationsPanel() {
+  const { t } = useI18n();
+  const [view, setView] = useState<IntegrationsView | null>(null);
+  const [out, setOut] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { api.admin.integrations().then(setView).catch((e) => setError(msg(e))); }, []);
+  const run = async (fn: () => Promise<Record<string, unknown>>) => {
+    setBusy(true); setError(null); setOut(null);
+    try { setOut(JSON.stringify(await fn(), null, 2)); } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+  };
+  const flag = (on: boolean, yes: Key, no: Key) => <span className={`pill ${on ? "on" : "off"}`}>{t(on ? yes : no)}</span>;
+  return (
+    <>
+      <section className="card">
+        <h3>Wellknown</h3>
+        <p className="muted">{t("wkDesc")}</p>
+        {view && <div className="chips">{flag(view.wellknown.configured, "configured", "notConfigured")}{flag(view.wellknown.in_every_question, "inEveryQuestion", "notInEveryQuestion")}</div>}
+        <div className="row">
+          <button className="secondary" disabled={busy} onClick={() => run(api.admin.wkDiscover)}>{t("wkDiscover")}</button>
+          <button className="primary" disabled={busy || !view?.wellknown.configured} onClick={() => confirm(t("wkPublishConfirm", { url: view?.mcp_url ?? "" })) && run(api.admin.wkPublish)}>{t("wkPublish")}</button>
+        </div>
+        <p className="muted small">{t("wkPublishNote")} {view?.mcp_url}</p>
+      </section>
+      <section className="card">
+        <h3>Sandcovery</h3>
+        <p className="muted">{t("scDesc")}</p>
+        {view && <div className="chips">{flag(view.sandcovery.configured, "configured", "notConfigured")}{flag(view.sandcovery.in_every_question, "inEveryQuestion", "notInEveryQuestion")}</div>}
+        <button className="secondary" disabled={busy || !view?.sandcovery.configured} onClick={() => run(api.admin.scTest)}>{t("scTest")}</button>
+        {!view?.sandcovery.configured && <p className="muted small">{t("scNeedKey")}</p>}
+      </section>
+      {out && <pre className="card small" style={{ overflow: "auto", maxHeight: 320 }}>{out}</pre>}
+      <ErrorNote error={error} />
+    </>
+  );
+}
+
 // ------------------------------------------------------------------ the two dashboards
 export function RootApp() {
   return (
@@ -326,6 +364,7 @@ export function RootApp() {
       tabs={[
         { id: "overview", label: "tabOverview", body: <OverviewPanel /> },
         { id: "llm", label: "tabLlm", body: <LlmPanel /> },
+        { id: "integrations", label: "tabIntegrations", body: <IntegrationsPanel /> },
         { id: "countries", label: "tabCountries", body: <CountriesPanel /> },
         { id: "users", label: "tabUsers", body: <UsersPanel /> },
       ]}

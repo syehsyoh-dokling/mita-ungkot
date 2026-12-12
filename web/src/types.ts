@@ -26,9 +26,11 @@ export interface Candidate {
 }
 export interface Blocker { code: string; message: string }
 export interface DataState { status: string; age_days?: number; time_end?: string | null }
+export interface Receipt { id: string; quantity: string; unit: string; primary: { engine: string; value: unknown }; secondary: { engine: string; value: unknown } | null; difference: number | null; status: string; extra?: { sandbox_id?: string } }
 export interface Evidence {
   recommended_id: string | null; candidates: Candidate[]; blockers: Blocker[]; confidence: "high" | "medium" | "low";
   data: Record<string, DataState>; species_names: Record<string, string>; origin: Position; depart_time: string; timezone: string;
+  verification?: { status: string; counts: { agree: number; disagree: number; unavailable: number }; receipts: Receipt[]; engines: { primary: string; secondary: string[] }; sandbox?: { status: string; reason?: string; sandbox_id?: string; provider?: string } };
 }
 export interface Answer {
   decision: Decision; zone_id: string | null; target_lat: number | null; target_lon: number | null; species: string[];
@@ -38,7 +40,9 @@ export interface Outcome {
   status: "answered" | "refused"; answer: Answer | null; refusal: { message: string; reasons: string[] } | null;
   evidence: Evidence; attempts: { attempt: number; failures: { check: string; message: string }[] }[];
   model: string; warnings: { text: string; issuer: string; severity: string }[]; pack: string;
+  trace?: TraceStep[]; registry?: { status: string; needs: Record<string, { status: string; recommendation: { agent: string; endpoint: string | null; basis: string } | null }> };
 }
+export interface TraceStep { step: string; phase: "reason" | "connect" | "act" | "prove"; tool: string; status: string; ms: number; detail: string }
 export interface AdviceBody {
   origin: Position; vessel: string; gears?: string[]; species?: string[]; depart_time?: string; fishing_hours: number; pack?: string; lang: Lang;
 }
@@ -62,3 +66,4 @@ export interface OfflinePackage {
 }
 export interface GeoJSON { type: string; features: { geometry: { type: string; coordinates: unknown } }[] }
 export interface TripEvent { id: string; kind: "catch" | "arrival" | "note" | "departure" | "return"; recorded_at: string; mission_id?: string; payload: Record<string, unknown> }
+export interface IntegrationsView { wellknown: { configured: boolean; in_every_question: boolean; role: string }; sandcovery: { configured: boolean; in_every_question: boolean; role: string }; mcp_url: string }

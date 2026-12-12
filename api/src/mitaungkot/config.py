@@ -5,13 +5,14 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="MITA_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="MITA_", env_file=".env", extra="ignore", populate_by_name=True)
 
     packs_dir: Path = REPO_ROOT / "data" / "packs"
     default_pack: str = "id-aceh"
@@ -40,6 +41,15 @@ class Settings(BaseSettings):
     # Satellite / forecast connectors: refresh every installed pack on this interval (0 = off).
     refresh_interval_sec: int = 0
     refresh_first_delay_sec: int = 30
+
+    # Wellknown (agent/tool registry) and Sandcovery (ephemeral sandboxes). Both are optional and never decide an answer.
+    wellknown_api_key: str = Field("", validation_alias=AliasChoices("WELLKNOWN_API_KEY", "MITA_WELLKNOWN_API_KEY"))
+    wellknown_base_url: str = "https://wellknown.network/api/v1"
+    wellknown_discovery: bool = False  # add a "connect" step to every trip question
+    sandcovery_api_key: str = Field("", validation_alias=AliasChoices("SANDCOVERY_API_KEY", "MITA_SANDCOVERY_API_KEY"))
+    sandcovery_base_url: str = "https://www.sandcovery.com/api/v1"
+    sandbox_verify: bool = False  # run the third, sandboxed cross-check on every trip question
+    public_base_url: str = "https://mita.muwahid.org"
 
     @property
     def llm_enabled(self) -> bool:

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, hasToken } from "../api";
 import { Icon } from "../brand";
-import { Banner, DataChips, ErrorNote } from "../components";
+import { Banner, DataChips, ErrorNote, Proof } from "../components";
 import { useI18n } from "../i18n";
 import { useNavigate } from "react-router-dom";
 import { SeaMap } from "../SeaMap";
@@ -110,6 +110,7 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
       )}
       {note && <p className="ok-note">{note}</p>}
       <ErrorNote error={error} />
+      <Proof trace={outcome.trace} verification={ev.verification} registry={outcome.registry} />
       <p className="muted small">{t("notForNav")}</p>
     </section>
   );

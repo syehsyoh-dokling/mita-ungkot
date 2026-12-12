@@ -80,6 +80,14 @@ const ID = {
   readyToSend: "Siap kirim", readyToSync: "Siap disinkronkan", secureNote: "Data dikirim terenkripsi ke akun Anda.", syncNowBtn: "Sinkron sekarang", saveForLater: "Simpan dulu",
   kindCatch: "Tangkapan", kindArrival: "Titik tiba", kindDeparture: "Berangkat", kindReturn: "Pulang", kindNote: "Catatan",
   mapTitle: "Peta", mapNote: "Peta daratan dari paket data, tanpa unduhan peta online. Kedalaman kasar.",
+  proofTitle: "Cara jawaban ini diperiksa", proofAgree: "{a} dari {n} pemeriksaan independen sepakat",
+  phaseReason: "1. Menalar: data, peringatan, mesin", phaseConnect: "2. Menghubungkan: alat luar", phaseAct: "3. Bertindak: kata-kata jawaban", phaseProve: "4. Membuktikan: mesin independen",
+  sandboxRan: "Dihitung ulang di kotak pasir terisolasi {id} ({p}).", sandboxOff: "Kotak pasir tidak dipakai",
+  registryTitle: "Alat data hidup di registri Wellknown", registryNone: "tidak ada yang hidup", registryNote: "Hanya daftar; tidak ada angkanya yang dipakai dalam jawaban ini.",
+  tabIntegrations: "Layanan luar", configured: "Kunci terpasang", notConfigured: "Kunci belum ada", inEveryQuestion: "Aktif di setiap pertanyaan", notInEveryQuestion: "Belum aktif di pertanyaan",
+  wkDesc: "Registri agen dan server MCP. Dipakai untuk mencari alat data yang sedang hidup dan untuk mendaftarkan MCP kita.", wkDiscover: "Cari alat data", wkPublish: "Daftarkan MCP kita",
+  wkPublishConfirm: "Daftarkan {url} di registri publik Wellknown? Ini terlihat oleh umum.", wkPublishNote: "Tercatat sebagai belum terverifikasi sampai pemilik mengklaimnya. Alamat MCP:",
+  scDesc: "Kotak pasir sementara. Pemeriksaan ketiga menghitung ulang jarak dan BBM di mesin terpisah lalu dibuang.", scTest: "Tes kotak pasir", scNeedKey: "Buat kunci API di dashboard Sandcovery lalu isi SANDCOVERY_API_KEY di .env.",
 } as const;
 
 export type Key = keyof typeof ID;
@@ -163,6 +171,14 @@ const EN: Record<Key, string> = {
   readyToSend: "Ready to send", readyToSync: "Ready to sync", secureNote: "Data is sent encrypted to your account.", syncNowBtn: "Sync now", saveForLater: "Save for later",
   kindCatch: "Catch", kindArrival: "Arrival", kindDeparture: "Departure", kindReturn: "Return", kindNote: "Note",
   mapTitle: "Map", mapNote: "Land map comes from the data pack, no online map download. Depth is coarse.",
+  proofTitle: "How this answer was checked", proofAgree: "{a} of {n} independent checks agree",
+  phaseReason: "1. Reason: data, warnings, engine", phaseConnect: "2. Connect: outside tools", phaseAct: "3. Act: wording the answer", phaseProve: "4. Prove: independent engines",
+  sandboxRan: "Re-derived in isolated sandbox {id} ({p}).", sandboxOff: "Sandbox not used",
+  registryTitle: "Live data tools in the Wellknown registry", registryNone: "none live", registryNote: "A list only; none of their numbers are used in this answer.",
+  tabIntegrations: "Outside services", configured: "Key installed", notConfigured: "No key yet", inEveryQuestion: "On in every question", notInEveryQuestion: "Not on in questions",
+  wkDesc: "Registry of agents and MCP servers. Used to find live data tools and to list our own MCP.", wkDiscover: "Find data tools", wkPublish: "List our MCP",
+  wkPublishConfirm: "List {url} in the public Wellknown registry? It will be publicly visible.", wkPublishNote: "Recorded as unverified until the owner claims it. MCP address:",
+  scDesc: "Short-lived sandbox. The third cross-check re-derives distance and fuel on a separate machine, then discards it.", scTest: "Test the sandbox", scNeedKey: "Create an API key in the Sandcovery dashboard, then set SANDCOVERY_API_KEY in .env.",
 };
 
 const TABLES: Record<Lang, Record<Key, string>> = { id: ID, en: EN };

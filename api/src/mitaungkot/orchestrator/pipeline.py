@@ -17,10 +17,19 @@ from typing import Any
 
 from ..engine.advisor import FRESHNESS_DAYS, build_evidence
 from ..engine.pack import Pack
-from ..engines import crosscheck
+from ..engines import crosscheck, sandbox_check
 from ..harness import loop, template_model
 from ..harness.models import Model
 from ..i18n import Lang
+from ..integrations.sandcovery import Sandcovery
+from ..integrations.wellknown import Wellknown
+
+PHASE = {
+    "data_freshness": "reason", "official_warnings": "reason", "engine_evidence": "reason",
+    "registry_discovery": "connect",
+    "template_fallback": "act",
+    "cross_check": "prove", "sandbox_verify": "prove", "wording_and_verification": "act",
+}
 
 
 class Trace:
@@ -32,10 +41,10 @@ class Trace:
         try:
             value = fn()
         except Exception as exc:  # noqa: BLE001 - a failed step is recorded, then re-raised for the caller
-            self.steps.append({"step": name, "tool": tool, "status": "error", "ms": round((time.perf_counter() - started) * 1000), "detail": f"{type(exc).__name__}: {exc}"})
+            self.steps.append({"step": name, "phase": PHASE.get(name, "act"), "tool": tool, "status": "error", "ms": round((time.perf_counter() - started) * 1000), "detail": f"{type(exc).__name__}: {exc}"})
             raise
         status, detail = summarize(value)
-        self.steps.append({"step": name, "tool": tool, "status": status, "ms": round((time.perf_counter() - started) * 1000), "detail": detail})
+        self.steps.append({"step": name, "phase": PHASE.get(name, "act"), "tool": tool, "status": status, "ms": round((time.perf_counter() - started) * 1000), "detail": detail})
         return value
 
 
@@ -55,6 +64,14 @@ def _freshness(states: dict[str, str]) -> tuple[str, str]:
     return ("blocked" if bad else "ok"), (f"stale or missing: {bad}" if bad else f"layers: {states}")
 
 
+def _registry_detail(r: dict[str, Any]) -> str:
+    parts = []
+    for need, res in r["needs"].items():
+        rec = res.get("recommendation")
+        parts.append(f"{need}: {rec['agent'] if rec else res.get('error', 'no live match')}")
+    return "; ".join(parts)
+
+
 def orchestrate(
     request: dict[str, Any],
     pack: Pack,
@@ -62,13 +79,26 @@ def orchestrate(
     now: datetime | None = None,
     lang: Lang = "id",
     warnings: list[dict[str, Any]] | None = None,
+    wellknown: Wellknown | None = None,
+    sandbox: Sandcovery | None = None,
 ) -> dict[str, Any]:
+    """``wellknown`` and ``sandbox`` are optional: when given, a registry lookup and a sandboxed cross-check are added.
+
+    Registry results stay in the response body, never in the evidence the wording model sees: text from a third-party
+    registry must not be able to steer the answer.
+    """
     now = now or datetime.now(UTC)
     warnings = warnings or []
     trace = Trace()
     trace.step("data_freshness", "freshness policy (pack ages)", lambda: _freshness_of(pack, now), _freshness)
     trace.step("official_warnings", "marine snapshots", lambda: warnings,
                lambda w: ("blocked" if w else "ok", f"{len(w)} active warning(s)" if w else "none active"))
+    registry: dict[str, Any] | None = None
+    if wellknown is not None:
+        registry = trace.step(
+            "registry_discovery", "Wellknown registry (find live data tools)", wellknown.discover,
+            lambda r: ("ok" if r["status"] == "ok" else r["status"], _registry_detail(r)),
+        )
     evidence = trace.step(
         "engine_evidence", "engine.advisor.build_evidence",
         lambda: build_evidence(pack, request, now, lang=lang, official_warning=bool(warnings)),
@@ -78,6 +108,13 @@ def orchestrate(
         "cross_check", "pyproj + Skyfield + pint", lambda: crosscheck.run(evidence),
         lambda v: ("ok" if v["status"] in ("confirmed", "none") else v["status"], f"{v['counts']}"),
     )
+    if sandbox is not None:
+        box = trace.step(
+            "sandbox_verify", "Sandcovery sandbox (stdlib Vincenty + fuel arithmetic)", lambda: sandbox_check.run(evidence, sandbox),
+            lambda b: ("ok" if b["status"] == "ran" and b.get("agree") == b.get("total") else b["status"] if b["status"] != "ran" else "disagree",
+                       f"{b.get('agree')}/{b.get('total')} agree in {b.get('sandbox_id')}" if b["status"] == "ran" else b.get("reason", "")),
+        )
+        evidence["verification"] = sandbox_check.merge(evidence["verification"], box)
     outcome = trace.step(
         "wording_and_verification", "model + harness checks",
         lambda: loop.run(request, pack, model, now=now, lang=lang, evidence=evidence),
@@ -94,4 +131,6 @@ def orchestrate(
         outcome, used = fallback, "template_fallback"
     body = outcome.as_dict()
     body.update(model=used, warnings=warnings, pack=pack.id, trace=trace.steps)
+    if registry is not None:
+        body["registry"] = registry
     return body

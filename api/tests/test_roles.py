@@ -129,3 +129,13 @@ def test_root_creates_a_country_with_its_superadmin(client: TestClient, roles):
 def test_signup_to_unknown_country_is_refused(client: TestClient):
     r = client.post(f"{API}/auth/register", json={"email": "q@t.example", "password": PASSWORD, "name": "Q", "country": "ZZ"})
     assert r.status_code == 422
+
+
+def test_integrations_are_root_only_and_never_show_keys(client: TestClient, roles):
+    for who in ("fisher", "admin.id"):
+        assert client.get(f"{API}/admin/integrations", headers=roles[who]).status_code == 403
+        assert client.post(f"{API}/admin/integrations/wellknown/publish", headers=roles[who]).status_code == 403
+    view = client.get(f"{API}/admin/integrations", headers=roles["root"]).json()
+    assert set(view) == {"wellknown", "sandcovery", "mcp_url"}
+    assert all(isinstance(view[k]["configured"], bool) for k in ("wellknown", "sandcovery"))
+    assert not any("wk_" in str(v) or "ak_" in str(v) for v in view.values())

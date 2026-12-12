@@ -9,8 +9,10 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from ..config import get_settings
 from ..engine.pack import Pack
 from ..harness.models import Model
+from ..integrations import from_settings
 from ..marine.service import active_warnings
 from ..orchestrator import orchestrate
 from .schemas import AdviceRequest
@@ -28,7 +30,8 @@ def advise(
     The fallback is itself verified, and the response says which model produced the answer.
     """
     warnings = active_warnings(session, pack.id, now) if session is not None else []
-    return orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings)
+    wellknown, sandbox = from_settings(get_settings())  # both None unless the operator switched them on
+    return orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox)
 
 
 def canonical_sha256(payload: Any) -> str:

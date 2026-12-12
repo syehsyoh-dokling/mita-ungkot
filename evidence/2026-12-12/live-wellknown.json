@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-12",
+ "key_configured": true,
+ "status": "answered",
+ "trace": [
+  {
+   "step": "data_freshness",
+   "phase": "reason",
+   "status": "ok",
+   "detail": "layers: {'sst': 'fresh', 'chlorophyll': 'fresh'}"
+  },
+  {
+   "step": "official_warnings",
+   "phase": "reason",
+   "status": "ok",
+   "detail": "none active"
+  },
+  {
+   "step": "registry_discovery",
+   "phase": "connect",
+   "status": "ok",
+   "detail": "marine_forecast: solano-marine-outdoor-weather; sea_surface_temperature: no live match; chlorophyll: coin-railz"
+  },
+  {
+   "step": "engine_evidence",
+   "phase": "reason",
+   "status": "ok",
+   "detail": "18 candidate zones, recommended=cakalang-2"
+  },
+  {
+   "step": "cross_check",
+   "phase": "prove",
+   "status": "ok",
+   "detail": "{'agree': 35, 'disagree': 0, 'unavailable': 0}"
+  },
+  {
+   "step": "wording_and_verification",
+   "phase": "act",
+   "status": "answered",
+   "detail": "1 attempt(s)"
+  }
+ ],
+ "registry": {
+  "marine_forecast": "solano-marine-outdoor-weather",
+  "sea_surface_temperature": null,
+  "chlorophyll": "coin-railz"
+ },
+ "registry_status": "ok"
+}

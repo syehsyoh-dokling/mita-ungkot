@@ -153,3 +153,5 @@ label.check { display: flex; gap: 10px; align-items: center; color: var(--ink); 
   .app > main { padding: 10px 28px; } .grid-2 { grid-template-columns: minmax(380px, 460px) 1fr; }
   .sea-footer { margin: 18px -28px 0; height: 200px; }
 }
+.proof { background: var(--sky); border-radius: 14px; padding: 8px 12px; } .proof summary { font-weight: 700; }
+.proof .phase h4 { margin: 8px 0 2px; color: var(--navy); font-size: .9rem; } .proof .phase p { margin: 2px 0; }

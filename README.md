@@ -122,6 +122,9 @@ All settings are environment variables with the `MITA_` prefix; see [.env.exampl
 The optional LLM is any OpenAI-compatible endpoint (`MITA_LLM_BASE_URL`, `MITA_LLM_API_KEY`,
 `MITA_LLM_MODEL`). Without it the verified template wording is used.
 
+Optional outside services (Wellknown registry, Sandcovery sandbox) are described in [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md):
+`MITA_WELLKNOWN_DISCOVERY`, `MITA_SANDBOX_VERIFY`, `WELLKNOWN_API_KEY`, `SANDCOVERY_API_KEY`.
+
 ## Accounts: three roles
 
 | Role | Signs in at | Can do |
