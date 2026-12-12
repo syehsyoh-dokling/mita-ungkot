@@ -19,9 +19,9 @@ from typing import Any
 
 import httpx
 
-TIMEOUT = 6.0
+TIMEOUT = 12.0  # the 1-vCPU box is slow right after a restart and while the model is answering
 CACHE_OK_SECONDS = 600  # a registry answer is good for ten minutes, so a trip question rarely waits on it
-CACHE_FAIL_SECONDS = 60
+CACHE_FAIL_SECONDS = 20
 _cache: dict[tuple[str, str], tuple[float, dict[str, Any]]] = {}
 
 # What the advisor needs from the outside world, phrased the way the registry's resolver expects.
