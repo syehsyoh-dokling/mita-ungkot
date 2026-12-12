@@ -18,8 +18,9 @@ from . import ask
 from .deps import ModelDep, PacksDep, SessionDep, current_user_optional, utcnow
 from .metering import CallerDep
 from .outlook import build_outlook
-from .schemas import AdviceRequest, AskRequest, Position, RouteRequest
+from .schemas import AdviceRequest, AskRequest, Position, RouteRequest, TripPlanRequest
 from .service import advise
+from .tripplan import Unreachable, build_trip
 
 router = APIRouter(tags=["public"])
 
@@ -125,6 +126,20 @@ def outlook(body: AdviceRequest, session: SessionDep, packs: PacksDep, _who: Cal
     ondemand.refresh_if_stale(pack.id, packs.reload)
     warnings = active_warnings(session, pack.id, now)
     return {**build_outlook(pack, body, now, official_warning=bool(warnings)), "warnings": warnings}
+
+
+@router.post("/trip-plan")
+def trip_plan(body: TripPlanRequest, packs: PacksDep, _who: CallerDep) -> dict[str, Any]:
+    """Route, arrival times, fuel and places to keep out of, for one or several chosen points."""
+    pack = packs.get(body.trip.pack)
+    points = [p.model_dump() for p in body.points]
+    outside = next((i for i, p in enumerate(points) if not pack.contains(p["lat"], p["lon"])), None)
+    if outside is not None or not pack.contains(body.trip.origin.lat, body.trip.origin.lon):
+        raise HTTPException(422, {"code": "outside_region", "point": -1 if outside is None else outside})
+    try:
+        return build_trip(pack, body.trip, points, body.trip.as_of or utcnow(), optimize=body.optimize)
+    except Unreachable as exc:
+        raise HTTPException(422, {"code": "no_route", "point": exc.index}) from exc
 
 
 @router.post("/ask")

@@ -56,6 +56,12 @@ export function portName(p: { name: string }, lang: Lang): string {
 export const providerName = (s: string, lang: Lang) =>
   lang === "en" ? s : s.replace(", served by ", ", disajikan oleh ").replace("oceanpack reference tables", "tabel acuan oceanpack").replace("(marine + weather forecast APIs)", "(API prakiraan laut dan cuaca)");
 
+export function coords(p: { lat: number; lon: number }, lang: Lang) {
+  const n = (v: number) => Math.abs(v).toLocaleString(locale(lang), { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const [north, south, east, west] = lang === "id" ? ["LU", "LS", "BT", "BB"] : ["N", "S", "E", "W"];
+  return `${n(p.lat)}° ${p.lat >= 0 ? north : south}, ${n(p.lon)}° ${p.lon >= 0 ? east : west}`;
+}
+
 export const compass = (point: string, t: T) => code(t, "dir", point);
 
 /** Mission names are made by the app as "<fish or trip> <date>": the first part follows the language. */

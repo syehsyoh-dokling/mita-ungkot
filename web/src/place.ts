@@ -4,6 +4,7 @@ import { api, type Reference } from "./api";
 import { haversineKm } from "./geo";
 import { useI18n } from "./i18n";
 import { contains, regionFor } from "./region";
+import type { Choice } from "./trip";
 import type { GeoJSON, PackSummary, Port, Position, RegionAt } from "./types";
 
 export type Fix = Position & { source: "gps" | "manual" };
@@ -11,7 +12,7 @@ export type Fix = Position & { source: "gps" | "manual" };
 /** Survives a visit to another screen. */
 const place = { fix: null as Fix | null, region: "", manual: { lat: "", lon: "" } };
 
-export function usePlace(radius: number, { locate = true }: { locate?: boolean } = {}) {
+export function usePlace(radius: number, { locate = true, region: wanted }: { locate?: boolean; region?: string } = {}) {
   const { t } = useI18n();
   const [state, setState] = useState({ ...place });
   const [packs, setPacks] = useState<PackSummary[]>([]);
@@ -22,7 +23,8 @@ export function usePlace(radius: number, { locate = true }: { locate?: boolean }
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
-  const { fix, region, manual } = state;
+  const { fix, manual } = state;
+  const region = wanted || state.region; // a plan keeps the region its places are in
   const pack = regionFor(packs, region, fix, here?.status === "ready" ? here.pack : undefined);
 
   const update = useCallback((patch: Partial<typeof place>) => {
@@ -113,4 +115,16 @@ export function usePlace(radius: number, { locate = true }: { locate?: boolean }
     /** false while the server has not yet said which data covers the phone */
     settled: !fix || !!region || hereFailed || (!!here && here.status !== "building"),
   };
+}
+
+/** Where a trip starts: the port picked, else the nearest one, else the phone itself. */
+export function departurePoint(spot: ReturnType<typeof usePlace>, choice: Choice | null) {
+  const { fix, ranked, near, pack, region } = spot;
+  const me: Position | null = fix ? { lat: +fix.lat.toFixed(3), lon: +fix.lon.toFixed(3) } : null;
+  const inside = !!fix && !!pack && contains(pack, fix);
+  const port = choice?.kind === "port" ? ranked.find((p) => p.id === choice.id) : undefined;
+  const fallback = fix ? near[0] ?? (inside ? undefined : region ? ranked[0] : undefined) : region ? ranked[0] : undefined;
+  const from = choice?.kind === "custom" ? undefined : port ?? fallback;
+  const origin: Position | null = choice?.kind === "custom" ? { lat: choice.lat, lon: choice.lon } : from ? { lat: from.lat, lon: from.lon } : me;
+  return { from, origin, me };
 }

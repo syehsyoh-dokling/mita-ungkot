@@ -6,7 +6,9 @@ import { hasToken } from "./api";
 import { Account, Privacy } from "./pages/Account";
 import { AdminLogin, RootApp, SuperadminApp } from "./pages/Admin";
 import { Dashboard } from "./pages/Dashboard";
-import { Data } from "./pages/Data";
+import { Gear } from "./pages/Gear";
+import { MapPage } from "./pages/MapPage";
+import { Move } from "./pages/Move";
 import { Download } from "./pages/Download";
 import { Help } from "./pages/Help";
 import { History } from "./pages/History";
@@ -63,7 +65,9 @@ function FisherApp() {
           <Route path="/search" element={<Plan />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/help" element={<Help />} />
-          <Route path="/data" element={<Data />} />
+          <Route path="/data" element={<MapPage />} />
+          <Route path="/move" element={<Move />} />
+          <Route path="/gear" element={<Gear />} />
           <Route path="/missions" element={<Missions />} />
           <Route path="/offline" element={<Offline />} />
           <Route path="/navigate" element={<Navigate />} />

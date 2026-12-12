@@ -1,4 +1,5 @@
 /* The seven days: weather strip, what each day is good for, and the route of the chosen day. */
+import { AddPoint } from "../AddPoint";
 import { Icon } from "../brand";
 import { bearingDeg, compassPoint, NM_KM } from "../geo";
 import { HomeMap } from "../HomeMap";
@@ -71,6 +72,7 @@ export function Advice({ outlook, day, onDay, origin }: Picked & { origin: Posit
                     <p key={`${s.lat},${s.lon}`}>
                       <b>{t("fishPoint", { n: i + 1 })}</b> {fishList(s.species, t, outlook.species_names)} · {t("spotWhere", { km: num(s.distance_km, lang, 0), dir: compass(compassPoint(bearingDeg(origin.lat, origin.lon, s.lat, s.lon)), t) })}
                       {" · "}{t("spotTrip", { h: num(s.hours_total, lang, 1), l: num(s.fuel_required_l, lang, 0) })}
+                      <AddPoint point={s} pack={outlook.pack} />
                     </p>
                   ))}
                 </div>

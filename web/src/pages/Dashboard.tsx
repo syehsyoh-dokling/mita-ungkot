@@ -13,10 +13,10 @@ import { useI18n } from "../i18n";
 import { errorText, locale, missionName, portName, regionName } from "../names";
 import { loadPackage, packageExpired } from "../offline";
 import { alertsOf, useOutlook } from "../outlook";
-import { usePlace } from "../place";
+import { departurePoint, usePlace } from "../place";
 import { contains } from "../region";
 import { trip, type Choice } from "../trip";
-import type { AdviceBody, Position } from "../types";
+import type { AdviceBody } from "../types";
 import { useBoat } from "../useBoat";
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -26,7 +26,7 @@ export function Dashboard() {
   const go = useNavigate();
   const { radius, hours, species } = trip;
   const spot = usePlace(radius);
-  const { fix, gps, pack, ref, near, ranked, showPorts, region } = spot;
+  const { fix, gps, pack, ref, ranked, showPorts, region } = spot;
   const boat = useBoat(ref);
   const [choice, setChoice] = useState<Choice | null>(trip.choice);
   const [fuelOpen, setFuelOpen] = useState(false);
@@ -35,12 +35,7 @@ export function Dashboard() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setSlot(document.getElementById("bell-slot")), []);
 
-  // where the trip starts: the port picked, else the nearest one, else the phone itself
-  const port = choice?.kind === "port" ? ranked.find((p) => p.id === choice.id) : undefined;
-  const fallback = fix ? near[0] : region ? ranked[0] : undefined;
-  const from = choice?.kind === "custom" ? undefined : port ?? fallback;
-  const me: Position | null = fix ? { lat: +fix.lat.toFixed(3), lon: +fix.lon.toFixed(3) } : null;
-  const origin: Position | null = choice?.kind === "custom" ? { lat: choice.lat, lon: choice.lon } : from ? { lat: from.lat, lon: from.lon } : me;
+  const { from, origin, me } = departurePoint(spot, choice);
   const originName = from ? portName(from, lang) : t(choice?.kind === "custom" && !(me && choice.lat === me.lat && choice.lon === me.lon) ? "chosenPoint" : "myPosition");
   const covered = !!origin && !!pack && contains(pack, origin);
   const body: AdviceBody | null = covered && spot.settled && ref ? {
@@ -188,7 +183,9 @@ export function Dashboard() {
           {([
             ["/history", "history", "menuLog", "menuLogNote"],
             ["/offline", "download", "menuOffline", "menuOfflineNote"],
-            ["/missions", "calendar", "menuPlans", "menuPlansNote"],
+            ["/missions#saved", "calendar", "menuPlans", "menuPlansNote"],
+            ["/move", "navigate", "menuMove", "menuMoveNote"],
+            ["/gear", "check", "menuGear", "menuGearNote"],
             ["/settings", "gear", "menuSettings", "menuSettingsNote"],
             ["/help", "help", "menuHelp", "menuHelpNote"],
           ] as const).map(([to, icon, title, note]) => (

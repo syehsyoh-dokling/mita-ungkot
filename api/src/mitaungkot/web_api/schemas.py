@@ -78,6 +78,16 @@ class AdviceRequest(BaseModel):
         return out
 
 
+class TripPoint(Position):
+    species: list[str] = Field(default_factory=list, max_length=20)
+
+
+class TripPlanRequest(BaseModel):
+    trip: AdviceRequest
+    points: list[TripPoint] = Field(min_length=1, max_length=5)
+    optimize: bool = Field(default=True, description="Put the points in the shortest round-trip order.")
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=2, max_length=300)
     trip: AdviceRequest

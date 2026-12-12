@@ -77,6 +77,20 @@ export interface Outlook {
   species_names: Record<string, string>; warnings: { issuer: string; text: string }[];
 }
 export interface AskAnswer { answer: string; source: "model" | "rules"; model: string | null }
+export interface TripLeg {
+  /** input indices; -1 is the departure point */
+  from: number; to: number; waypoints: [number, number][]; distance_km: number; hours: number; depart: string; arrive: string; leave: string | null; fuel_l: number;
+}
+export interface TripHazards {
+  shallow: [number, number][]; rough: { lat: number; lon: number; wave_m: number }[]; rough_size_deg: number; no_straight_line: [number, number][][];
+}
+export interface TripPlan {
+  pack: string; timezone: string; origin: Position; order: number[]; legs: TripLeg[];
+  totals: { distance_km: number; hours: number; return_time: string; fuel_required_l: number; fuel_aboard_l: number; fits_fuel: boolean };
+  sea: { status: "ok" | "unsafe" | "unknown"; max_wave_m?: number; max_wind_ms?: number; reasons?: string[] };
+  hazards: TripHazards;
+  vessel: { speed_kn: number; cruise_lph: number; max_wave_m: number; max_wind_ms: number; gears: string[]; tank_l: number };
+}
 export type Role = "root" | "superadmin" | "enduser";
 export interface User { id: string; email: string; name: string; role: Role; country: string | null }
 export interface UiConfig { code: string; name: string; languages: Lang[]; default_lang: Lang; available: Record<string, string> }

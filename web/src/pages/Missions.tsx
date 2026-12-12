@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
+import { CurrentPlanSection } from "./CurrentPlan";
 import { Icon } from "../brand";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
@@ -11,7 +12,19 @@ import type { Mission } from "../types";
 
 type Tab = "active" | "saved" | "done";
 
+/** "Rencana": the plan in hand, then the plans saved to the account. */
 export function Missions() {
+  const { hash } = useLocation();
+  useEffect(() => { if (hash === "#saved") document.getElementById("saved")?.scrollIntoView(); }, [hash]);
+  return (
+    <section className="screen">
+      <CurrentPlanSection />
+      <SavedPlans />
+    </section>
+  );
+}
+
+function SavedPlans() {
   const { t, lang } = useI18n();
   const { user } = useSession();
   const go = useNavigate();
@@ -24,7 +37,7 @@ export function Missions() {
   const load = useCallback(() => { api.missions().then(setItems).catch(setError); }, []);
   useEffect(() => { if (user) load(); }, [user, load]);
 
-  if (!user) return <div className="card tint">{t("signInNeeded")} → <Link to="/account">{t("navAccount")}</Link></div>;
+  if (!user) return <div className="card tint" id="saved"><b>{t("menuPlans")}</b><span>{t("signInNeeded")} → <Link to="/account">{t("navAccount")}</Link></span></div>;
 
   const isActive = (m: Mission) => pkg?.mission.id === m.id && !done.includes(m.id);
   const shown = items.filter((m) => (tab === "active" ? isActive(m) : tab === "done" ? done.includes(m.id) : !isActive(m) && !done.includes(m.id)));
@@ -36,9 +49,9 @@ export function Missions() {
   const waypoints = (m: Mission) => m.outcome?.evidence.candidates.find((c) => c.id === m.outcome?.evidence.recommended_id)?.route?.waypoints.length;
 
   return (
-    <section className="screen">
+    <div className="p-saved" id="saved">
       <div className="screen-head center" style={{ display: "block", textAlign: "center" }}>
-        <h2 style={{ textAlign: "center" }}>{t("todayPlans")}</h2>
+        <h2 style={{ textAlign: "center" }}>{t("menuPlans")}</h2>
         <p className="lead"><Icon name="calendar" size={16} /> {today}</p>
       </div>
       <div className="seg" role="tablist">
@@ -79,6 +92,6 @@ export function Missions() {
         })}
       </div>
       <ErrorNote error={error} />
-    </section>
+    </div>
   );
 }

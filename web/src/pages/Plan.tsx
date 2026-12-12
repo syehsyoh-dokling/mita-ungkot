@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../api";
+import { AddPoint } from "../AddPoint";
 import { BoatForm } from "../BoatForm";
 import { FuelCard } from "../FuelCard";
 import { dateOf, departureFields, openHours } from "../departure";
@@ -8,11 +9,11 @@ import { Icon } from "../brand";
 import { haversineKm } from "../geo";
 import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
-import { errorText, fishList, fishName, locale, portName, regionName, vesselName } from "../names";
+import { coords, errorText, fishList, fishName, locale, portName, regionName, vesselName } from "../names";
 import { usePlace } from "../place";
 import { contains } from "../region";
 import { useSession } from "../state";
-import { trip, type Choice } from "../trip";
+import { places, samePlace, trip, type Choice } from "../trip";
 import type { AdviceBody, Lang, Outcome, Position } from "../types";
 import { useBoat } from "../useBoat";
 import { Result } from "./Result";
@@ -32,12 +33,6 @@ function ask(body: AdviceBody): Promise<Outcome> {
     flight.then(done, done);
   }
   return flight;
-}
-
-function coordinates(p: Position, lang: Lang) {
-  const number = (v: number) => Math.abs(v).toLocaleString(locale(lang), { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  const [north, south, east, west] = lang === "id" ? ["LU", "LS", "BT", "BB"] : ["N", "S", "E", "W"];
-  return `${number(p.lat)}° ${p.lat >= 0 ? north : south}, ${number(p.lon)}° ${p.lon >= 0 ? east : west}`;
 }
 
 const kilometres = (km: number, lang: Lang) => `${km.toLocaleString(locale(lang), { maximumFractionDigits: km < 10 ? 1 : 0 })} km`;
@@ -200,7 +195,7 @@ export function Plan() {
             <button type="button" className="h-gps" onClick={() => startGps(true)} disabled={gps === "wait"}><Icon name="gps" size={24} />{gps === "wait" ? t("gpsWaiting") : t("useGpsPhone")}</button>
             <p className="h-detected" aria-live="polite">
               <Icon name="pin" size={16} />
-              {fix ? t(fix.source === "gps" ? "detectedAt" : "manualAt", { p: coordinates(fix, lang) }) : t("notDetected")}
+              {fix ? t(fix.source === "gps" ? "detectedAt" : "manualAt", { p: coords(fix, lang) }) : t("notDetected")}
             </p>
             {gps === "denied" && <p className="h-warn" role="alert">{t("gpsDenied")}</p>}
             {here?.status === "building" && <p className="h-hint" role="status">{t("regionBuilding")}</p>}
@@ -267,6 +262,18 @@ export function Plan() {
             )}
             {!busy && choice && !answer && <button type="button" className="h-again" onClick={() => search(choice)}>{t("again")}<Icon name="arrow" /></button>}
           </div>}
+
+          {answer && found > 0 && (
+            <div className="h-card">
+              <h2><Icon name="pin" />{t("pointsToPlan")}</h2>
+              {pins.filter((p) => p.ok).map((p) => (
+                <div className="p-pick" key={`${p.lat},${p.lon}`}>
+                  <span><b>{p.label}</b><small>{coords(p, lang)}</small></span>
+                  <AddPoint pack={answer.request.pack ?? answer.outcome.pack} point={{ lat: p.lat, lon: p.lon, species: places(answer.outcome.evidence.candidates).find((c) => samePlace(c, p))?.species ?? [] }} />
+                </div>
+              ))}
+            </div>
+          )}
 
           {answer && (
             <Result outcome={answer.outcome} request={asked ?? answer.request} places={pins.length} visit={found} radiusKm={shownRadius}
