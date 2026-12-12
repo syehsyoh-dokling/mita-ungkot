@@ -1,5 +1,5 @@
 import type {
-  AdminUser, AdviceBody, Country, GeoJSON, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
+  AdminUser, AdviceBody, Country, GeoJSON, ApiKeyRow, ArchiveStats, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port,
   Provider, Species, TripEvent, UiConfig, User, Vessel,
 } from "./types";
 
@@ -65,6 +65,10 @@ export const api = {
   makePackage: (id: string) => post<OfflinePackage>(`/missions/${id}/package`),
   syncTrips: (logs: TripEvent[]) => post<{ received: number; duplicates: number; total_server_records: number }>("/trips/batch", { logs }),
   trips: () => call<TripEvent[]>("/trips"),
+  history: (limit = 50, offset = 0) => call<HistoryPage>(`/history?limit=${limit}&offset=${offset}`),
+  historyEntry: (id: string) => call<HistoryItem & { outcome: Record<string, unknown> }>(`/history/${id}`),
+  addContext: (id: string, text: string, tags: string[]) => post<ContextNote>(`/history/${id}/context`, { text, tags }),
+  deleteContext: (noteId: string) => call<void>(`/history/context/${noteId}`, { method: "DELETE" }),
   uiConfig: (country: string) => call<UiConfig>(`/ui-config?country=${encodeURIComponent(country)}`),
   admin: {
     providers: () => call<Provider[]>("/admin/providers"),
@@ -80,6 +84,16 @@ export const api = {
     createCountry: (b: { code: string; name: string; languages: Lang[]; default_lang: Lang; superadmin?: { name: string; email: string; password: string } }) => post<Country>("/admin/countries", b),
     patchCountry: (code: string, b: { name?: string; languages?: Lang[]; default_lang?: Lang }) => call<Country>(`/admin/countries/${code}`, { method: "PATCH", body: JSON.stringify(b) }),
     users: (country?: string) => call<AdminUser[]>(`/admin/users${country ? `?country=${country}` : ""}`),
+    archiveStats: (days = 30) => call<ArchiveStats>(`/admin/archive/stats?days=${days}`),
+    archive: (limit = 20) => call<HistoryPage>(`/admin/archive?limit=${limit}`),
+    exportArchive: async (full: boolean) => {
+      const res = await fetch(`${BASE}/admin/archive/export.jsonl?full=${full}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) throw new ApiError(res.status, res.statusText);
+      return res.blob();
+    },
+    apiKeys: () => call<ApiKeyRow[]>("/admin/api-keys"),
+    createKey: (name: string, rate_per_min: number) => post<ApiKeyRow>("/admin/api-keys", { name, rate_per_min }),
+    revokeKey: (id: string) => call<void>(`/admin/api-keys/${id}`, { method: "DELETE" }),
     overview: (country?: string) => call<Overview>(`/admin/overview${country ? `?country=${country}` : ""}`),
   },
 };

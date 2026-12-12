@@ -67,3 +67,17 @@ export interface OfflinePackage {
 export interface GeoJSON { type: string; features: { geometry: { type: string; coordinates: unknown } }[] }
 export interface TripEvent { id: string; kind: "catch" | "arrival" | "note" | "departure" | "return"; recorded_at: string; mission_id?: string; payload: Record<string, unknown> }
 export interface IntegrationsView { wellknown: { configured: boolean; in_every_question: boolean; role: string }; sandcovery: { configured: boolean; in_every_question: boolean; role: string }; mcp_url: string }
+
+export interface ContextNote { id: string; advice_id: string | null; mission_id: string | null; text: string; tags: string[]; created_at: string }
+export interface HistoryItem {
+  id: string; created_at: string; source: string; country: string | null; pack: string; request: { origin?: { lat: number; lon: number } } & Record<string, unknown>;
+  status: string; decision: string | null; zone_id: string | null; model: string; confidence: string | null;
+  verification: { status?: string | null; counts?: unknown; sandbox?: string | null }; data_state: Record<string, { status?: string; age_days?: number }>;
+  evidence_sha256: string; notes?: ContextNote[];
+}
+export interface HistoryPage { total: number; items: HistoryItem[] }
+export interface ArchiveStats {
+  days: number; total: number; by_source: Record<string, number>; by_status: Record<string, number>; by_decision: Record<string, number>;
+  by_zone: Record<string, number>; verification: Record<string, number>; stale_layer_mentions: Record<string, number>; per_day: Record<string, number>;
+}
+export interface ApiKeyRow { id: string; name: string; prefix: string; rate_per_min: number; calls: number; created_at: string; last_used_at: string | null; revoked: boolean; key?: string; note?: string }

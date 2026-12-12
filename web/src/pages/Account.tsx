@@ -52,6 +52,11 @@ export function Account() {
             <span className="tile navy"><Icon name="user" size={26} /></span>
             <div className="grow"><b>{t("hello")}, {user.name}</b><span className="muted small">{user.email}</span></div>
           </div>
+          <Link to="/history" className="item" style={{ textDecoration: "none", borderBottom: 0 }}>
+            <span className="tile navy"><Icon name="calendar" size={26} /></span>
+            <div className="grow"><b>{t("historyTitle")}</b><span className="muted small">{t("ctxTitle")}</span></div>
+            <Icon name="chevron" />
+          </Link>
           <label>{t("interfaceLanguage")}
             <div className="field"><Icon name="globe" />
               <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}</select>

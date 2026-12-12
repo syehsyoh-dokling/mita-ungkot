@@ -3,7 +3,7 @@ import { api } from "../api";
 import { ErrorNote } from "../components";
 import { useI18n, type Key } from "../i18n";
 import { useSession } from "../state";
-import type { AdminUser, Country, IntegrationsView, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
+import type { AdminUser, ApiKeyRow, ArchiveStats, HistoryItem, Country, IntegrationsView, Lang, LlmTestResult, LlmView, Overview, Provider } from "../types";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -356,6 +356,100 @@ function IntegrationsPanel() {
   );
 }
 
+// ------------------------------------------------------------------ API keys
+function KeysPanel() {
+  const { t } = useI18n();
+  const [rows, setRows] = useState<ApiKeyRow[]>([]);
+  const [name, setName] = useState("");
+  const [rate, setRate] = useState(120);
+  const [fresh, setFresh] = useState<ApiKeyRow | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => { api.admin.apiKeys().then(setRows).catch((e) => setError(msg(e))); }, []);
+  useEffect(load, [load]);
+  const create = async (e: React.FormEvent) => {
+    e.preventDefault(); setError(null);
+    try { setFresh(await api.admin.createKey(name, rate)); setName(""); load(); } catch (err) { setError(msg(err)); }
+  };
+  return (
+    <>
+      <form className="card" onSubmit={create}>
+        <h3>{t("keysTitle")}</h3>
+        <p className="muted">{t("keysNote")}</p>
+        <div className="row">
+          <label>{t("keyName")}<input value={name} minLength={2} onChange={(e) => setName(e.target.value)} required /></label>
+          <label>{t("keyRate")}<input type="number" min={1} max={6000} value={rate} onChange={(e) => setRate(Number(e.target.value))} /></label>
+        </div>
+        <button className="primary">{t("keyCreate")}</button>
+        {fresh?.key && <div className="banner"><b>{t("keyShownOnce")}</b><pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{fresh.key}</pre></div>}
+        <ErrorNote error={error} />
+      </form>
+      <section className="card">
+        <table>
+          <thead><tr><th>{t("keyName")}</th><th>Key</th><th>{t("keyRate")}</th><th>{t("keyCalls")}</th><th>{t("keyLastUsed")}</th><th /></tr></thead>
+          <tbody>{rows.map((k) => (
+            <tr key={k.id}>
+              <td>{k.name}</td><td><code>{k.prefix}…</code></td><td>{k.rate_per_min}</td><td>{k.calls}</td>
+              <td>{k.last_used_at ? new Date(k.last_used_at).toLocaleString() : t("keyNever")}</td>
+              <td>{k.revoked ? <span className="pill off">{t("keyRevoked")}</span> : <button className="secondary" onClick={async () => { await api.admin.revokeKey(k.id); load(); }}>{t("keyRevoke")}</button>}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </section>
+    </>
+  );
+}
+
+// ------------------------------------------------------------------ archive
+function ArchivePanel() {
+  const { t } = useI18n();
+  const [stats, setStats] = useState<ArchiveStats | null>(null);
+  const [recent, setRecent] = useState<HistoryItem[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    api.admin.archiveStats().then(setStats).catch((e) => setError(msg(e)));
+    api.admin.archive(20).then((p) => setRecent(p.items)).catch((e) => setError(msg(e)));
+  }, []);
+  const download = async (full: boolean) => {
+    try {
+      const url = URL.createObjectURL(await api.admin.exportArchive(full));
+      const a = document.createElement("a"); a.href = url; a.download = "mitaungkot-archive.jsonl"; a.click(); URL.revokeObjectURL(url);
+    } catch (e) { setError(msg(e)); }
+  };
+  const dist = (title: string, m: Record<string, number>) => (
+    <div><b>{title}</b>{Object.keys(m).length === 0 ? <p className="muted small">—</p> : <ul className="small">{Object.entries(m).map(([k, v]) => <li key={k}>{k}: {v}</li>)}</ul>}</div>
+  );
+  return (
+    <>
+      <section className="card">
+        <h3>{t("archStats")}</h3>
+        {stats && (
+          <div className="row">
+            <div><b>{t("archTotal")}</b><div className="metric">{stats.total}</div></div>
+            {dist(t("archBySource"), stats.by_source)}
+            {dist(t("archByDecision"), stats.by_decision)}
+            {dist(t("archByZone"), stats.by_zone)}
+            {dist(t("archStale"), stats.stale_layer_mentions)}
+          </div>
+        )}
+        <div className="row">
+          <button className="secondary" onClick={() => download(false)}>{t("archExport")}</button>
+          <button className="secondary" onClick={() => download(true)}>{t("archExportFull")}</button>
+        </div>
+        <ErrorNote error={error} />
+      </section>
+      <section className="card">
+        <h3>{t("archRecent")}</h3>
+        <table>
+          <thead><tr><th>Time</th><th>{t("archBySource")}</th><th>{t("histDecision")}</th><th>Zone</th><th>{t("histVerified")}</th></tr></thead>
+          <tbody>{recent.map((r) => (
+            <tr key={r.id}><td>{new Date(r.created_at).toLocaleString()}</td><td>{r.source}</td><td>{r.decision ?? r.status}</td><td>{r.zone_id ?? "—"}</td><td>{r.verification?.status ?? "—"}</td></tr>
+          ))}</tbody>
+        </table>
+      </section>
+    </>
+  );
+}
+
 // ------------------------------------------------------------------ the two dashboards
 export function RootApp() {
   return (
@@ -365,6 +459,8 @@ export function RootApp() {
         { id: "overview", label: "tabOverview", body: <OverviewPanel /> },
         { id: "llm", label: "tabLlm", body: <LlmPanel /> },
         { id: "integrations", label: "tabIntegrations", body: <IntegrationsPanel /> },
+        { id: "keys", label: "tabApiKeys", body: <KeysPanel /> },
+        { id: "archive", label: "tabArchive", body: <ArchivePanel /> },
         { id: "countries", label: "tabCountries", body: <CountriesPanel /> },
         { id: "users", label: "tabUsers", body: <UsersPanel /> },
       ]}
@@ -378,6 +474,7 @@ export function SuperadminApp() {
       title="superTitle"
       tabs={[
         { id: "overview", label: "tabOverview", body: <OverviewPanel /> },
+        { id: "archive", label: "tabArchive", body: <ArchivePanel /> },
         { id: "languages", label: "tabLanguages", body: <LanguagesPanel /> },
         { id: "users", label: "tabUsers", body: <UsersPanel /> },
       ]}

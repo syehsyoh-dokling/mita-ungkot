@@ -6,6 +6,7 @@ import { Account, Privacy } from "./pages/Account";
 import { AdminLogin, RootApp, SuperadminApp } from "./pages/Admin";
 import { Data } from "./pages/Data";
 import { Download } from "./pages/Download";
+import { History } from "./pages/History";
 import { Missions } from "./pages/Missions";
 import { Navigate } from "./pages/Navigate";
 import { Offline } from "./pages/Offline";
@@ -56,6 +57,7 @@ function FisherApp() {
           <Route path="/account" element={<Account />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/download" element={<Download />} />
+          <Route path="/history" element={<History />} />
         </Routes>
         <SeaFooter />
       </main>
