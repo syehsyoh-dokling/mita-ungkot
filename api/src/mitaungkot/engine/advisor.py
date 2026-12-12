@@ -8,7 +8,8 @@ that the harness checks against this record.
 from __future__ import annotations
 
 import math
-from datetime import UTC, datetime, timedelta
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ..i18n import DEFAULT_LANG, Lang, blocker_text
@@ -36,12 +37,22 @@ CANDIDATE_TO_BLOCKER = {
     "fuel_exceeds_tank": "out_of_fuel_range",
     "wave_above_limit": "unsafe_weather",
     "wind_above_limit": "unsafe_weather",
+    "rough_for_season": "unsafe_weather",
     "forecast_not_covering": "forecast_not_covering",
     "forecast_missing": "forecast_not_covering",
     "forecast_no_data_near_route": "forecast_not_covering",
     "no_route": "no_route",
     "official_warning": "official_warning",
 }
+
+#: A long-history reference: ``climate(variable, lat, lon, day, value=None)`` returns a baseline lookup or None.
+Climate = Callable[..., dict[str, Any] | None]
+
+#: A forecast that is both unusual for the season (above the 90th percentile of what that week has produced in
+#: 20+ years) and already a large share of the vessel's limit is treated as unsafe, even though it is below the limit.
+#: The forecast model runs low on waves (see seastate.WAVE_MARGIN), and a forecast this far into the tail is the case
+#: where that error matters most. The shares are conservative starting values, not validated against Aceh records.
+SEASON_TAIL_SHARE = {"wave_height": ("max_wave_m", "limit_wave_m", 0.6), "wind": ("max_wind_ms", "limit_wind_ms", 0.75)}
 
 Evidence = dict[str, Any]
 
@@ -115,6 +126,7 @@ def _evaluate_candidate(
     depart: datetime,
     fishing_hours: float,
     official_warning: bool,
+    climate: Climate | None = None,
 ) -> dict[str, Any]:
     try:
         route = plan_route(grid, origin, (zone["lat"], zone["lon"]))
@@ -137,7 +149,32 @@ def _evaluate_candidate(
         reasons.extend(sea["reasons"])
     if official_warning:
         reasons.append("official_warning")
-    return {"route": route, "fuel": trip, "safety": sea, "blockers": reasons}
+    context = _season_context(climate, sea, zone, depart.date())
+    if any(c.get("rule_triggered") for c in context.values()):
+        reasons.append("rough_for_season")
+    return {"route": route, "fuel": trip, "safety": sea, "blockers": reasons, "climate": context}
+
+
+def _season_context(climate: Climate | None, sea: dict[str, Any], zone: dict[str, Any], day: date) -> dict[str, Any]:
+    """How the forecast and today's habitat drivers compare with the stored long history for this place and week."""
+    if climate is None:
+        return {}
+    out: dict[str, Any] = {}
+    for variable, (value_key, limit_key, share) in SEASON_TAIL_SHARE.items():
+        value = sea.get(value_key)
+        res = climate(variable, zone["lat"], zone["lon"], day) if value is not None else None
+        if res and res.get("status") == "ok":
+            p90 = res["normal"]["p90"]
+            out[variable] = {
+                "forecast_max": value, "normal_median": round(res["normal"]["median"], 2), "normal_p90": round(p90, 2),
+                "years": res["years"], "above_p90": value > p90,
+                "rule_triggered": bool(value > p90 and value >= share * float(sea[limit_key])),
+            }
+    for variable, driver in (("sst", "sst_c"), ("chlorophyll", "chl_mg_m3")):
+        res = climate(variable, zone["lat"], zone["lon"], day, zone["drivers"][driver])
+        if res and res.get("status") == "ok" and "value" in res:
+            out[variable] = {"observed": zone["drivers"][driver], "z": res["value"]["z"], "band": res["value"]["band"], "normal_median": round(res["normal"]["median"], 3), "years": res["years"]}
+    return out
 
 
 def build_evidence(
@@ -146,6 +183,7 @@ def build_evidence(
     now: datetime | None = None,
     lang: Lang = DEFAULT_LANG,
     official_warning: bool = False,
+    climate: Climate | None = None,
 ) -> Evidence:
     """Compute the full evidence record for a request.
 
@@ -169,6 +207,7 @@ def build_evidence(
         "recommended_id": None,
         "region_limited": None,
         "official_warning": official_warning,
+        "climate_used": climate is not None,
     }
     if not pack.contains(*origin):
         blockers.append(_blocker("origin_outside_region", lang))
@@ -224,7 +263,7 @@ def build_evidence(
                 "drivers": zone["drivers"],
             }
             candidate.update(
-                _evaluate_candidate(pack, grid, vessel, origin, zone, depart, fishing_hours, official_warning)
+                _evaluate_candidate(pack, grid, vessel, origin, zone, depart, fishing_hours, official_warning, climate)
             )
             candidate["feasible"] = not candidate["blockers"]
             candidate["sky"] = sky.sky(zone["lat"], zone["lon"], depart, evidence["timezone"])

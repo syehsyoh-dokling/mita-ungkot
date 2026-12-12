@@ -144,4 +144,4 @@ def test_baseline_admin_endpoints(client: TestClient, auth_headers):
     root = _root(client)
     assert client.post(f"{API}/admin/baseline/id-aceh/ingest?variables=nope", headers=root).status_code == 422
     state = client.get(f"{API}/admin/baseline", headers=root).json()
-    assert set(state["available"]) == {"sst", "chlorophyll", "sea_level"} and state["run"]["running"] is False
+    assert set(state["available"]) == {"sst", "chlorophyll", "sea_level", "wind", "rain", "wave_height"} and state["run"]["running"] is False

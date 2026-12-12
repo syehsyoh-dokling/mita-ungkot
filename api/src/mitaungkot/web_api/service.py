@@ -37,7 +37,7 @@ def advise(
     """
     warnings = active_warnings(session, pack.id, now) if session is not None else []
     wellknown, sandbox = from_settings(get_settings())  # both None unless the operator switched them on
-    body = orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox)
+    body = orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox, climate=baseline.provider(pack.id))
     normal = baseline.context(pack.id, req.origin.lat, req.origin.lon, (req.depart_time or now).date())
     if normal:  # what is usual here that week, from the stored long history; kept outside the verified evidence
         body["baseline"] = normal

@@ -21,12 +21,21 @@ from .service import advise
 router = APIRouter(tags=["public"])
 
 
+def _build_info() -> dict[str, Any] | None:
+    import json
+
+    from ..config import REPO_ROOT
+
+    path = REPO_ROOT / "BUILD.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
 @router.get("/health")
 def health(session: SessionDep, packs: PacksDep) -> dict[str, Any]:
     from sqlalchemy import text
 
     session.execute(text("SELECT 1"))
-    return {"ok": True, "name": "Mita Ungkot", "version": __version__, "time": utcnow().isoformat(timespec="seconds"), "packs": packs.names()}
+    return {"ok": True, "name": "Mita Ungkot", "version": __version__, "time": utcnow().isoformat(timespec="seconds"), "packs": packs.names(), "build": _build_info()}
 
 
 @router.get("/packs")

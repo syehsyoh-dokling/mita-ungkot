@@ -12,6 +12,7 @@ from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
 
+from . import baseline
 from .config import get_settings
 from .engine.geo import NM_KM, bearing_deg, haversine_km
 from .engine.pack import Pack
@@ -44,7 +45,7 @@ def _archive(request: dict[str, Any], body: dict[str, Any]) -> None:
 
 @mcp.tool()
 def baseline_lookup(
-    variable: Literal["sst", "chlorophyll", "sea_level"],
+    variable: Literal["sst", "chlorophyll", "sea_level", "wind", "wave_height", "rain"],
     lat: float,
     lon: float,
     date: str,
@@ -56,7 +57,6 @@ def baseline_lookup(
     below, within or above the usual range. Chlorophyll statistics are on log10 values (see `log10`)."""
     from datetime import date as _date
 
-    from . import baseline
 
     try:
         return baseline.lookup(_pack(pack).id, variable, lat, lon, _date.fromisoformat(date), value)
@@ -82,7 +82,8 @@ def plan_trip(
         request["depart_time"] = depart_time
     if species:
         request["species"] = species
-    body = orchestrate(request, _pack(pack), template_model, lang=lang)
+    chosen = _pack(pack)
+    body = orchestrate(request, chosen, template_model, lang=lang, climate=baseline.provider(chosen.id))
     _archive(request, body)
     body["evidence"] = {k: v for k, v in body["evidence"].items() if k != "candidates"} | {
         "candidates": [{k: v for k, v in c.items() if k != "sky"} for c in body["evidence"]["candidates"]]

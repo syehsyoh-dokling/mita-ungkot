@@ -134,5 +134,6 @@ def manifest(public_base_url: str, repository: str = "https://github.com/syehsyo
             {"name": "data_freshness", "description": "Age and freshness of each stored ocean data layer.", "tags": ["data", "freshness"]},
             {"name": "route_between", "description": "Sea route between two points that avoids land and shallows for a given draft.", "tags": ["route"]},
             {"name": "distance_and_bearing", "description": "Great-circle distance and bearing between two positions.", "tags": ["geodesy"]},
+            {"name": "baseline_lookup", "description": "What is normal at a point for the week of a date (SST, chlorophyll, sea level, wind, waves, rain; 20+ years of public archives), and how unusual an observed value is.", "tags": ["climatology", "ocean", "anomaly"]},
         ],
     }

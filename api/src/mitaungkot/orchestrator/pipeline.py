@@ -81,6 +81,7 @@ def orchestrate(
     warnings: list[dict[str, Any]] | None = None,
     wellknown: Wellknown | None = None,
     sandbox: Sandcovery | None = None,
+    climate: Any = None,
 ) -> dict[str, Any]:
     """``wellknown`` and ``sandbox`` are optional: when given, a registry lookup and a sandboxed cross-check are added.
 
@@ -101,7 +102,7 @@ def orchestrate(
         )
     evidence = trace.step(
         "engine_evidence", "engine.advisor.build_evidence",
-        lambda: build_evidence(pack, request, now, lang=lang, official_warning=bool(warnings)),
+        lambda: build_evidence(pack, request, now, lang=lang, official_warning=bool(warnings), climate=climate),
         lambda e: ("ok" if e.get("recommended_id") else "no_go", f"{len(e.get('candidates', []))} candidate zones, recommended={e.get('recommended_id')}"),
     )
     evidence["verification"] = trace.step(

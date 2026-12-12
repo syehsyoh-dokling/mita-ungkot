@@ -51,6 +51,8 @@ def make_bundle(target: Path) -> None:
         tar.add(ROOT / "api", arcname="api", filter=keep)
         tar.add(ROOT / "data" / "packs", arcname="data/packs", filter=keep)
         tar.add(ROOT / "web" / "dist", arcname="web/dist", filter=keep)
+        if (ROOT / "BUILD.json").is_file():  # stamped by deploy/build_info.py: the commit and hashes this site was built from
+            tar.add(ROOT / "BUILD.json", arcname="BUILD.json")
 
 
 async def run(box: boxlite.Box, *argv: str) -> tuple[int, str]:

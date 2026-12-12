@@ -21,6 +21,7 @@ import io
 import logging
 import tempfile
 import threading
+import time
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -62,6 +63,9 @@ class BaselineSpec:
     extra_dims: str = ""  # e.g. a fixed depth index the dataset carries
     stride: int = 1
     log10: bool = False
+    om_api: str = ""  # Open-Meteo history endpoint, for variables with no gridded ERDDAP archive
+    om_var: str = ""
+    step: float = 0.0  # grid step in degrees for point-sampled sources (they are fetched point by point)
 
 
 SPECS: dict[str, BaselineSpec] = {
@@ -79,6 +83,24 @@ SPECS: dict[str, BaselineSpec] = {
         "sea_level", "sla", "m", "Sea level anomaly from altimetry (only from 2017 in this source)",
         (Segment("nesdisSSH1day", date(2017, 2, 13)),),
         "NOAA CoastWatch / NESDIS STAR", "NOAA public data, free to use and redistribute",
+    ),
+    "wind": BaselineSpec(
+        "wind", "", "m s-1", "Daily maximum 10 m wind speed, ERA5 reanalysis via Open-Meteo (1 degree grid)",
+        (Segment("open-meteo-archive", date(1990, 1, 1)),),
+        "Copernicus ERA5 reanalysis, served by Open-Meteo", "Open-Meteo free tier for non-commercial use (CC BY 4.0 data); attribution required",
+        om_api="https://archive-api.open-meteo.com/v1/archive", om_var="wind_speed_10m_max", step=1.0,
+    ),
+    "rain": BaselineSpec(
+        "rain", "", "mm", "Daily precipitation, ERA5 reanalysis via Open-Meteo (1 degree grid)",
+        (Segment("open-meteo-archive", date(1990, 1, 1)),),
+        "Copernicus ERA5 reanalysis, served by Open-Meteo", "Open-Meteo free tier for non-commercial use (CC BY 4.0 data); attribution required",
+        om_api="https://archive-api.open-meteo.com/v1/archive", om_var="precipitation_sum", step=1.0,
+    ),
+    "wave_height": BaselineSpec(
+        "wave_height", "", "m", "Daily maximum significant wave height, ocean model reanalysis via Open-Meteo (1 degree grid, sea points only)",
+        (Segment("open-meteo-marine", date(1990, 1, 1)),),
+        "Open-Meteo marine archive (ECMWF wave reanalysis)", "Open-Meteo free tier for non-commercial use (CC BY 4.0 data); attribution required",
+        om_api="https://marine-api.open-meteo.com/v1/marine", om_var="wave_height_max", step=1.0,
     ),
 }
 
@@ -107,7 +129,48 @@ def _query(spec: BaselineSpec, seg: Segment, t0: date, t1: date, bbox: list[floa
     return f"{spec.src_var}[({t0.isoformat()}):1:{end}]{spec.extra_dims}{lat}{lon}"
 
 
+def fetch_openmeteo(client: httpx.Client, spec: BaselineSpec, t0: date, t1: date, bbox: list[float]) -> xr.DataArray:
+    """Daily values on a coarse lat/lon grid, one batched request per few points. Sea-only variables are NaN on land."""
+    west, south, east, north = bbox
+    lats = np.arange(south, north + 1e-9, spec.step)
+    lons = np.arange(west, east + 1e-9, spec.step)
+    points = [(float(la), float(lo)) for la in lats for lo in lons]
+    days = np.arange(t0.isoformat(), (np.datetime64(t1.isoformat()) + 1), dtype="datetime64[D]").astype("datetime64[ns]")
+    data = np.full((len(days), len(lats), len(lons)), np.nan, dtype="float32")
+    batch = 16
+    for b in range(0, len(points), batch):
+        chunk = points[b : b + batch]
+        params = {
+            "latitude": ",".join(f"{la:.3f}" for la, _ in chunk), "longitude": ",".join(f"{lo:.3f}" for _, lo in chunk),
+            "start_date": t0.isoformat(), "end_date": t1.isoformat(), "daily": spec.om_var, "timezone": "UTC", "wind_speed_unit": "ms",
+        }
+        body: Any = None
+        for attempt in range(6):
+            try:
+                res = client.get(spec.om_api, params=params)
+            except httpx.HTTPError as exc:
+                last = f"could not reach Open-Meteo: {exc}"
+                time.sleep(5)
+                continue
+            if res.status_code == 200:
+                body = res.json()
+                break
+            last = f"HTTP {res.status_code} from Open-Meteo: {res.text[:120]}"
+            time.sleep(20 * (attempt + 1) if res.status_code == 429 else 5)
+        if body is None:
+            raise ConnectorError(last if "last" in locals() else "Open-Meteo gave no answer")
+        for k, item in enumerate(body if isinstance(body, list) else [body]):
+            la, lo = chunk[k]
+            values = item["daily"][spec.om_var]
+            arr = np.array([np.nan if v is None else v for v in values], dtype="float32")
+            data[: len(arr), int(round((la - south) / spec.step)), int(round((lo - west) / spec.step))] = arr[: len(days)]
+        time.sleep(0.5)
+    return xr.DataArray(data, coords={"time": days, "lat": lats, "lon": lons}, dims=("time", "lat", "lon"))
+
+
 def fetch_range(client: httpx.Client, spec: BaselineSpec, seg: Segment, t0: date, t1: date, bbox: list[float]) -> xr.DataArray:
+    if spec.om_api:
+        return fetch_openmeteo(client, spec, t0, t1, bbox)
     last = "no attempt"
     for flip in (False, True):
         url = f"{ERDDAP}/{seg.dataset}.nc?{_query(spec, seg, t0, t1, bbox, flip)}"
@@ -339,12 +402,12 @@ def lookup(pack: str, variable: str, lat: float, lon: float, when: date, value: 
         return float(10 ** x) if m["log10"] else float(x)
 
     moved = False
-    if not np.isfinite(arrays["mean"][i, j]):  # a coastal or cloudy cell: use the nearest cell with enough data, within 0.5 degree
+    if not np.isfinite(arrays["mean"][i, j]):  # a coastal or cloudy cell: use the nearest cell with enough data, within 0.5 degree or one grid step
         ok = np.argwhere(np.isfinite(arrays["mean"]))
         if len(ok):
             d = np.hypot((lats[ok[:, 0]] - lat), (lons[ok[:, 1]] - lon))
             k = int(d.argmin())
-            if d[k] <= 0.5:
+            if d[k] <= max(0.5, 1.01 * max(step_lat, step_lon)):
                 i, j = int(ok[k, 0]), int(ok[k, 1])
                 moved = True
     if not np.isfinite(arrays["mean"][i, j]):
@@ -393,3 +456,18 @@ def context(pack: str, lat: float, lon: float, when: date) -> dict[str, Any]:
         if res["status"] == "ok":
             out[key] = {"units": res["units"], "week": res["week"], "normal": res["normal"], "years": res["years"], "samples": res["samples"]}
     return out
+
+
+def provider(pack: str) -> Any:
+    """A ``climate(variable, lat, lon, day, value=None)`` callable for the engine; None when the pack has no baseline at all."""
+    with session_scope() as session:
+        if session.scalar(select(BaselineMeta.variable).where(BaselineMeta.pack == pack).limit(1)) is None:
+            return None
+
+    def climate(variable: str, lat: float, lon: float, day: date, value: float | None = None) -> dict[str, Any] | None:
+        try:
+            return lookup(pack, variable, lat, lon, day, value)
+        except KeyError:
+            return None
+
+    return climate
