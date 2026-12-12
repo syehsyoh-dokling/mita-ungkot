@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Icon, Logo, SeaFooter } from "./brand";
 import { useI18n, type Key } from "./i18n";
-import { Account } from "./pages/Account";
+import { Account, Privacy } from "./pages/Account";
 import { AdminLogin, RootApp, SuperadminApp } from "./pages/Admin";
 import { Data } from "./pages/Data";
 import { Missions } from "./pages/Missions";
 import { Navigate } from "./pages/Navigate";
+import { Offline } from "./pages/Offline";
 import { Plan } from "./pages/Plan";
+import { Splash, Welcome } from "./pages/Welcome";
 import { useSession } from "./state";
 
 /** Each role gets its own shell: root and superadmin see dashboards, everyone else the fishing app. */
@@ -20,34 +24,42 @@ export function App() {
 
 function FisherApp() {
   const { t, lang, languages, setLang } = useI18n();
-  const { online } = useSession();
-  const tabs = [
-    ["/", "navPlan", "🎣"], ["/data", "navData", "🛰"], ["/missions", "navMissions", "📌"], ["/navigate", "navGo", "🧭"], ["/account", "navAccount", "👤"],
-  ] as const;
+  const { online, user } = useSession();
+  const [splash, setSplash] = useState(() => sessionStorage.getItem("mita.splash") !== "1");
+  const [seen, setSeen] = useState(() => localStorage.getItem("mita.seen") === "1");
+
+  if (splash) return <Splash onDone={() => { sessionStorage.setItem("mita.splash", "1"); setSplash(false); }} />;
+  if (!seen && !user) return <Welcome onSeen={() => { localStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
+
+  const tabs = [["/", "navHome", "home"], ["/data", "navMap", "map"], ["/missions", "navPlans", "calendar"], ["/account", "navAccount", "user"]] as const;
   return (
-    <div className="shell">
-      <header>
-        <h1>{t("appName")}</h1>
-        <p>{t("tagline")}</p>
-        {!online && <span className="pill off">{t("offline")}</span>}
-        {languages.length > 1 && (
-          <select className="lang-mini" aria-label={t("interfaceLanguage")} value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
-            {languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}
-          </select>
-        )}
-      </header>
+    <div className="app">
+      <div className="brandbar">
+        <Logo size={44} tagline={false} />
+        <div className="status">
+          {!online && <span className="pill off"><Icon name="wifioff" size={14} />{t("offline")}</span>}
+          {languages.length > 1 && (
+            <select className="lang-mini" aria-label={t("interfaceLanguage")} value={lang} onChange={(e) => setLang(e.target.value as typeof lang)}>
+              {languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}
+            </select>
+          )}
+        </div>
+      </div>
       <main>
         <Routes>
           <Route path="/" element={<Plan />} />
           <Route path="/data" element={<Data />} />
           <Route path="/missions" element={<Missions />} />
+          <Route path="/offline" element={<Offline />} />
           <Route path="/navigate" element={<Navigate />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/privacy" element={<Privacy />} />
         </Routes>
+        <SeaFooter />
       </main>
-      <nav aria-label="main">
+      <nav className="tabbar" aria-label="main">
         {tabs.map(([to, key, icon]) => (
-          <NavLink key={to} to={to} end={to === "/"}><span aria-hidden>{icon}</span>{t(key)}</NavLink>
+          <NavLink key={to} to={to} end={to === "/"}><Icon name={icon} size={22} />{t(key)}</NavLink>
         ))}
       </nav>
     </div>

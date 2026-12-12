@@ -52,3 +52,14 @@ export function packageExpired(pkg: OfflinePackage, now = new Date()): string | 
   }
   return null;
 }
+
+/** Waypoints of the recommended route, ending at the fishing zone. Read only from the stored package. */
+export function waypointsOf(pkg: OfflinePackage): [number, number][] {
+  const ev = pkg.outcome.evidence;
+  const rec = ev.candidates.find((c) => c.id === ev.recommended_id);
+  return rec?.route?.waypoints.slice(1) ?? [];
+}
+
+const DONE = "mita.done";
+export const doneIds = (): string[] => read<string[]>(DONE, []);
+export const markDone = (id: string) => localStorage.setItem(DONE, JSON.stringify([...new Set([...doneIds(), id])]));

@@ -4,7 +4,7 @@
   "description": "Verified, offline-capable fishing-trip advisor for small-scale fishers",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b3d5c",
-  "theme_color": "#0b3d5c",
+  "background_color": "#e6f6fc",
+  "theme_color": "#0b3a66",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

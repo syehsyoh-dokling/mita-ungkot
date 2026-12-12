@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, ApiError, hasToken } from "../api";
+import { Icon } from "../brand";
 import { Banner, DataChips, ErrorNote } from "../components";
 import { useI18n } from "../i18n";
-import { savePackage } from "../offline";
+import { useNavigate } from "react-router-dom";
 import { SeaMap } from "../SeaMap";
 import { useSession } from "../state";
 import type { AdviceBody, GeoJSON, Outcome, PackSummary } from "../types";
@@ -10,6 +11,7 @@ import type { AdviceBody, GeoJSON, Outcome, PackSummary } from "../types";
 export function Result({ pack, outcome, request }: { pack: PackSummary; outcome: Outcome; request: AdviceBody }) {
   const { t } = useI18n();
   const { user } = useSession();
+  const go = useNavigate();
   const [land, setLand] = useState<GeoJSON | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,9 +30,7 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
     setNote(null);
     try {
       const mission = await api.createMission(`${rec ? ev.species_names[rec.species[0]] : "Trip"} ${new Date().toLocaleDateString()}`, request);
-      await api.planMission(mission.id);
-      savePackage(await api.makePackage(mission.id));
-      setNote(t("pkgSaved"));
+      go(`/offline?m=${mission.id}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e));
     } finally {
@@ -104,7 +104,7 @@ export function Result({ pack, outcome, request }: { pack: PackSummary; outcome:
       {ans?.decision === "go" && (
         <div className="actions">
           {user || hasToken() ? (
-            <button className="primary" onClick={saveAndPackage} disabled={busy}>{t("saveMission")} + {t("downloadPkg")}</button>
+            <button className="primary" onClick={saveAndPackage} disabled={busy}><Icon name="download" /> {t("saveMission")} + {t("downloadPkg")}</button>
           ) : <p className="muted">{t("signInNeeded")}</p>}
         </div>
       )}

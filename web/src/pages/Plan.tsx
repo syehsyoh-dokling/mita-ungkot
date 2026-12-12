@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, type Reference } from "../api";
+import { Icon, IconTile } from "../brand";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
 import { useSession } from "../state";
@@ -13,7 +14,7 @@ const defaultDeparture = () => {
 };
 
 export function Plan() {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang } = useI18n();
   const { last, setLast, online } = useSession();
   const [pack, setPack] = useState<PackSummary | null>(null);
   const [ref, setRef] = useState<Reference | null>(null);
@@ -68,50 +69,55 @@ export function Plan() {
   const toggle = (id: string) => setSpecies((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
   return (
-    <>
-      <form className="card" onSubmit={submit}>
-        <h2>{t("position")}</h2>
-        <div className="row">
-          <label>{t("lat")}<input type="number" step="0.0001" value={pos.lat} min={-90} max={90} onChange={(e) => setPos({ ...pos, lat: +e.target.value })} /></label>
-          <label>{t("lon")}<input type="number" step="0.0001" value={pos.lon} min={-180} max={180} onChange={(e) => setPos({ ...pos, lon: +e.target.value })} /></label>
-        </div>
-        <div className="row">
-          <button type="button" className="secondary" onClick={useGps} disabled={gps === "wait"}>{gps === "wait" ? t("gpsWaiting") : t("useGps")}</button>
-          {ref?.ports.map((p) => (
-            <button key={p.id} type="button" className="secondary" onClick={() => setPos({ lat: p.lat, lon: p.lon })}>{p.name.split(",")[0]}</button>
-          ))}
-        </div>
-        {gps === "denied" && <p className="error">{t("gpsDenied")}</p>}
-        {outside && <p className="error">{pack?.name}</p>}
-
-        <label>{t("vessel")}
-          <select value={vessel} onChange={(e) => setVessel(e.target.value)}>
-            {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{v.name_id} · {v.tank_l} L</option>)}
-          </select>
-        </label>
-        <fieldset><legend>{t("species")}</legend>
+    <section className="screen">
+      <div className="screen-head">
+        <IconTile name="fish" tone="navy" />
+        <div><h2>{t("homeTitle")}</h2><p className="lead">{t("homeLead")}</p></div>
+      </div>
+      <div className="grid-2">
+        <form className="card" onSubmit={submit}>
+          <h3><Icon name="pin" size={18} /> {t("position")}</h3>
+          <div className="row">
+            <label>{t("lat")}<input type="number" step="0.0001" value={pos.lat} min={-90} max={90} onChange={(e) => setPos({ ...pos, lat: +e.target.value })} /></label>
+            <label>{t("lon")}<input type="number" step="0.0001" value={pos.lon} min={-180} max={180} onChange={(e) => setPos({ ...pos, lon: +e.target.value })} /></label>
+          </div>
           <div className="chips">
-            {(ref?.species ?? []).map((s) => (
-              <button key={s.id} type="button" className={`chip pick ${species.includes(s.id) ? "on" : ""}`} aria-pressed={species.includes(s.id)} onClick={() => toggle(s.id)}>
-                {lang === "id" ? s.name_id.split(" (")[0] : s.name_en}
-              </button>
+            <button type="button" className="chip pick" onClick={useGps} disabled={gps === "wait"}><Icon name="gps" size={16} /> {gps === "wait" ? t("gpsWaiting") : t("useGps")}</button>
+            {ref?.ports.map((p) => (
+              <button key={p.id} type="button" className="chip pick" onClick={() => setPos({ lat: p.lat, lon: p.lon })}>{p.name.split(",")[0]}</button>
             ))}
           </div>
-        </fieldset>
-        <div className="row">
-          <label>{t("departAt")}<input type="datetime-local" value={depart} onChange={(e) => setDepart(e.target.value)} /></label>
-          <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => setHours(+e.target.value)} /></label>
-        </div>
-        <div className="row">
-          <label>{t("language")}
-            <select value={lang} onChange={(e) => setLang(e.target.value as "id" | "en")}><option value="id">Indonesia</option><option value="en">English</option></select>
+          {gps === "denied" && <p className="error">{t("gpsDenied")}</p>}
+          {outside && <p className="error">{pack?.name}</p>}
+
+          <label>{t("vessel")}
+            <div className="field"><Icon name="boat" />
+              <select value={vessel} onChange={(e) => setVessel(e.target.value)}>
+                {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{v.name_id} · {v.tank_l} L</option>)}
+              </select>
+            </div>
           </label>
-          <span className={`pill ${online ? "on" : "off"}`}>{online ? t("online") : t("offline")}</span>
-        </div>
-        <button className="primary" disabled={busy || !pack || outside}>{busy ? t("finding") : t("findTrip")}</button>
-        <ErrorNote error={error} />
-      </form>
-      {last && pack && <Result pack={pack} outcome={last.outcome} request={last.request} />}
-    </>
+          <fieldset><legend>{t("species")}</legend>
+            <div className="chips">
+              {(ref?.species ?? []).map((s) => (
+                <button key={s.id} type="button" className={`chip pick ${species.includes(s.id) ? "on" : ""}`} aria-pressed={species.includes(s.id)} onClick={() => toggle(s.id)}>
+                  {lang === "id" ? s.name_id.split(" (")[0] : s.name_en}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <div className="row">
+            <label>{t("departAt")}<input type="datetime-local" value={depart} onChange={(e) => setDepart(e.target.value)} /></label>
+            <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => setHours(+e.target.value)} /></label>
+          </div>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+            <span className={`pill ${online ? "on" : "off"}`}><span className="dot" />{online ? t("online") : t("offline")}</span>
+          </div>
+          <button className="primary wide" disabled={busy || !pack || outside}>{busy ? t("finding") : t("findTrip")} <Icon name="arrow" /></button>
+          <ErrorNote error={error} />
+        </form>
+        <div>{last && pack ? <Result pack={pack} outcome={last.outcome} request={last.request} /> : <div className="card tint"><p className="lead">{t("homeEmpty")}</p></div>}</div>
+      </div>
+    </section>
   );
 }

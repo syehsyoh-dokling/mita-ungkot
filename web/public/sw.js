@@ -1,6 +1,6 @@
 /* Offline shell: cache the app files on install, serve them when the network is gone.
    API calls are never cached here; saved plans live in IndexedDB-free localStorage (see src/offline.ts). */
-const SHELL = "mita-shell-v1";
+const SHELL = "mita-shell-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon.svg"])));

@@ -1,23 +1,51 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api";
+import { Icon } from "../brand";
 import { ErrorNote } from "../components";
-import { useI18n } from "../i18n";
+import { useI18n, type Key } from "../i18n";
 import { useSession } from "../state";
+import type { Lang } from "../types";
+
+function PasswordField({ value, onChange, placeholder, autoComplete, id }: { value: string; onChange: (v: string) => void; placeholder: string; autoComplete: string; id: string }) {
+  const [shown, setShown] = useState(false);
+  const { t } = useI18n();
+  return (
+    <div className="field">
+      <Icon name="lock" />
+      <input id={id} type={shown ? "text" : "password"} minLength={8} value={value} onChange={(e) => onChange(e.target.value)} required placeholder={placeholder} autoComplete={autoComplete} aria-label={placeholder} />
+      <button type="button" onClick={() => setShown(!shown)} aria-label={shown ? t("hidePassword") : t("showPassword")}><Icon name={shown ? "eyeoff" : "eye"} /></button>
+    </div>
+  );
+}
 
 export function Account() {
-  const { t } = useI18n();
+  const { t, lang, languages, setLang } = useI18n();
   const { user, signIn, signOut } = useSession();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [agree, setAgree] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   if (user) {
     return (
-      <section className="card">
-        <p>{t("hello")}, <b>{user.name}</b> ({user.email})</p>
-        <button className="secondary" onClick={signOut}>{t("signOut")}</button>
+      <section className="screen">
+        <div className="card">
+          <div className="item">
+            <span className="tile navy"><Icon name="user" size={26} /></span>
+            <div className="grow"><b>{t("hello")}, {user.name}</b><span className="muted small">{user.email}</span></div>
+          </div>
+          <label>{t("interfaceLanguage")}
+            <div className="field"><Icon name="globe" />
+              <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}</select>
+            </div>
+          </label>
+          <button className="secondary" onClick={signOut}>{t("signOut")}</button>
+          <Link to="/privacy" className="small">{t("privacyPolicy")}</Link>
+        </div>
       </section>
     );
   }
@@ -25,6 +53,10 @@ export function Account() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (mode === "up") {
+      if (password !== confirm) { setError(t("passwordMismatch")); return; }
+      if (!agree) { setError(t("mustAgree")); return; }
+    }
     try {
       const res = mode === "in" ? await api.login(email, password) : await api.register(name, email, password);
       signIn(res.access_token, res.user);
@@ -34,14 +66,51 @@ export function Account() {
   };
 
   return (
-    <form className="card" onSubmit={submit}>
-      <h2>{mode === "in" ? t("signIn") : t("signUp")}</h2>
-      {mode === "up" && <label>{t("name")}<input value={name} onChange={(e) => setName(e.target.value)} required /></label>}
-      <label>{t("email")}<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
-      <label>{t("password")}<input type="password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete={mode === "in" ? "current-password" : "new-password"} /></label>
-      <button className="primary">{mode === "in" ? t("signIn") : t("signUp")}</button>
-      <button type="button" className="link" onClick={() => setMode(mode === "in" ? "up" : "in")}>{mode === "in" ? t("signUp") : t("signIn")}</button>
-      <ErrorNote error={error} />
-    </form>
+    <section className="screen">
+      <form className="card narrow" onSubmit={submit} style={{ margin: "8px auto" }}>
+        <div style={{ textAlign: "center" }}>
+          <h2>{mode === "in" ? t("welcomeBack") : t("createAccount")}</h2>
+          <p className="lead">{mode === "in" ? t("loginLead") : t("registerLead")}</p>
+        </div>
+        {mode === "up" && (
+          <div className="field"><Icon name="user" /><input value={name} onChange={(e) => setName(e.target.value)} required placeholder={t("fullName")} aria-label={t("fullName")} autoComplete="name" /></div>
+        )}
+        <div className="field"><Icon name="mail" /><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={mode === "in" ? t("enterEmail") : t("email")} aria-label={t("email")} autoComplete="email" /></div>
+        <PasswordField id="pw" value={password} onChange={setPassword} placeholder={mode === "in" ? t("enterPassword") : t("password")} autoComplete={mode === "in" ? "current-password" : "new-password"} />
+        {mode === "up" && (
+          <>
+            <PasswordField id="pw2" value={confirm} onChange={setConfirm} placeholder={t("confirmPassword")} autoComplete="new-password" />
+            <label>{t("language")}
+              <div className="field"><Icon name="globe" />
+                <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}</select>
+              </div>
+            </label>
+            <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+              <span>{t("agreePrivacy")} <Link to="/privacy">{t("privacyPolicy")}</Link></span></label>
+          </>
+        )}
+        <button className="primary wide">{mode === "in" ? t("signIn") : t("signUp")} <Icon name="arrow" /></button>
+        <ErrorNote error={error} />
+        <p style={{ textAlign: "center", margin: 0 }} className="muted">
+          {mode === "in" ? t("noAccount") : t("haveAccount")}{" "}
+          <button type="button" className="link" onClick={() => { setMode(mode === "in" ? "up" : "in"); setError(null); }}>{mode === "in" ? t("signUpNow") : t("signIn")}</button>
+        </p>
+      </form>
+    </section>
+  );
+}
+
+export function Privacy() {
+  const { t } = useI18n();
+  return (
+    <section className="screen">
+      <div className="card">
+        <h2>{t("privacyPolicy")}</h2>
+        <p>{t("privacy1")}</p>
+        <p>{t("privacy2")}</p>
+        <p>{t("privacy3")}</p>
+        <Link to="/account">{t("goBack")}</Link>
+      </div>
+    </section>
   );
 }

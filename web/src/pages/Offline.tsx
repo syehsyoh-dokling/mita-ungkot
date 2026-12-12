@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { api } from "../api";
+import { Icon, IconTile, Screen } from "../brand";
+import { ErrorNote } from "../components";
+import { useI18n } from "../i18n";
+import { loadPackage, packageExpired, savePackage, waypointsOf } from "../offline";
+import type { Mission, OfflinePackage } from "../types";
+
+const kb = (v: unknown) => `${Math.max(1, Math.round(JSON.stringify(v ?? null).length / 1024))} KB`;
+
+/** Prepare the offline package for one saved plan: choose, build with real progress, then verify what is on the device. */
+export function Offline() {
+  const { t } = useI18n();
+  const go = useNavigate();
+  const [params] = useSearchParams();
+  const id = params.get("m");
+  const [mission, setMission] = useState<Mission | null>(null);
+  const [stage, setStage] = useState<"choose" | "build" | "verify">(id ? "choose" : "verify");
+  const [step, setStep] = useState(0);
+  const [pkg, setPkg] = useState<OfflinePackage | null>(loadPackage);
+  const [error, setError] = useState<string | null>(null);
+  const [gps, setGps] = useState<"ready" | "test" | "denied">("test");
+
+  useEffect(() => {
+    if (id) api.missions().then((all) => setMission(all.find((m) => m.id === id) ?? null)).catch((e) => setError(String(e.message ?? e)));
+  }, [id]);
+  useEffect(() => {
+    navigator.permissions?.query({ name: "geolocation" }).then((p) => setGps(p.state === "granted" ? "ready" : p.state === "denied" ? "denied" : "test")).catch(() => undefined);
+  }, []);
+
+  const build = async () => {
+    if (!id) return;
+    setStage("build"); setError(null); setStep(0);
+    try {
+      await api.planMission(id); setStep(1);
+      const built = await api.makePackage(id); setStep(2);
+      savePackage(built); setPkg(built); setStep(3);
+      setTimeout(() => setStage("verify"), 500);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e)); setStage("choose");
+    }
+  };
+
+  const parts = useMemo(() => pkg && ([
+    { icon: "map", label: t("incMap"), size: kb(pkg.basemap) },
+    { icon: "layers", label: t("incHabitat"), size: kb(pkg.outcome.evidence.candidates) },
+    { icon: "cloud", label: t("incWeather"), size: kb(pkg.outcome.evidence.data) },
+    { icon: "pin", label: t("incWaypoints"), size: kb([pkg.mission, pkg.pack]) },
+  ]), [pkg, t]);
+
+  const included = ["map", "layers", "cloud", "pin"] as const;
+  const labels = { map: t("incMap"), layers: t("incHabitat"), cloud: t("incWeather"), pin: t("incWaypoints") };
+  const steps = [t("stepRecompute"), t("stepBuild"), t("stepStore")];
+  const pct = Math.round((step / 3) * 100);
+
+  if (stage === "choose") {
+    return (
+      <Screen title={t("prepTitle")} lead={t("prepLead")} back={() => go("/missions")}>
+        <div className="card tint item" style={{ borderBottom: 0 }}>
+          <IconTile name="fish" tone="navy" />
+          <div className="grow"><b>{mission?.name ?? "…"}</b><span className="muted small">{t("waypointsLabel", { n: mission?.outcome?.evidence.candidates.find((c) => c.id === mission.outcome?.evidence.recommended_id)?.route?.waypoints.length ?? 0 })}</span></div>
+        </div>
+        <div className="card">
+          <h3>{t("includedData")}</h3>
+          {included.map((k) => (
+            <div className="check-row" key={k}><Icon name="check" className="" /><IconTile name={k} /><span className="grow">{labels[k]}</span></div>
+          ))}
+          <p className="muted small"><Icon name="info" size={16} /> {t("prepNote")}</p>
+          <button className="primary wide" onClick={build} disabled={!mission}>{t("prepare")} <Icon name="arrow" /></button>
+          <button className="link" onClick={() => go("/missions")}>{t("goBack")}</button>
+          <ErrorNote error={error} />
+        </div>
+      </Screen>
+    );
+  }
+
+  if (stage === "build") {
+    return (
+      <Screen title={t("downloading")} back={() => go("/missions")}>
+        <div className="card">
+          <div className="item" style={{ borderBottom: 0 }}>
+            <div className="ring" style={{ ["--p" as string]: pct }}><span>{pct}%</span></div>
+            <div className="grow"><b>{mission?.name}</b><span className="muted small">{steps[Math.min(step, 2)]}</span></div>
+          </div>
+          {steps.map((label, i) => (
+            <div className="item" key={label}>
+              <IconTile name={i < step ? "check" : "sync"} tone={i < step ? "teal" : "navy"} />
+              <div className="grow"><b>{label}</b><div className="progress"><span style={{ width: i < step ? "100%" : i === step ? "55%" : "0" }} /></div></div>
+            </div>
+          ))}
+          <ErrorNote error={error} />
+        </div>
+      </Screen>
+    );
+  }
+
+  // verify: read what is really on this device
+  const expired = pkg ? packageExpired(pkg) : null;
+  const rows: { icon: string; label: string; ok: boolean | "info"; text: string; note?: string }[] = pkg ? [
+    { icon: "map", label: t("vMap"), ok: pkg.basemap !== null, text: pkg.basemap ? t("ready") : t("notReady") },
+    { icon: "layers", label: t("vSea"), ok: Object.keys(pkg.outcome.evidence.data).length > 0, text: Object.keys(pkg.outcome.evidence.data).length > 0 ? t("ready") : t("notReady") },
+    { icon: "clock", label: t("vFresh"), ok: !expired, text: expired ? t("expiredLayer", { layer: expired }) : t("ready") },
+    { icon: "pin", label: t("vWay"), ok: waypointsOf(pkg).length > 0, text: waypointsOf(pkg).length > 0 ? t("ready") : t("notReady") },
+    { icon: "gps", label: t("vGps"), ok: gps === "ready" ? true : gps === "test" ? "info" : false, text: gps === "ready" ? t("ready") : gps === "test" ? t("readyToTest") : t("denied") },
+    { icon: "download", label: t("vShell"), ok: !!navigator.serviceWorker?.controller, text: navigator.serviceWorker?.controller ? t("ready") : t("shellNotActive") },
+    { icon: "note", label: t("vAi"), ok: "info", text: t("standardWording") },
+  ] : [];
+
+  return (
+    <Screen title={t("verifyTitle")} lead={t("verifyLead")} back={() => go("/missions")}>
+      {!pkg && <div className="card tint"><p className="lead">{t("noPackage")}</p></div>}
+      {pkg && (
+        <div className="card">
+          {rows.map((r) => (
+            <div className="check-row" key={r.label}>
+              <IconTile name={r.icon} tone={r.ok === false ? "red" : "teal"} />
+              <span className="grow">{r.label}</span>
+              <span className={`pill ${r.ok === true ? "on" : r.ok === "info" ? "teal" : "off"}`}>{r.ok === true && <Icon name="check" size={14} />}{r.text}</span>
+            </div>
+          ))}
+          <div className="card tint">
+            <b><Icon name="wifioff" size={18} /> {t("testOfflineTitle")}</b>
+            <span className="muted small">{t("testOfflineBody")}</span>
+          </div>
+          {parts && <p className="muted small">{parts.map((p) => `${p.label} ${p.size}`).join(" · ")} · sha256 {pkg.sha256.slice(0, 10)}…</p>}
+          <button className="primary wide" onClick={() => go("/missions")}>{t("saveToToday")} <Icon name="arrow" /></button>
+          <button className="link" onClick={() => go("/navigate")}>{t("testOffline")}</button>
+        </div>
+      )}
+    </Screen>
+  );
+}
