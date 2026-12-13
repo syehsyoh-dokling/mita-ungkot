@@ -1,0 +1,38 @@
+# Copies the on-phone language models into the app's GitHub release, checked against their SHA-256.
+# Run by hand from the Actions tab; the files come from the public litert-community repos on Hugging Face (Apache-2.0).
+name: Publish on-phone models
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release that receives the model files
+        default: v1.0.0-hackathon
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify
+        run: |
+          set -e
+          get() {
+            curl -fsSL --retry 3 -o "$1" "$2"
+            echo "$3  $1" | sha256sum -c -
+          }
+          get mita-small-qwen2.5-0.5b-q8.task \
+            https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/49bfd323c25c9dae2118906e1f3ffd16e0729b13/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task \
+            e608953f169aeb1bd7b9155fec2559825e08453fc209b84eda3a781ed0452fd2
+          get mita-large-qwen2.5-1.5b-q8.task \
+            https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task \
+            8d867a7c93a6acf2892f08e0174e2f6f351ad256b7e3cfb6d6cd9c89794b42e0
+          sha256sum *.task > models-SHA256SUMS.txt
+          ls -l
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" mita-small-qwen2.5-0.5b-q8.task mita-large-qwen2.5-1.5b-q8.task models-SHA256SUMS.txt --clobber --repo "${{ github.repository }}"
