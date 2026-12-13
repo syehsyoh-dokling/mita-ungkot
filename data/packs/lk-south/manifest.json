@@ -48,6 +48,11 @@
           "path": "reference/vessel_profiles.json",
           "bytes": 787,
           "sha256": "9e1fd4baa7395e38649e0135bb1c7b9d329b8e560ec923b508c3d8d0f2c83bbf"
+        },
+        {
+          "path": "reference/seasonal_catch.json",
+          "bytes": 58905,
+          "sha256": "d68f98d47e2622fc8324be7d5ace92600be73569ece9cb1974b2144126a3fac8"
         }
       ],
       "fetched_at": "2026-12-12T01:24:58Z"
@@ -111,20 +116,20 @@
         }
       },
       "shape": {
-        "time": 8,
-        "lat": 113,
-        "lon": 126
+        "time": 4,
+        "lat": 451,
+        "lon": 501
       },
       "valid_fraction": {
-        "sst": 0.7778
+        "sst": 0.7769
       },
-      "resolution_deg": 0.04,
-      "time_start": "2026-12-03T09:00:00Z",
-      "time_end": "2026-12-10T09:00:00Z",
+      "resolution_deg": 0.01,
+      "time_start": "2026-12-08T09:00:00Z",
+      "time_end": "2026-12-11T09:00:00Z",
       "source": {
         "provider": "NASA JPL PO.DAAC (MUR), served by NOAA CoastWatch",
         "dataset": "jplMURSST41",
-        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-7:1:last][(4.5):4:(9.0)][(78.0):4:(83.0)]",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-3:1:last][(4.5):1:(9.0)][(78.0):1:(83.0)]",
         "license": "JPL PO.DAAC data policy, free to use and redistribute"
       },
       "status": "ok",
@@ -132,11 +137,11 @@
       "files": [
         {
           "path": "sst/sst.nc",
-          "bytes": 474857,
-          "sha256": "3a2dfaf903c04a3aa1deb1a7a252177661d86c6906b6a7418988936293b659a1"
+          "bytes": 350598,
+          "sha256": "397878972abd20ae97b94f5946adab10b8dfe0020838df326f6009bebd66b6c8"
         }
       ],
-      "fetched_at": "2026-12-12T11:45:40Z"
+      "fetched_at": "2026-12-13T02:54:56Z"
     },
     "chlorophyll": {
       "variables": {
@@ -299,5 +304,5 @@
       "fetched_at": "2026-12-12T21:54:20Z"
     }
   },
-  "built_at": "2026-12-12T21:54:20Z"
+  "built_at": "2026-12-13T02:54:56Z"
 }

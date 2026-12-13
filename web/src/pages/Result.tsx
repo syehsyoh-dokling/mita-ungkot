@@ -128,6 +128,17 @@ export function Result({ outcome, request, places, visit, radiusKm, onOtherTime,
                 {rec.safety?.max_wind_ms !== undefined && <div><dt>{t("wind")}</dt><dd>{n(rec.safety.max_wind_ms)} m/s</dd></div>}
                 <div><dt>{t("habitat")}</dt><dd>{Math.round(rec.habitat_score * 100)}%</dd></div>
               </dl>
+              <h3>{t("whyPoint")}</h3>
+              <dl className="facts">
+                <div><dt>{t("pointAt")}</dt><dd>{rec.lat.toFixed(4)}, {rec.lon.toFixed(4)}</dd></div>
+                <div><dt>{t("chlA")}</dt><dd>{n(rec.drivers.chl_mg_m3)} mg/m³</dd></div>
+                <div><dt>{t("chlEdge")}</dt><dd>{n(rec.drivers.chl_front_distance_km)} km</dd></div>
+                <div><dt>{t("seaTemp")}</dt><dd>{n(rec.drivers.sst_c)} °C</dd></div>
+                <div><dt>{t("tempEdge")}</dt><dd>{n(rec.drivers.front_distance_km)} km</dd></div>
+                <div><dt>{t("waterDepth")}</dt><dd>{n(rec.drivers.depth_m)} m</dd></div>
+                {rec.season_rate !== undefined && ev.season && <div><dt>{t("seasonCatch")}</dt><dd>{Math.round(rec.season_rate * 100)}% · {ev.season.years[0]}–{ev.season.years[1]}</dd></div>}
+              </dl>
+              <p className="rec-note">{t("pointLimits")}</p>
               <h3>{t("steps")}</h3>
               <ol>{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
             </>

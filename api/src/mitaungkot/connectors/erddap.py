@@ -45,8 +45,7 @@ SPECS: dict[str, GridSpec] = {
         {"analysed_sst": ("sst", "degree_C", "Analysed sea surface temperature")},
         "NASA JPL PO.DAAC (MUR), served by NOAA CoastWatch",
         "JPL PO.DAAC data policy, free to use and redistribute",
-        steps=8,
-        stride=4,
+        steps=4,  # habitat uses the last three; native 1 km keeps temperature boundaries sharp
     ),
     "chlorophyll": GridSpec(
         "chlorophyll",

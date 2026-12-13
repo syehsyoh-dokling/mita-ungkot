@@ -31,6 +31,7 @@ class Fields:
     chl: Array
     depth: Array
     front_km: Array
+    chl_front_km: Array
 
 
 def trapezoid(x: Any, a: float, b: float, c: float, d: float) -> Array:
@@ -53,10 +54,14 @@ def habitat_fields(pack: Pack, days: int = 3) -> Fields:
         return pack.cache[key]
     sst_da = _recent_mean(pack.grid("sst")["sst"], days)
     lats, lons = sst_da["lat"].values, sst_da["lon"].values
-    chl = _recent_mean(pack.grid("chlorophyll")["chlor_a"], days).interp(lat=lats, lon=lons, method="nearest").values
+    chl_da = _recent_mean(pack.grid("chlorophyll")["chlor_a"], days)
+    chl = chl_da.interp(lat=lats, lon=lons, method="nearest").values
+    # chlorophyll boundaries, found on the data's own grid: a tenfold change every 100 km or sharper, strongest tenth
+    chl_fronts = detect_fronts(np.log10(np.clip(chl_da.values, 0.01, None)), chl_da["lat"].values, chl_da["lon"].values, min_gradient=0.01)
+    chl_front_km = chl_da.copy(data=chl_fronts.distance_km).interp(lat=lats, lon=lons, method="nearest").values
     elevation = pack.grid("bathymetry")["elevation"].interp(lat=lats, lon=lons, method="nearest").values
     fronts = detect_fronts(sst_da.values, lats, lons)
-    fields = Fields(lats, lons, sst_da.values, chl, -elevation, fronts.distance_km)
+    fields = Fields(lats, lons, sst_da.values, chl, -elevation, fronts.distance_km, chl_front_km)
     pack.cache[key] = fields
     return fields
 
@@ -65,7 +70,8 @@ def score_species(fields: Fields, profile: dict[str, Any]) -> dict[str, Array]:
     s_sst = trapezoid(fields.sst, *profile["sst_c"])
     s_chl = trapezoid(fields.chl, *profile["chl_mg_m3"])
     s_depth = trapezoid(fields.depth, *profile["depth_m"])
-    s_front = np.exp(-fields.front_km / FRONT_SCALE_KM)
+    # full marks only where a temperature boundary and a chlorophyll boundary meet
+    s_front = 0.5 * (np.exp(-fields.front_km / FRONT_SCALE_KM) + np.exp(-np.nan_to_num(fields.chl_front_km, nan=np.inf) / FRONT_SCALE_KM))
     affinity = float(profile.get("front_affinity", 0.0))
     score = np.cbrt(s_sst * s_chl * s_depth) * (1.0 - affinity * (1.0 - s_front))
     score = np.where(fields.depth > 0, score, np.nan)  # open water only
@@ -108,6 +114,7 @@ def find_zones(
                     "chl_mg_m3": round(float(fields.chl[i, j]), 3),
                     "depth_m": round(float(fields.depth[i, j])),
                     "front_distance_km": round(float(fields.front_km[i, j]), 1),
+                    "chl_front_distance_km": round(float(fields.chl_front_km[i, j]), 1),
                     "sst_score": round(float(parts["sst"][i, j]), 2),
                     "chl_score": round(float(parts["chl"][i, j]), 2),
                     "depth_score": round(float(parts["depth"][i, j]), 2),

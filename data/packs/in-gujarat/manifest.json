@@ -48,6 +48,11 @@
           "path": "reference/vessel_profiles.json",
           "bytes": 787,
           "sha256": "9e1fd4baa7395e38649e0135bb1c7b9d329b8e560ec923b508c3d8d0f2c83bbf"
+        },
+        {
+          "path": "reference/seasonal_catch.json",
+          "bytes": 1431,
+          "sha256": "fce47c3ea5bafca4c7e0b7fc2b0773b5913888e78378523f3f7b536d55347a2e"
         }
       ],
       "fetched_at": "2026-12-12T01:24:58Z"
@@ -111,20 +116,20 @@
         }
       },
       "shape": {
-        "time": 8,
-        "lat": 101,
-        "lon": 126
+        "time": 4,
+        "lat": 401,
+        "lon": 501
       },
       "valid_fraction": {
-        "sst": 0.6572
+        "sst": 0.6584
       },
-      "resolution_deg": 0.04,
-      "time_start": "2026-12-04T09:00:00Z",
+      "resolution_deg": 0.01,
+      "time_start": "2026-12-08T09:00:00Z",
       "time_end": "2026-12-11T09:00:00Z",
       "source": {
         "provider": "NASA JPL PO.DAAC (MUR), served by NOAA CoastWatch",
         "dataset": "jplMURSST41",
-        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-7:1:last][(19.0):4:(23.0)][(68.0):4:(73.0)]",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-3:1:last][(19.0):1:(23.0)][(68.0):1:(73.0)]",
         "license": "JPL PO.DAAC data policy, free to use and redistribute"
       },
       "status": "ok",
@@ -132,11 +137,11 @@
       "files": [
         {
           "path": "sst/sst.nc",
-          "bytes": 426514,
-          "sha256": "a39f31b125dc2e2fa6545d4a044fa6ae3276cfc01cdfa677c89ed378228d977b"
+          "bytes": 537315,
+          "sha256": "588fc035e2d54d43e3a294a599b9dcd8ecab942c468125836c76eea5a4e00370"
         }
       ],
-      "fetched_at": "2026-12-12T14:44:22Z"
+      "fetched_at": "2026-12-13T02:54:05Z"
     },
     "chlorophyll": {
       "variables": {
@@ -299,5 +304,5 @@
       "fetched_at": "2026-12-12T21:53:23Z"
     }
   },
-  "built_at": "2026-12-12T21:53:23Z"
+  "built_at": "2026-12-13T02:54:05Z"
 }

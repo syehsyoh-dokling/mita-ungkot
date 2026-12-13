@@ -14,6 +14,7 @@ from typing import Any
 
 from ..i18n import DEFAULT_LANG, Lang, blocker_text
 from . import fuel as fuel_engine
+from . import season as season_table
 from . import seastate, sky
 from .geo import NM_KM, haversine_km
 from .habitat import find_zones, habitat_fields, score_species
@@ -364,6 +365,10 @@ def build_evidence(
     reach_nm = min(fuel_engine.max_one_way_range_nm(vessel, fishing_hours) * 1.15, radius_km / NM_KM)
     evidence["region_limited"] = _region_limit(pack.region["bbox"], origin, reach_nm)
     scores = {p["id"]: score_species(fields, p)["score"] for p in targets}
+    # what was caught near here in this calendar month in past years; it weighs the places, it never invents one
+    season = season_table.rates(pack, origin[0], origin[1], depart.month)
+    if season:
+        evidence["season"] = season
 
     for profile in targets:
         zones = find_zones(fields, profile, origin, reach_nm, ZONES_PER_SPECIES, MIN_HABITAT_SCORE)
@@ -385,6 +390,8 @@ def build_evidence(
                 "species_scores": {p["id"]: round(float(scores[p["id"]][i, j]), 2) for p in targets},
                 "drivers": zone["drivers"],
             }
+            if season and profile["id"] in season["rates"]:
+                candidate["season_rate"] = season["rates"][profile["id"]]
             candidate.update(
                 _evaluate_candidate(pack, grid, vessel, origin, zone, depart, fishing_hours, official_warning, climate)
             )
@@ -396,7 +403,7 @@ def build_evidence(
 
     feasible = [c for c in evidence["candidates"] if c["feasible"]]
     if feasible:
-        best = min(feasible, key=lambda c: (-c["habitat_score"], c["fuel"]["fuel_required_l"]))
+        best = min(feasible, key=lambda c: (-c["habitat_score"] * (0.5 + 0.5 * c.get("season_rate", 1.0)), c["fuel"]["fuel_required_l"]))
         evidence["recommended_id"] = best["id"]
         evidence["itinerary"] = _plan_itinerary(pack, grid, vessel, origin, feasible, best, depart, fishing_hours, int(request.get("stops", 1)), official_warning, climate)
     elif not evidence["candidates"]:

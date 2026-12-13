@@ -26,6 +26,7 @@ export interface Candidate {
   id: string; species: string[]; lat: number; lon: number; habitat_score: number; feasible: boolean;
   blockers: string[]; route: Route | null; fuel: FuelPlan | null; safety: SeaState | null;
   drivers: Record<string, number>;
+  season_rate?: number;
   species_scores?: Record<string, number>;
   climate?: Record<string, SeasonCompare>;
 }
@@ -36,7 +37,7 @@ export interface Blocker { code: string; message: string }
 export interface DataState { status: string; age_days?: number; time_end?: string | null }
 export interface Receipt { id: string; quantity: string; unit: string; primary: { engine: string; value: unknown }; secondary: { engine: string; value: unknown } | null; difference: number | null; status: string; extra?: { sandbox_id?: string } }
 export interface Evidence {
-  radius_km?: number; itinerary?: Itinerary; region_limited?: unknown;
+  radius_km?: number; itinerary?: Itinerary; region_limited?: unknown; season?: { rates: Record<string, number>; years: [number, number]; source: string };
   recommended_id: string | null; candidates: Candidate[]; blockers: Blocker[]; confidence: "high" | "medium" | "low";
   data: Record<string, DataState>; species_names: Record<string, string>; origin: Position; depart_time: string; timezone: string;
   verification?: { status: string; counts: { agree: number; disagree: number; unavailable: number }; receipts: Receipt[]; engines: { primary: string; secondary: string[] }; sandbox?: { status: string; reason?: string; sandbox_id?: string; provider?: string } };

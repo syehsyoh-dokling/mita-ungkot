@@ -90,7 +90,7 @@ def _install_layer(pack_dir: Path, layer: str, ds: xr.Dataset, source: dict[str,
     target_dir.mkdir(parents=True, exist_ok=True)
     final = target_dir / f"{layer}.nc"
     tmp = target_dir / f"{layer}.nc.tmp"
-    ds.to_netcdf(tmp)
+    ds.to_netcdf(tmp, encoding={name: {"zlib": True, "complevel": 5, "shuffle": True} for name in ds.data_vars})
     with xr.open_dataset(tmp) as check:  # read it back before it replaces anything
         if not check.sizes:
             raise ConnectorError(f"{layer}: written file is empty")

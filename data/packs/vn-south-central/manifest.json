@@ -111,20 +111,20 @@
         }
       },
       "shape": {
-        "time": 8,
-        "lat": 138,
-        "lon": 126
+        "time": 4,
+        "lat": 551,
+        "lon": 501
       },
       "valid_fraction": {
-        "sst": 0.7059
+        "sst": 0.7054
       },
-      "resolution_deg": 0.04,
-      "time_start": "2026-12-03T09:00:00Z",
-      "time_end": "2026-12-10T09:00:00Z",
+      "resolution_deg": 0.01,
+      "time_start": "2026-12-08T09:00:00Z",
+      "time_end": "2026-12-11T09:00:00Z",
       "source": {
         "provider": "NASA JPL PO.DAAC (MUR), served by NOAA CoastWatch",
         "dataset": "jplMURSST41",
-        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-7:1:last][(9.0):4:(14.5)][(107.0):4:(112.0)]",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-3:1:last][(9.0):1:(14.5)][(107.0):1:(112.0)]",
         "license": "JPL PO.DAAC data policy, free to use and redistribute"
       },
       "status": "ok",
@@ -132,11 +132,11 @@
       "files": [
         {
           "path": "sst/sst.nc",
-          "bytes": 575657,
-          "sha256": "559a40b5d8fc7b0abeb746933f31e44f5170201d746c7a84e45fca597573979d"
+          "bytes": 653064,
+          "sha256": "f4bde9ee80c553426c13ab55fd103e7634a804e2ceaa6a12d17fbf09e749b326"
         }
       ],
-      "fetched_at": "2026-12-12T11:44:55Z"
+      "fetched_at": "2026-12-13T02:55:20Z"
     },
     "chlorophyll": {
       "variables": {
@@ -299,5 +299,5 @@
       "fetched_at": "2026-12-12T21:55:15Z"
     }
   },
-  "built_at": "2026-12-12T21:55:15Z"
+  "built_at": "2026-12-13T02:55:20Z"
 }

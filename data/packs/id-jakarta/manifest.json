@@ -48,6 +48,11 @@
           "path": "reference/vessel_profiles.json",
           "bytes": 787,
           "sha256": "9e1fd4baa7395e38649e0135bb1c7b9d329b8e560ec923b508c3d8d0f2c83bbf"
+        },
+        {
+          "path": "reference/seasonal_catch.json",
+          "bytes": 38258,
+          "sha256": "47a610fcd1227e805b14f3784467841dd14dbc31d108fbaad7c5fd6d80957d41"
         }
       ],
       "fetched_at": "2026-12-12T01:24:58Z"
@@ -111,20 +116,20 @@
         }
       },
       "shape": {
-        "time": 8,
-        "lat": 126,
-        "lon": 126
+        "time": 4,
+        "lat": 501,
+        "lon": 501
       },
       "valid_fraction": {
-        "sst": 0.7008
+        "sst": 0.6998
       },
-      "resolution_deg": 0.04,
-      "time_start": "2026-12-04T09:00:00Z",
+      "resolution_deg": 0.01,
+      "time_start": "2026-12-08T09:00:00Z",
       "time_end": "2026-12-11T09:00:00Z",
       "source": {
         "provider": "NASA JPL PO.DAAC (MUR), served by NOAA CoastWatch",
         "dataset": "jplMURSST41",
-        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-7:1:last][(-8.5):4:(-3.5)][(104.5):4:(109.5)]",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplMURSST41.nc?analysed_sst[last-3:1:last][(-8.5):1:(-3.5)][(104.5):1:(109.5)]",
         "license": "JPL PO.DAAC data policy, free to use and redistribute"
       },
       "status": "ok",
@@ -132,11 +137,11 @@
       "files": [
         {
           "path": "sst/sst.nc",
-          "bytes": 527314,
-          "sha256": "7d80b3d270790593d61ddecd0fb4959f960ce6a10151b69c2c63b1995ad3354c"
+          "bytes": 537623,
+          "sha256": "ef2d4ab80d4782642a8c102e7557d1dc992e04e5e8aac6aa0352dc66ca79d3af"
         }
       ],
-      "fetched_at": "2026-12-12T14:42:12Z"
+      "fetched_at": "2026-12-13T02:52:24Z"
     },
     "chlorophyll": {
       "variables": {
@@ -299,5 +304,5 @@
       "fetched_at": "2026-12-12T21:52:40Z"
     }
   },
-  "built_at": "2026-12-12T21:52:40Z"
+  "built_at": "2026-12-13T02:52:24Z"
 }

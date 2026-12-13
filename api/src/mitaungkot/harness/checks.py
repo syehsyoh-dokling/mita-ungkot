@@ -177,6 +177,7 @@ def _allowed_quantities(ev: Evidence, cand: dict[str, Any] | None) -> list[float
         values += nm + [round(x * NM_KM, 1) for x in nm]
         values += [f["fuel_required_l"], f["fuel_cruise_l"], f["fuel_fishing_l"], f["fuel_reserve_l"]]
         values.append(cand["drivers"]["front_distance_km"])
+        values.append(cand["drivers"]["chl_front_distance_km"])
     return values
 
 
