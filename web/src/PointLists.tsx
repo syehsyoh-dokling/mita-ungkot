@@ -26,11 +26,12 @@ function More({ shown, total, onMore }: { shown: number; total: number; onMore: 
 }
 
 /** Every predicted fish place within the radius, nearest first: which fish, how well the water matches, and whether it can be taken today. */
-export function FishPoints({ outcome, origin, pack }: { outcome: Outcome; origin: Position; pack: string }) {
+export function FishPoints({ outcome, origin, pack, early = false }: { outcome: Outcome; origin: Position; pack: string; early?: boolean }) {
   const { t, lang } = useI18n();
   const [shown, setShown] = useState(PAGE);
   const ev = outcome.evidence;
-  const open = outcome.status === "answered" && outcome.answer?.decision === "go";
+  // early: the engine numbers are in, the worded advice is not yet; the trip check per point already is
+  const open = early || (outcome.status === "answered" && outcome.answer?.decision === "go");
   // zones of several species can share water: keep the best one per place
   const best = [...ev.candidates].sort((a, b) => Number(b.feasible) - Number(a.feasible) || b.habitat_score - a.habitat_score);
   const unique: typeof best = [];

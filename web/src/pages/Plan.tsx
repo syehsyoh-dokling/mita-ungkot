@@ -12,7 +12,7 @@ import { FishPoints, RiskPoints, riskMarks } from "../PointLists";
 import { contains } from "../region";
 import { useSession } from "../state";
 import { trip, type Choice } from "../trip";
-import type { AdviceBody, Lang, Outcome, Position } from "../types";
+import type { AdviceBody, Evidence, Lang, Outcome, Position } from "../types";
 import { useBoat } from "../useBoat";
 import { Result } from "./Result";
 
@@ -59,6 +59,7 @@ export function Plan() {
   const [busy, setBusy] = useState(pending !== null);
   const [error, setError] = useState<unknown>(null);
   const [allPorts, setAllPorts] = useState(false);
+  const [early, setEarly] = useState<{ body: AdviceBody; evidence: Evidence } | null>(null);
   const [portsShown, setPortsShown] = useState(10);
   const { choice, species, day, date, time, hours, radius, stops } = form;
   const spot = usePlace(radius);
@@ -76,6 +77,8 @@ export function Plan() {
     setBusy(true);
     setError(null);
     setLast(null);
+    setEarly(null);
+    api.evidence(body).then((evidence) => { if (seq === latest) setEarly({ body, evidence }); }, () => undefined);
     ask(body).then(
       (outcome) => {
         if (seq !== latest) return;
@@ -268,6 +271,13 @@ export function Plan() {
             {!busy && choice && !answer && <button type="button" className="h-again" onClick={() => search(choice)}>{t("again")}<Icon name="arrow" /></button>}
           </div>}
 
+          {busy && early && (origin ?? center) && (
+            <>
+              <p className="h-box" role="status"><Icon name="spark" /><span>{t("earlyPoints")}</span></p>
+              <FishPoints early outcome={{ evidence: early.evidence, status: "answered", answer: null } as unknown as Outcome} origin={(origin ?? center)!} pack={early.body.pack ?? ""} />
+              <RiskPoints outcome={{ evidence: early.evidence } as unknown as Outcome} />
+            </>
+          )}
           {answer && (origin ?? center) && <FishPoints outcome={answer.outcome} origin={(origin ?? center)!} pack={answer.request.pack ?? answer.outcome.pack} />}
           {answer && <RiskPoints outcome={answer.outcome} />}
 
