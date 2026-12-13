@@ -17,7 +17,7 @@ from ..engine.pack import Pack
 from ..harness.models import Model
 from ..integrations import from_settings
 from ..marine import cyclones
-from ..marine.service import active_warnings
+from ..marine.service import trip_warnings
 from ..orchestrator import orchestrate
 from .schemas import AdviceRequest
 
@@ -60,7 +60,7 @@ def advise(
 
     The fallback is itself verified, and the response says which model produced the answer.
     """
-    warnings = active_warnings(session, pack.id, now) if session is not None else []
+    warnings = trip_warnings(session, pack.id, now, req.depart_time) if session is not None else []
     wellknown, sandbox = from_settings(get_settings())  # both None unless the operator switched them on
     choice = None
     if req.depart_candidates:

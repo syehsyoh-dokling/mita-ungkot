@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+
+os.environ.setdefault("MITA_ALLOW_AS_OF", "1")  # the tests pin the clock to a moment when the bundled pack is fresh
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -45,6 +47,19 @@ def advice_body() -> dict:
         "as_of": AS_OF.isoformat(),
         "lang": "en",
     }
+
+
+@pytest.fixture()
+def admin_headers(client: TestClient) -> dict[str, str]:
+    from mitaungkot.db import User, session_scope
+    from mitaungkot.security import hash_password
+
+    s = session_scope()
+    s.add(User(email="admin@t.example", name="Admin", password_hash=hash_password("correct-horse-1"), role="superadmin"))
+    s.commit()
+    s.close()
+    r = client.post("/api/v1/auth/login", json={"email": "admin@t.example", "password": "correct-horse-1"})
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
 @pytest.fixture()

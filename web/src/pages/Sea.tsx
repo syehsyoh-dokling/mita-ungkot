@@ -42,6 +42,8 @@ export function Sea() {
   const n = (v: number | null | undefined, d = 1) => (v === null || v === undefined ? "—" : num(v, lang, d));
   const dir = (deg: number | null | undefined) => (deg === null || deg === undefined ? "" : code(t, "dirl", compassPoint(deg)));
   const time = (iso: string) => new Date(iso).toLocaleTimeString(locale(lang), { hour: "2-digit", minute: "2-digit" });
+  const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in the phone's own time zone
+  const old = !!data && Date.now() - new Date(data.generated_at).getTime() > 3 * 3600_000; // a copy older than one forecast step
   const date = (iso: string, long = false) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale(lang), long ? { weekday: "long", day: "numeric", month: "long" } : { weekday: "short", day: "numeric" });
   const shownPlace = data && !origin ? (data as SeaConditions & { place?: string }).place ?? place : place;
 
@@ -72,13 +74,13 @@ export function Sea() {
       <div className="s-head">
         <h2><Icon name="waves" />{t("seaTitle")}</h2>
         <p className="muted small">{t("seaLead", { p: shownPlace, r: RADIUS_KM })}</p>
-        {error && <p className="p-offline"><Icon name="wifioff" size={16} />{t("seaSavedCopy", { at: new Date(data.generated_at).toLocaleString(locale(lang)) })}</p>}
+        {(error || old) && <p className="p-offline"><Icon name="wifioff" size={16} />{t("seaSavedCopy", { at: new Date(data.generated_at).toLocaleString(locale(lang)) })}</p>}
       </div>
 
       <div className="w-strip" role="tablist">
         {data.days.map((x, i) => (
           <button key={x.date} type="button" role="tab" aria-selected={i === day} className={`w-day ${i === day ? "on" : ""}`} onClick={() => setDay(i)}>
-            <small>{i === 0 ? t("dayToday") : date(x.date)}</small>
+            <small>{x.date === today ? t("dayToday") : date(x.date)}</small>
             <b>{n(x.here.wave_height, 1)}<em>m</em></b>
             {x.thunder_here ? <Icon name="storm" size={16} /> : <Icon name="waves" size={16} />}
           </button>

@@ -169,8 +169,13 @@ def _route(evidence: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def build_outlook(
-    pack: Pack, req: AdviceRequest, now: datetime, *, official_warning: bool = False, storm: dict[str, Any] | None = None, days: int = DAYS
+    pack: Pack, req: AdviceRequest, now: datetime, *, official_warning: bool = False, warnings: list[dict[str, Any]] | None = None,
+    storm: dict[str, Any] | None = None, days: int = DAYS,
 ) -> dict[str, Any]:
+    """``warnings`` are the official warnings in force at any time in the week; each day is stopped by those that
+    overlap its own trip. ``official_warning`` (a warning in force now) stops today only."""
+    from ..marine.service import TRIP_WINDOW_H, warning_covers
+
     # whether to go never depends on the fuel aboard (that is a checklist item before leaving): a full tank is assumed
     req = req.model_copy(update={"fuel_l": None})
     # a start on land gets no advice until a landing site is picked; the weather is still shown
@@ -195,7 +200,10 @@ def build_outlook(
             })
             continue
         request = {**req.engine_request(), "depart_time": depart.astimezone(UTC).isoformat(), "stops": 1}
-        evidence = build_evidence(pack, request, now, lang=req.lang, official_warning=official_warning and offset == 0, climate=normal, storm=storm if offset <= 1 else None)
+        warned = (official_warning and offset == 0) or any(
+            warning_covers(w, depart, depart + timedelta(hours=TRIP_WINDOW_H)) for w in warnings or []
+        )
+        evidence = build_evidence(pack, request, now, lang=req.lang, official_warning=warned, climate=normal, storm=storm if offset <= 1 else None)
         species_names.update(evidence.get("species_names") or {})
         codes = [b["code"] for b in evidence["blockers"]]
         spots = _spots(evidence, req.origin.lat, req.origin.lon)

@@ -103,13 +103,16 @@ def test_trip_sync_is_idempotent(client, auth_headers):
     assert client.post(f"{API}/trips/batch", json={"logs": [{**ev, "kind": "bogus"}]}, headers=auth_headers).status_code == 422
 
 
-def test_active_official_warning_forces_no_go(client, advice_body, auth_headers):
+def test_active_official_warning_forces_no_go(client, advice_body, auth_headers, admin_headers):
     warning = {
         "severity": "danger", "valid_from": "2026-12-12T00:00:00Z", "valid_until": "2026-12-14T00:00:00Z",
         "text": "High waves in the Indian Ocean west of Aceh", "source_url": "https://maritim.bmkg.go.id/example",
     }
     assert client.post(f"{API}/marine/warnings", json=warning).status_code == 401
-    assert client.post(f"{API}/marine/warnings", json=warning, headers=auth_headers).status_code == 201
+    assert client.post(f"{API}/marine/warnings", json=warning, headers=auth_headers).status_code == 403  # a fisher cannot stop a region
+    naive = {**warning, "valid_from": "2026-12-12T00:00:00"}
+    assert client.post(f"{API}/marine/warnings", json=naive, headers=admin_headers).status_code == 422  # a time needs its zone
+    assert client.post(f"{API}/marine/warnings", json=warning, headers=admin_headers).status_code == 201
     out = client.post(f"{API}/advice", json=advice_body).json()
     assert out["answer"]["decision"] == "no_go" and "official_warning" in out["answer"]["reasons"]
     assert out["warnings"][0]["issuer"] == "BMKG"
@@ -117,33 +120,33 @@ def test_active_official_warning_forces_no_go(client, advice_body, auth_headers)
     later = client.post(f"{API}/advice", json={**advice_body, "as_of": "2026-12-15T00:00:00Z", "depart_time": "2026-12-15T21:00:00Z"}).json()
     assert later["warnings"] == []
     bad = {**warning, "valid_until": "2026-12-11T00:00:00Z"}
-    assert client.post(f"{API}/marine/warnings", json=bad, headers=auth_headers).status_code == 422
+    assert client.post(f"{API}/marine/warnings", json=bad, headers=admin_headers).status_code == 422
 
 
-def test_bmkg_block_is_reported_honestly(client, auth_headers, monkeypatch):
+def test_bmkg_block_is_reported_honestly(client, admin_headers, monkeypatch):
     from mitaungkot.marine import service
 
     def blocked(url, **_):
         return httpx.Response(403, text="<title>Just a moment...</title>", request=httpx.Request("GET", url))
 
     monkeypatch.setattr(httpx.Client, "get", lambda self, url, **kw: blocked(url))
-    r = client.post(f"{API}/marine/bmkg/sync?product=warnings", headers=auth_headers)
+    r = client.post(f"{API}/marine/bmkg/sync?product=warnings", headers=admin_headers)
     assert r.status_code == 502 and "Cloudflare" in json.dumps(r.json()) and r.json()["detail"]["demo_fallback"] is False
     assert client.get(f"{API}/marine/snapshots").json()["items"] == []
     assert service.BMKG_PATHS["warnings"].endswith("wave-warning.json")
 
 
-def test_bmkg_success_stores_verbatim_with_hash(client, auth_headers, monkeypatch):
+def test_bmkg_success_stores_verbatim_with_hash(client, admin_headers, monkeypatch):
     payload = {"Aceh": {"XA001": "Ulee Lheue"}}
 
     def ok(self, url, **kw):
         return httpx.Response(200, json=payload, request=httpx.Request("GET", url))
 
     monkeypatch.setattr(httpx.Client, "get", ok)
-    meta = client.post(f"{API}/marine/bmkg/sync?product=ports", headers=auth_headers).json()
+    meta = client.post(f"{API}/marine/bmkg/sync?product=ports", headers=admin_headers).json()
     expected = hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
     assert meta["sha256"] == expected and meta["source_url"].startswith("https://dataweb.bmkg.go.id/")
-    assert client.post(f"{API}/marine/bmkg/sync?product=nonsense", headers=auth_headers).status_code == 422
+    assert client.post(f"{API}/marine/bmkg/sync?product=nonsense", headers=admin_headers).status_code == 422
 
 
 def test_failing_llm_falls_back_to_verified_template(client, advice_body, monkeypatch):
@@ -205,3 +208,29 @@ def test_advice_accepts_radius_and_stops(client, advice_body):
         assert "itinerary" not in ev and r["answer"]["decision"] == "no_go"
     assert client.post(f"{API}/advice", json={**advice_body, "radius_km": 1}).status_code == 422
     assert client.post(f"{API}/advice", json={**advice_body, "stops": 9}).status_code == 422
+
+
+def test_the_test_clock_is_ignored_unless_switched_on(client, advice_body, monkeypatch):
+    """`as_of` would move the clock past the data-age, warning and cyclone checks, so a public server drops it."""
+    from mitaungkot.config import get_settings
+    from mitaungkot.web_api.schemas import AdviceRequest
+
+    assert AdviceRequest(**advice_body).as_of is not None
+    monkeypatch.setenv("MITA_ALLOW_AS_OF", "0")
+    get_settings.cache_clear()
+    try:
+        assert AdviceRequest(**advice_body).as_of is None
+    finally:
+        monkeypatch.setenv("MITA_ALLOW_AS_OF", "1")
+        get_settings.cache_clear()
+
+
+def test_a_warning_later_in_the_week_stops_that_day_only(client, advice_body, admin_headers):
+    warning = {
+        "severity": "danger", "valid_from": "2026-12-14T00:00:00Z", "valid_until": "2026-12-15T12:00:00Z",
+        "text": "High waves", "source_url": "https://maritim.bmkg.go.id/example",
+    }
+    assert client.post(f"{API}/marine/warnings", json=warning, headers=admin_headers).status_code == 201
+    days = client.post(f"{API}/outlook", json=advice_body).json()["days"]
+    stopped = [d["date"] for d in days if "official_warning" in d["blockers"]]
+    assert stopped and all("2026-12-13" <= day <= "2026-12-15" for day in stopped) and days[0]["date"] not in stopped

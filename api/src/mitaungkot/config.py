@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     # Live tropical cyclones (GDACS). An active storm this close stops a trip; an empty URL switches the check off.
     storm_feed_url: str = "https://www.gdacs.org/xml/rss_tc_7d.xml"
     storm_radius_km: float = 400.0
+    allow_as_of: bool = False  # honour the `as_of` test clock in requests; never on a public server
 
     public_base_url: str = "https://mitaungkot.muwahid.org"
 

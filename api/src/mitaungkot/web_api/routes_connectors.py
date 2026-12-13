@@ -13,7 +13,7 @@ from ..connectors import service
 from ..connectors.erddap import ConnectorError
 from ..connectors.regions import REGIONS
 from ..db import log
-from .deps import PacksDep, SessionDep, UserDep, _registry
+from .deps import AdminDep, PacksDep, SessionDep, UserDep, _registry
 
 router = APIRouter(prefix="/connectors", tags=["connectors"])
 logger = logging.getLogger("mitaungkot.connectors")
@@ -76,7 +76,7 @@ def refresh(session: SessionDep, packs: PacksDep, user: UserDep, pack: str | Non
 
 
 @router.post("/regions/{region_id}/build", status_code=status.HTTP_202_ACCEPTED)
-def build(region_id: str, session: SessionDep, user: UserDep) -> dict[str, Any]:
+def build(region_id: str, session: SessionDep, user: AdminDep) -> dict[str, Any]:
     if region_id not in REGIONS:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown region {region_id!r}; choose one of {sorted(REGIONS)}")
     if (get_settings().packs_dir / region_id / "manifest.json").is_file():

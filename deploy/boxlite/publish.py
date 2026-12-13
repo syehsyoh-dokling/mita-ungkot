@@ -41,7 +41,8 @@ export MITA_HOST=0.0.0.0 MITA_PORT=8000 MITA_SECRET_KEY="$(cat state/secret)" \\
   MITA_DATABASE_URL=sqlite:////app/state/mitaungkot.sqlite MITA_PACKAGES_DIR=/app/state/packages \\
   MITA_PACKS_DIR=/app/state/packs MITA_EPHEMERIS_DIR=/app/state/ephemeris MITA_REFRESH_INTERVAL_SEC=21600 MITA_PUBLIC_BASE_URL=https://mitaungkot.muwahid.org MITA_BACKUP_INTERVAL_SEC=86400 MITA_BASELINE_REFRESH_INTERVAL_SEC=604800
 [ -f state/outside.env ] && { set -a; . state/outside.env; set +a; }
-export MITA_WELLKNOWN_DISCOVERY=true MITA_SANDBOX_VERIFY=true
+# the BoxLite proxy answers CORS itself (preflight and headers); a second header from the app makes browsers refuse it
+export MITA_WELLKNOWN_DISCOVERY=true MITA_SANDBOX_VERIFY=true MITA_CORS_ORIGINS='[]'
 exec venv/bin/mita-api
 """
 

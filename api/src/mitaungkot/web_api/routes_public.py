@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -137,9 +138,9 @@ def outlook(body: AdviceRequest, session: SessionDep, packs: PacksDep, _who: Cal
 
     pack, now = packs.get(body.pack), body.as_of or utcnow()
     ondemand.refresh_if_stale(pack.id, packs.reload)
-    warnings = active_warnings(session, pack.id, now)
+    warnings = active_warnings(session, pack.id, now, now + timedelta(days=8))  # everything in force during the week shown
     storm = cyclones.nearby(body.origin.lat, body.origin.lon, now)
-    return {**build_outlook(pack, body, now, official_warning=bool(warnings), storm=storm), "warnings": warnings, "storm": storm}
+    return {**build_outlook(pack, body, now, warnings=warnings, storm=storm), "warnings": warnings, "storm": storm}
 
 
 @router.post("/trip-plan")
@@ -169,7 +170,7 @@ def ask_question(body: AskRequest, session: SessionDep, packs: PacksDep, model: 
     trip = body.trip
     pack, now = packs.get(trip.pack), trip.as_of or utcnow()
     storm = cyclones.nearby(trip.origin.lat, trip.origin.lon, now)
-    week = build_outlook(pack, trip, now, official_warning=bool(active_warnings(session, pack.id, now)), storm=storm)
+    week = build_outlook(pack, trip, now, warnings=active_warnings(session, pack.id, now, now + timedelta(days=8)), storm=storm)
     names = week["species_names"] if trip.lang == "id" else {s["id"]: s.get("name_en", s["id"]) for s in pack.reference("species_profiles.json")["species"]}
     return ask.answer(body.question, week, trip.lang, names, model)
 
@@ -177,10 +178,11 @@ def ask_question(body: AskRequest, session: SessionDep, packs: PacksDep, model: 
 @router.post("/evidence")
 def evidence(body: AdviceRequest, session: SessionDep, packs: PacksDep, _who: CallerDep) -> dict[str, Any]:
     """Engine evidence only (no wording step): what the numbers say."""
-    from ..marine.service import active_warnings
 
     pack, now = packs.get(body.pack), body.as_of or utcnow()
-    warned = bool(active_warnings(session, pack.id, now))
+    from ..marine.service import trip_warnings
+
+    warned = bool(trip_warnings(session, pack.id, now, body.depart_time))
     storm = cyclones.nearby(body.origin.lat, body.origin.lon, now)
     return advisor.build_evidence(pack, body.engine_request(), now, lang=body.lang, official_warning=warned, storm=storm)
 

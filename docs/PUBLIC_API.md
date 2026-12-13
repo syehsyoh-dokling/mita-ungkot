@@ -16,7 +16,7 @@ The mobile app is treated like any other external client: it only uses the endpo
 | Developer or app | `X-API-Key: mk_...` | set per key (default 120 / minute) |
 
 Responses carry `X-RateLimit-Limit` and `X-RateLimit-Remaining`; over the limit you get `429` with `Retry-After`.
-CORS is open (`*`) because credentials travel in headers, never cookies.
+CORS is open (`*`) because credentials travel in headers, never cookies. On the hosted instance the BoxLite proxy answers CORS (it echoes the caller's origin), so the app's own header is switched off there.
 
 ```
 curl -X POST https://mitaungkot.muwahid.org/api/v1/advice \
@@ -70,3 +70,10 @@ years covered, sample count, source and licence); with `value` it also returns t
 
 `GET/POST /api/v1/admin/backups`, `GET /api/v1/admin/backups/{name}`: list, take one now, download one. The box also takes
 one every day and keeps 14. `deploy/boxlite/pull_backup.py` copies the newest off the box.
+
+## Rules worth knowing
+
+- Times must carry a zone (`Z` or an offset). A departure time without one is read as UTC; a warning without one is refused.
+- `as_of` (a test clock) is ignored on a public server; it is honoured only when the operator sets `MITA_ALLOW_AS_OF`.
+- Registering an official warning, a BMKG fetch and building a region need an administrator account.
+- An official warning stops a trip when it is in force at any time between departure and 18 hours later.

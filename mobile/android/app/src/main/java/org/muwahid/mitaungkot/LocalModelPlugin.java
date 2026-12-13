@@ -19,7 +19,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The phone's own language model: reports what the phone can carry, downloads a model file once (checked against its
@@ -29,6 +31,7 @@ import java.util.Map;
 public class LocalModelPlugin extends Plugin {
 
     private final Map<String, LlmInference> loaded = new HashMap<>();
+    private final Set<String> downloading = new HashSet<>(); // one download per file at a time
     private volatile boolean busy = false;
 
     private File dir() {
@@ -88,6 +91,12 @@ public class LocalModelPlugin extends Plugin {
             call.reject("bad request");
             return;
         }
+        synchronized (downloading) {
+            if (!downloading.add(name)) {
+                call.reject("busy");
+                return;
+            }
+        }
         call.setKeepAlive(true);
         new Thread(() -> {
             File part = new File(dir(), name + ".part");
@@ -134,6 +143,9 @@ public class LocalModelPlugin extends Plugin {
                 part.delete();
                 call.reject(e.getMessage() == null ? "download" : e.getMessage());
             } finally {
+                synchronized (downloading) {
+                    downloading.remove(name);
+                }
                 call.setKeepAlive(false);
             }
         }).start();

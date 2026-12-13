@@ -15,8 +15,25 @@ plus a fuel and logistics checklist — and refuses honestly when the data does 
 | Remote MCP server | `https://mitaungkot.muwahid.org/mcp` (no key), listed on Wellknown as `mita-ungkot` |
 | API reference | <https://mitaungkot.muwahid.org/docs> |
 | Slides and cover | [docs/submission/Mita-Ungkot-slides.pdf](docs/submission/Mita-Ungkot-slides.pdf), [cover.png](docs/submission/cover.png) |
+| Independent review | [docs/REVIEW.md](docs/REVIEW.md): what reviewers found on 13 Dec, what was fixed the same day, what comes next |
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what runs where, every provider, where data is stored, MCP, request flow |
 | Proof the site is this code | `python deploy/build_info.py verify` compares the running site with a commit, byte for byte |
+
+## Why it is different
+
+**Public data, turned into an AI answer that reaches the last person who needs it.** Space agencies and governments
+publish what a fisher needs (satellite sea temperature and chlorophyll, depth, forecasts, cyclone alerts, official
+warnings, landing-site registers); almost none of it reaches a small boat before dawn.
+
+- **Two agents as a pair.** A server agent with live data and heavy tools plans and verifies the trip. A phone agent,
+  a small model the fisher chooses by what the phone can run, answers at sea without signal from what the server
+  agent prepared. Ashore they sync again.
+- **The model never gets the last word.** A deterministic engine decides, the model only words it, a harness and
+  independent engines check it, and a contradicted "go" is refused.
+- **An MCP server that stays current by itself.** The 9 tools read data packs rebuilt from the official sources every
+  six hours, so other agents plan on today's sea. New coasts arrive as data packs, without changing the tools.
+- **Wide by design.** One engine, 16 coasts in six countries, all from public sources; the pattern carries to other
+  services needed where signal is poor.
 
 ## The idea: the model never gets the last word
 
@@ -122,7 +139,7 @@ cd mobile; npm ci; npx cap sync android
 docker run --rm -v "${PWD}:/work" -v mita-gradle:/root/.gradle -v mita-androidsdk:/sdk eclipse-temurin:21-jdk sh /work/build-apk.sh
 ```
 
-The debug APK lands in `mobile/out/`. The WebView origin (`https://localhost`) is on the API's CORS list.
+The debug APK lands in `mobile/out/`. The app calls the API through Capacitor's native HTTP (`CapacitorHttp`), so it does not depend on CORS; the debug signing key is kept in the `mita-android` Docker volume so each build can update the one before.
 Offline, the app serves the deterministic engine result from the downloaded package; the verified wording comes
 from templates. The Android app can also carry its own language model for questions asked without signal
 (MediaPipe LLM Inference, plugin `LocalModelPlugin.java`). On first start it checks the phone and offers only what

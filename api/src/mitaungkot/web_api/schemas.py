@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 Lang = Literal["id", "en"]
 
@@ -56,6 +56,26 @@ class AdviceRequest(BaseModel):
     pack: str | None = Field(default=None, description="Pack folder name; defaults to the configured pack.")
     lang: Lang = "id"
     as_of: datetime | None = Field(default=None, description="Evaluate as if now were this instant (testing).")
+
+    @field_validator("as_of")
+    @classmethod
+    def _test_clock(cls, value: datetime | None) -> datetime | None:
+        # moving the clock would switch off the data-age, warning and cyclone checks, so a public server ignores it
+        from ..config import get_settings
+
+        if value is None or not get_settings().allow_as_of:
+            return None
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+    @field_validator("depart_time")
+    @classmethod
+    def _aware_depart(cls, value: datetime | None) -> datetime | None:
+        return value if value is None or value.tzinfo else value.replace(tzinfo=UTC)  # a time without a zone is UTC
+
+    @field_validator("depart_candidates")
+    @classmethod
+    def _aware_candidates(cls, value: list[datetime] | None) -> list[datetime] | None:
+        return value if value is None else [v if v.tzinfo else v.replace(tzinfo=UTC) for v in value]
 
     def engine_request(self) -> dict[str, Any]:
         out: dict[str, Any] = {
@@ -179,8 +199,8 @@ class WarningIn(BaseModel):
 
     pack: str | None = None
     severity: Literal["advisory", "warning", "danger"] = "warning"
-    valid_from: datetime
-    valid_until: datetime
+    valid_from: AwareDatetime
+    valid_until: AwareDatetime
     text: str = Field(min_length=3, max_length=1000)
     source_url: str = Field(min_length=8, max_length=500)
     issuer: str = Field(default="BMKG", max_length=60)

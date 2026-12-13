@@ -8,33 +8,45 @@ Mita Ungkot: verified, offline fishing-trip advisor for small-scale fishers
 
 ## Short description (≤ 280 characters)
 
-A fishing-trip agent for small-scale fishers: go or postpone with the reason in numbers, fish within the
-boat's reach, a route around land, the sea checked. Key figures re-derived by independent engines. Works offline
-on Android with an on-phone model.
+Public sea data turned into a verified go-or-postpone answer for small-scale fishers. A server agent plans and checks the trip; a phone agent the fisher chooses answers offline at sea. One self-updating MCP server gives any agent the same tools.
 
 ## Long description (≥ 100 words)
 
-Small-scale fishers decide every morning whether to go out, where, and how far, often with a phone that loses
-signal a few kilometres from shore. A wrong guess costs fuel, a day's income or a life.
+**The idea: public data, turned into an AI answer that reaches the last person who needs it.** Governments and
+space agencies already publish what a fisher needs to know: satellite sea temperature and chlorophyll (NASA,
+NOAA), depth, sea level, wave and wind forecasts, cyclone alerts, official warnings and the registers of landing
+sites. Almost none of it reaches a small boat before dawn. Mita Ungkot is the agent that carries it there.
 
-Mita Ungkot answers that question as an agent whose numbers can be trusted. A deterministic engine reads
-satellite sea temperature and chlorophyll, depth, sea level, and wave, wind and rain forecasts. From these it
-finds fish habitat within the boat's reach, routes around land and shallows, and checks the sea along the route
-against the boat's limits. It then gives a seven-day go or postpone outlook. Every postponed day says why, with
-data: no fish place within reach, a hazard on every route, a cyclone within 200 km, or an official warning.
-Risks off the route come back as warnings with distance and direction.
+Small-scale fishers decide every morning whether to go out, where, and how far, with a phone that loses signal
+a few kilometres from shore. A wrong guess costs fuel, a day's income or a life.
 
-A language model only words the answer. A harness checks every number against the evidence, and independent
-engines re-derive the key figures: pyproj geodesy (distance, bearing), Skyfield ephemeris (sun and moon), pint
-units (fuel), and a Sandcovery sandbox (route length and fuel, in code that shares nothing with the engine). A
-"go" that any of them contradicts is refused.
+**What makes it different**
 
-At sea the Android app keeps working without signal. It has a compass that points to the landing site on land
-and to the next fish point at sea, the sea conditions within 100 km, the saved plan, and an on-phone language
-model. On first start the app checks the phone and offers only the model it can run.
+1. **Two agents working as a pair: one on the server, one the fisher chooses for the phone.** The server agent
+   has the live data and the heavy tools: it finds fish habitat within the boat's reach, routes around land,
+   checks the sea along the route against the boat's limits, and gives a seven-day go or postpone outlook with
+   the reason in numbers. The phone agent is a small language model the fisher picks by what the phone can run
+   (Qwen2.5 0.5B or 1.5B; the app checks RAM, storage and CPU first). It answers at sea with no signal, from the
+   plan and sea conditions the server agent prepared before leaving. Ashore they sync again. Neither works alone
+   as well as the two together.
+2. **The model never gets the last word.** A deterministic engine decides; a language model only words the
+   answer. A harness checks the wording against the evidence, and independent engines re-derive the key figures:
+   pyproj (distance, bearing), Skyfield (sun and moon), pint (fuel) and a Sandcovery sandbox (route length and
+   fuel, in code that shares nothing with the engine). A "go" that any of them contradicts is refused, and every
+   refusal says why.
+3. **An MCP server that stays current by itself.** The same engine is public as 9 MCP tools (listed on
+   Wellknown, no key). Its data packs are rebuilt from the official sources every six hours, with source URL,
+   fetch time and SHA-256 per layer, so any other agent that calls it plans on today's sea, not on a snapshot
+   from the day it was built. New coasts are added as data packs, without changing the tools.
+4. **Built for the place it is used.** Offline compass to the landing site and the fish points, sea conditions
+   saved for the trip, Indonesian and English, landing sites checked to be on navigable water, and the fisher,
+   not the agent, makes the final decision after reading each caveat.
+5. **Wide by design.** One engine, many coasts: 16 coasts in six countries and 347 landing sites today, all from
+   public sources. The same pattern (public data, verified agent, offline companion, open MCP) fits other
+   services people need where signal is poor.
 
-The same engine is a public MCP server (9 tools, listed on Wellknown), so any agent can plan a verified trip.
-It covers 16 coasts in six countries, with 347 landing sites from KKP (Indonesia) and OpenStreetMap.
+Everything is live: the web app, the Android app with its models, the MCP endpoint and the public repository,
+and the running site can be proven byte-identical to the code.
 
 ## Track
 
@@ -82,7 +94,7 @@ Natural Earth, pyproj, Skyfield, pint, xarray, NumPy.
 
 | Form field | File |
 |---|---|
-| Slides (PDF) | [submission/Mita-Ungkot-slides.pdf](submission/Mita-Ungkot-slides.pdf) (10 slides, 16:9; source [submission/slides.html](submission/slides.html)) |
+| Slides (PDF) | [submission/Mita-Ungkot-slides.pdf](submission/Mita-Ungkot-slides.pdf) (11 slides, 16:9; source [submission/slides.html](submission/slides.html)) |
 | Cover image (16:9) | [submission/cover.png](submission/cover.png) (1920 × 1080) |
 | Demo video | still to record: MP4 or WebM, up to 5 minutes and 300 MB, uploaded (a link cannot replace it) |
 

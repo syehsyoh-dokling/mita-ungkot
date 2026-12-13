@@ -1,9 +1,16 @@
 /* Offline shell: cache the app files on install, serve them when the network is gone.
    API calls are never cached here; saved plans live in IndexedDB-free localStorage (see src/offline.ts). */
-const SHELL = "mita-shell-v5";
+const SHELL = "mita-shell-v6";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/gate-fisher.webp", "/gate-boat.webp", "/home-lighthouse.webp"])));
+  event.waitUntil((async () => {
+    const cache = await caches.open(SHELL);
+    await cache.addAll(["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/gate-fisher.webp", "/gate-boat.webp", "/home-lighthouse.webp"]);
+    // the page names its hashed script and style files; without them a first visit would open blank when offline
+    const page = await (await fetch("/", { cache: "no-store" })).text();
+    const assets = [...new Set(page.match(/\/assets\/[\w.-]+\.(?:js|css)/g) || [])];
+    await cache.addAll(assets).catch(() => undefined);
+  })());
   self.skipWaiting();
 });
 
@@ -27,6 +34,7 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match("/"))),
+      // only a page navigation falls back to the app shell; a missing script must fail, not come back as HTML
+      .catch(() => caches.match(req).then((hit) => hit || (req.mode === "navigate" ? caches.match("/") : Response.error()))),
   );
 });

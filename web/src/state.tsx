@@ -63,7 +63,11 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (hasToken()) api.me().then(setUser).catch(() => undefined);
+    // read again when the signal returns: an app opened at sea must be able to sync once ashore
+    const load = () => { if (hasToken()) api.me().then(setUser).catch(() => undefined); };
+    load();
+    window.addEventListener("online", load);
+    return () => window.removeEventListener("online", load);
   }, []);
 
   // the country's superadmin decides which interface languages exist and which one starts

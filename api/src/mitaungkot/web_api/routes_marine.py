@@ -15,7 +15,7 @@ from ..marine.service import (
     snapshot_meta,
     store_snapshot,
 )
-from .deps import PacksDep, SessionDep, UserDep, utcnow
+from .deps import AdminDep, PacksDep, SessionDep, utcnow
 from .schemas import WarningIn
 
 router = APIRouter(prefix="/marine", tags=["marine"])
@@ -27,7 +27,7 @@ def snapshots(session: SessionDep, source: str | None = None, limit: int = Query
 
 
 @router.post("/bmkg/sync")
-def bmkg_sync(session: SessionDep, user: UserDep, product: Literal["regions", "ports", "warnings"] = "warnings") -> dict[str, Any]:
+def bmkg_sync(session: SessionDep, user: AdminDep, product: Literal["regions", "ports", "warnings"] = "warnings") -> dict[str, Any]:
     """Fetch one BMKG product. Reports the real failure (including bot blocking) instead of faking data."""
     try:
         payload, url = fetch_bmkg(product)
@@ -47,8 +47,9 @@ def warnings(session: SessionDep, packs: PacksDep, pack: str | None = None) -> d
 
 
 @router.post("/warnings", status_code=status.HTTP_201_CREATED)
-def add_warning(body: WarningIn, session: SessionDep, packs: PacksDep, user: UserDep) -> dict[str, Any]:
-    """Register an official warning for a pack's waters, with explicit validity.
+def add_warning(body: WarningIn, session: SessionDep, packs: PacksDep, user: AdminDep) -> dict[str, Any]:
+    """Register an official warning for a pack's waters, with explicit validity. Administrators only: a warning
+    stops every trip in the region.
 
     Used when the official page was read by a person (BMKG blocks automated clients): the issuer,
     source URL and validity window are stored with the text, and an active warning turns every

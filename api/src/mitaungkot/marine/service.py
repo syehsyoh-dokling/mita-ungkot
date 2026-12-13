@@ -105,8 +105,23 @@ def list_snapshots(session: Session, source: str | None = None, limit: int = 30)
     return list(session.scalars(query))
 
 
-def active_warnings(session: Session, region_id: str, now: datetime | None = None) -> list[dict[str, Any]]:
-    """Imported warnings for ``region_id`` whose explicit validity window contains ``now``."""
+def _instant(value: Any) -> datetime:
+    when = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    return when if when.tzinfo else when.replace(tzinfo=UTC)
+
+
+def warning_covers(warning: dict[str, Any], start: datetime, end: datetime) -> bool:
+    """Whether a warning's validity window overlaps ``start``..``end``. An unreadable window counts as not covering."""
+    try:
+        return _instant(warning["valid_from"]) <= end and _instant(warning["valid_until"]) >= start
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
+def active_warnings(session: Session, region_id: str, now: datetime | None = None, until: datetime | None = None) -> list[dict[str, Any]]:
+    """Imported warnings for ``region_id`` in force at ``now``, or at any time up to ``until`` when given.
+
+    A stored row with an unreadable validity window is skipped: one bad row must not take advice down."""
     now = now or datetime.now(UTC)
     rows = session.scalars(
         select(MarineSnapshot).where(MarineSnapshot.product == "warning", MarineSnapshot.region_code == region_id)
@@ -114,8 +129,19 @@ def active_warnings(session: Session, region_id: str, now: datetime | None = Non
     active = []
     for row in rows:
         body = row.payload
-        start = datetime.fromisoformat(body["valid_from"].replace("Z", "+00:00"))
-        end = datetime.fromisoformat(body["valid_until"].replace("Z", "+00:00"))
-        if start <= now <= end:
+        if isinstance(body, dict) and warning_covers(body, now, until or now):
             active.append({**body, "snapshot_id": row.id, "source_url": row.source_url})
     return active
+
+
+TRIP_WINDOW_H = 18  # a day trip: a warning that starts while the boat is still out counts
+
+
+def trip_warnings(session: Session, region_id: str, now: datetime, depart: datetime | None) -> list[dict[str, Any]]:
+    """Warnings in force between leaving and coming back (now, when no departure time is given)."""
+    from datetime import timedelta
+
+    start = depart or now
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=UTC)
+    return active_warnings(session, region_id, start, start + timedelta(hours=TRIP_WINDOW_H))
