@@ -78,17 +78,16 @@ export function usePlace(radius: number, { locate = true, region: wanted }: { lo
     if (asked && place.fix?.source === "manual") place.fix = null;
     setState((s) => ({ ...s, fix: place.fix }));
     setGps(place.fix ? "idle" : "wait");
-    watch.current = navigator.geolocation.watchPosition(
-      (p) => {
+    const onPosition = (p: GeolocationPosition) => {
         setGps("idle");
         const found = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5) };
         const old = place.fix;
         if (old && (old.source === "manual" || haversineKm(old.lat, old.lon, found.lat, found.lon) < 0.05)) return;
         update({ fix: { ...found, source: "gps" }, manual: { lat: String(found.lat), lon: String(found.lon) } });
-      },
-      () => setGps("denied"),
-      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
-    );
+    };
+    // a rough position first: it arrives in a second or two, then the precise one replaces it
+    navigator.geolocation.getCurrentPosition(onPosition, () => undefined, { enableHighAccuracy: false, maximumAge: 600_000, timeout: 8_000 });
+    watch.current = navigator.geolocation.watchPosition(onPosition, () => setGps(place.fix ? "idle" : "denied"), { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 });
   }, [stopGps, update]);
   useEffect(() => {
     if (!locate) return;

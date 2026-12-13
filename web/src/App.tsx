@@ -35,13 +35,13 @@ function FisherApp() {
   const { online, user } = useSession();
   const { pathname } = useLocation();
   const [splash, setSplash] = useState(() => sessionStorage.getItem("mita.splash") !== "1");
-  const [seen, setSeen] = useState(() => localStorage.getItem("mita.seen") === "1");
+  const [seen, setSeen] = useState(() => sessionStorage.getItem("mita.seen") === "1");
 
   if (splash) return <Splash onDone={() => { sessionStorage.setItem("mita.splash", "1"); setSplash(false); }} />;
-  // a stored token means someone is already signed in, even before the server has answered
-  if (!seen && !user && !hasToken() && pathname !== "/download") {
-    // a sign-in that is not remembered shows the front page again next time
-    return <Welcome onSeen={(keep) => { if (keep) localStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
+  // the front page greets every new visit of someone not signed in; a stored token means signed in, even before the server answers.
+  // Without a signal (at sea) it stays out of the way.
+  if (!seen && !user && !hasToken() && pathname !== "/download" && navigator.onLine) {
+    return <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
   }
 
   const tabs = [["/", "navHome", "home"], ["/data", "navMap", "map"], ["/missions", "navPlans", "calendar"], ["/account", "navAccount", "user"]] as const;

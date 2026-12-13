@@ -103,11 +103,11 @@ function GetApp() {
 }
 
 /** Sign-in and sign-up on a glass card. */
-function AuthCard({ onDone, onGuest }: { onDone: (remember: boolean) => void; onGuest: () => void }) {
+function AuthCard({ onDone, onGuest }: { onDone: () => void; onGuest: () => void }) {
   const { t, lang, languages, setLang } = useI18n();
   const [remember, setRemember] = useState(true);
   const [note, setNote] = useState<"forgot" | "privacy" | null>(null);
-  const f = useAuthForm({ remember, onDone: () => onDone(remember) });
+  const f = useAuthForm({ remember, onDone });
   const signingIn = f.mode === "in";
 
   return (
@@ -201,16 +201,16 @@ function splitLabel(text: string): [string, string] {
 
 /**
  * The front page. Wide screens show the pitch and the sign-in card together; phones show a landing page first
- * and the card after "Start". `onSeen(keep)` leaves the page; `keep` says whether to skip it on the next visit.
+ * and the card after "Start". `onSeen` leaves the page.
  */
-export function Welcome({ onSeen }: { onSeen: (keep: boolean) => void }) {
+export function Welcome({ onSeen }: { onSeen: () => void }) {
   const { t } = useI18n();
   const go = useNavigate();
   const { state } = useLocation();
   const wide = useWide();
   const signing = (state as { gate?: string } | null)?.gate === "auth";
-  const enter = (keep: boolean) => { onSeen(keep); go("/", { replace: true }); };
-  const card = <AuthCard onDone={enter} onGuest={() => enter(true)} />;
+  const enter = () => { onSeen(); go("/", { replace: true }); };
+  const card = <AuthCard onDone={enter} onGuest={enter} />;
 
   if (wide) {
     return (
@@ -251,7 +251,7 @@ export function Welcome({ onSeen }: { onSeen: (keep: boolean) => void }) {
           <svg className="g-swoosh" viewBox="0 0 120 14" aria-hidden><path d="M3 11c24-14 44-2 64-4s30-8 50-5c-22 2-30 9-52 9S30 5 3 11z" fill="#2fd8c8" /></svg>
           <p>{t("landBody")}</p>
           <button type="button" className="g-main" onClick={() => go("/", { state: { gate: "auth" } })}>{t("landStart")}<Icon name="arrow" /></button>
-          <button type="button" className="g-demo" onClick={() => enter(true)}>{t("landDemo")}</button>
+          <button type="button" className="g-demo" onClick={enter}>{t("landDemo")}</button>
           <Features art={PHONE_ART} />
           <div className="g-scene">
             <img src="/gate-boat.webp" alt="" />
