@@ -27,7 +27,8 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (token) headers.set("Authorization", `Bearer ${token}`);
   let res: Response;
   try {
-    res = await fetch(BASE + path, { ...init, headers });
+    // advice with the wording step can take a while; past 90 s the signal is treated as gone
+    res = await fetch(BASE + path, { ...init, headers, signal: init.signal ?? AbortSignal.timeout(90_000) });
   } catch {
     throw new ApiError(0, "offline");
   }

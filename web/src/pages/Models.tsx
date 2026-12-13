@@ -80,6 +80,7 @@ export function ModelsPanel({ first = false, onDone }: { first?: boolean; onDone
           <p><b>{t("modelsUnsupported")}</b></p>
           <ul><li>{t("specAndroid")}</li><li>{t("specRam", { gb: Math.ceil(MODELS[0].minRamMb / 1000) })}</li><li>{t("specStorage", { gb: num(MODELS[0].minFreeMb / 1000, lang, 1) })}</li></ul>
           <p className="muted small">{t("modelsLacks", { what: fit.missing.map((k) => t(`lack_${k}` as Key)).join(", ") })}</p>
+          {first && <button type="button" className="primary wide" onClick={onDone}>{t("modelsContinue")}</button>}
         </div>
       ) : (
         <>

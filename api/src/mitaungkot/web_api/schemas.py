@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -41,11 +41,11 @@ class BoatSpecs(BaseModel):
 
 class AdviceRequest(BaseModel):
     origin: Position
-    vessel: str | Vessel = "perahu_5gt"
+    vessel: Annotated[str, Field(max_length=60)] | Vessel = "perahu_5gt"
     boat: BoatSpecs | None = None
     fuel_l: float | None = Field(default=None, ge=0, le=50000, description="Fuel aboard now; a full tank is assumed when omitted.")
-    gears: list[str] | None = None
-    species: list[str] | None = None
+    gears: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=12)
+    species: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=30)
     depart_time: datetime | None = None
     depart_candidates: list[datetime] | None = Field(
         default=None, max_length=8, description="Let the engine pick the departure time: the best of these by zones, waves and wind."

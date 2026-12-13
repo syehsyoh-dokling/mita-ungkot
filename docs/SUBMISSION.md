@@ -68,6 +68,27 @@ prizes). The project also delivers Track 02 and the Human+Tech Week brief; say s
 | Sponsor: Sandcovery | Cross-check figures re-derived in a real Sandcovery sandbox | `evidence/2026-12-12/live-sandcovery.json` |
 | Sponsor: BoxLite | The live demo runs on BoxLite Cloud; `deploy/build_info.py verify` proves it equals the repo | deploy/boxlite/, docs/INFRASTRUCTURE.md |
 
+## Who uses it, who pays, and why it wins
+
+**The fisher never pays.** The app and the MCP server are free and open (MIT), because the data is public and the
+person who needs the answer is the one least able to pay for it.
+
+| Who pays | For what | Why they would |
+|---|---|---|
+| Fisheries agencies and local governments | a country or province workspace: their own landing sites, languages, official warnings, and the anonymous trip statistics (where boats went, what they caught, how much fuel) | safer trips and fuel saved are their own targets; today they publish the data but cannot deliver it to a boat |
+| Cooperatives, NGOs and development programmes | a pilot for their members with catch logging and calibration | a measurable result per trip: fuel, hours at sea, catch |
+| Insurers and lenders to small boats | the verified record: was the trip advised, were the limits respected | cheaper risk assessment for boats that have no paperwork |
+| Developers of other agents | the hosted MCP and API with a key and a rate tier | today's sea, a safe route and a go or postpone answer, without building a data pipeline |
+
+**Against what exists.** Weather apps show the sea but do not decide. Fishing-ground maps show a zone but not whether
+this boat can reach it and come back on its fuel, around land, in tomorrow's waves. Chat assistants answer fluently
+and cannot be checked. Mita Ungkot is the only one of the four that gives one answer, shows the numbers behind it,
+has independent engines confirm them, refuses when they disagree, and still answers when the signal is gone.
+
+**Path to scale.** One engine already serves 16 coasts in six countries from public sources; a new coast is a data
+pack, not new code. The step after the hackathon is a cooperative pilot with logged catches (docs/ADOPTION.md), which
+is also what turns the habitat score from a model into a measured one.
+
 ## Tags
 
 AI agents, MCP, fisheries, maritime safety, offline-first, on-device AI, verification, climate and ocean data,

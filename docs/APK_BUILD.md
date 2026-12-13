@@ -1,6 +1,6 @@
 # Android build
 
-Built and published: version 1.2.5 (versionCode 8) on 13 Dec 2026, debug-signed, in GitHub Release
+Built and published: version 1.2.6 (versionCode 9) on 13 Dec 2026, debug-signed, in GitHub Release
 `v1.0.0-hackathon` next to the two on-phone model files; the release notes carry the APK's SHA-256.
 
 ## What the APK is
@@ -12,7 +12,7 @@ Offline use relies on the saved package (plan, data layers, base map) and the Ja
 1. The website is final, deployed, and `python deploy/build_info.py verify` prints MATCH.
 2. API tests, ruff, web `tsc` and `vitest` pass; the online smoke test passes.
 3. Release signing key decided (see below).
-4. `versionCode` / `versionName` in `mobile/android/app/build.gradle` raised (now 8 / "1.2.5").
+4. `versionCode` / `versionName` in `mobile/android/app/build.gradle` raised (now 9 / "1.2.6").
 5. The owner has said "build" in chat.
 
 ## Steps
