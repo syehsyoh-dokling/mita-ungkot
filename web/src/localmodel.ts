@@ -10,7 +10,7 @@ interface Plugin {
   download(o: { url: string; name: string; sha256: string }): Promise<{ name: string; bytes: number }>;
   remove(o: { name: string }): Promise<void>;
   generate(o: { name: string; prompt: string; maxTokens?: number }): Promise<{ text: string; ms: number }>;
-  addListener(event: "progress", cb: (p: { name: string; done: number; total: number }) => void): Promise<{ remove: () => void }>;
+  addListener(event: "progress", cb: (p: { name: string; done: number; total: number }) => void): Promise<{ remove: () => void }> | { remove: () => void };
 }
 
 /** both files live in the app's GitHub release, next to the APK */

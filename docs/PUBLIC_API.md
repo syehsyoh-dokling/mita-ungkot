@@ -24,7 +24,8 @@ curl -X POST https://mitaungkot.muwahid.org/api/v1/advice \
   -d '{"origin":{"lat":5.578,"lon":95.323},"vessel":"perahu_5gt","lang":"en"}'
 ```
 
-Public endpoints: `GET /api/v1/health`, `/packs`, `/packs/{name}/reference`, `POST /advice`, `/evidence`, `/route`.
+Public endpoints: `GET /api/v1/health`, `/packs`, `/packs/{name}`, `/packs/{name}/reference`, `/packs/{name}/basemap`,
+`/conditions`, `/sky`, `/distance`; `POST /advice`, `/evidence`, `/outlook`, `/trip-plan`, `/ask`, `/route`, `/regions/at`.
 Every `advice` response includes `archive_id`, the id of the stored record.
 
 ### Keys

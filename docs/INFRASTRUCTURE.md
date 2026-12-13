@@ -14,8 +14,8 @@ Status as of 13 Dec 2026. The whole system on one page: [ARCHITECTURE.md](ARCHIT
 | Long history (20+ years) | **built**: raw yearly NetCDF under `state/baseline` on the box disk (about 17 MB for Aceh) + weekly statistics in the database | same until a region needs more than a few GB, then raw years move to object storage | see below |
 | Language model (wording only) | external provider chosen by root in the admin screen; key encrypted in the database | same; optional small open model served from a GPU Space | the box has no GPU |
 | Engines (route, fuel, habitat, checks) | in the repo (deterministic code) | same | they are code, not weights |
-| Model weights, if any | none in the repo | **Hugging Face Hub** (model repo, private or public) | weights are large and versioned; BoxLite is only the runtime |
-| APK | GitHub Release asset | same, plus the web download page | |
+| On-phone model weights | GitHub Release assets (Qwen2.5 0.5B and 1.5B, copied from Hugging Face by a workflow, SHA-256 checked) | same | free hosting up to 2 GB per file; the phone downloads them once |
+| APK | GitHub Release asset | same, plus the web front page and download page | |
 | MCP listing | Wellknown (`mita-ungkot`, live) | same | lets other agents find `/mcp` |
 | Sandbox cross-check | Sandcovery | same | third, independent check of distance and fuel |
 | Secrets | `.env` (laptop, git-ignored), `state/secret` on the box | a secret manager if more than one person deploys | |

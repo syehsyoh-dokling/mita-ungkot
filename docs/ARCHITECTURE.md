@@ -102,6 +102,9 @@ flowchart LR
 | Tropical cyclones | **GDACS** | `gdacs.org/xml/rss_tc_7d.xml` | within 200 km: no-go; farther: warning |
 | Long history | **NOAA OISST v2.1**, **Aqua MODIS**, altimetry, **ERA5 / ECMWF** reanalysis via **Open-Meteo** | yearly files | "is this unusual for this week?" |
 | Sun and moon | **JPL DE421** ephemeris via Skyfield | bundled | sunrise, sunset, moon phase |
+| Land polygons | **Natural Earth** | 10 m land | map, compass on land or at sea |
+| Species records | **OBIS** | occurrence API | which species live in the region |
+| On-phone model | **Qwen2.5 0.5B / 1.5B Instruct** (Apache-2.0), LiteRT conversion by **litert-community** on **Hugging Face** | copied to GitHub Releases by `.github/workflows/models.yml` | offline answers on the phone |
 
 Each pack's `manifest.json` records every layer's provider, dataset, URL, time range and age, and every
 answer carries those ages.
@@ -145,7 +148,31 @@ sequenceDiagram
    attempt passes, the verified template answer is returned, never unchecked model text.
 
 The 7-day outlook (`/api/v1/outlook`) runs the same engine once per day and adds, per day, the main cause
-of a no-go with its numbers (`why`) and the warnings of a go day.
+of a no-go with its numbers (`why`) and the warnings of a go day. `/api/v1/conditions` returns every forecast
+figure at the landing site every three hours (waves, wind, gusts, current, rain, thunderstorms), the worst of each
+within 100 km with distance and direction, and the latest satellite observation. Landing sites whose listed
+position is more than 10 km from navigable water are left out everywhere (`engine/route.py: usable_ports`).
+
+## Without signal: the phone on its own
+
+```mermaid
+flowchart LR
+  subgraph Phone["Android phone, offline"]
+    UI["App (same web build)"]
+    ST[("Saved on the phone<br/>plan, mission package,<br/>sea conditions, compass targets")]
+    GPS["GPS + compass sensor"]
+    LM["On-phone model<br/>MediaPipe LLM Inference<br/>Qwen2.5 0.5B or 1.5B"]
+  end
+  UI --> ST
+  UI --> GPS
+  UI -->|question| LM
+  ST -->|facts| LM
+```
+
+On first start the app reads RAM, free space, Android version and processor type. It offers both models, only
+the small one, or says the phone is not supported and names the minimum (Android 10 64-bit, 4 GB RAM, 1.5 GB
+free). A model is downloaded once and checked against its SHA-256. It answers questions only from the facts saved
+on the phone; whether to sail was decided by the engine before leaving.
 
 ## Software layout
 
@@ -173,11 +200,13 @@ of a no-go with its numbers (`why`) and the warnings of a go day.
 
 ## Web and Android app
 
-- Pages: Home (7-day sea forecast, AI advice, safe route), Find fish, Map (fish points, a route page per
-  point, offline mode), Plan (next 7 days, boat fitness and logistics checks), Gear list, Navigate,
-  History, Settings, Account, Admin.
+- Pages: Front page (downloads), Home (7-day sea forecast, AI advice, safe route), Find fish, Map (fish points,
+  a route page per point, offline mode), Sea navigation (compass), Sea conditions, Plan (next 7 days, boat
+  fitness and logistics checks), Gear list, Navigate, History, Download, On-phone AI model, Settings, Account,
+  Admin.
 - Offline: the service worker caches the app; a saved mission package (route, map, evidence) works
-  without signal; GPS navigation uses the shipped coastline; trip events queue and sync later.
+  without signal; the compass keeps its landing site and targets on the phone; the last sea conditions are kept;
+  GPS navigation uses the shipped coastline; trip events queue and sync later.
 - Android: the same web build inside Capacitor; it calls the public API over HTTPS. On first start it checks RAM, free space, Android version and ABI and offers only the models the phone can run (or states the minimum: Android 10 64-bit, RAM 4 GB, 1.5 GB free).
 
 ## Accounts and roles
@@ -203,4 +232,6 @@ Passwords use scrypt; sessions use signed JWT; provider keys are encrypted at re
 - One box and one disk: backups exist and can be pulled off the box, but not automatically.
 - SQLite suits one process; move to Postgres for more than one writer.
 - The wording model is an outside API; when it is slow or down the template answer is shown.
+- The on-phone model's speed depends on the phone; it was checked in the build and with a simulated phone check,
+  not yet across many devices. The APK is debug-signed (sideloading, not the Play Store).
 - Fish places are predictions from satellite habitat, not a promise of a catch.

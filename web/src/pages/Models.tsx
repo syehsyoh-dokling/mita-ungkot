@@ -17,20 +17,37 @@ export function ModelsPanel({ first = false, onDone }: { first?: boolean; onDone
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [failed, setFailed] = useState<string | null>(null);
 
+  const [checkFailed, setCheckFailed] = useState(false);
+
   const refresh = async () => {
     if (!p) return;
-    const [d, h] = await Promise.all([p.device(), installedModels()]);
-    setSpec(d); setHave(h); setFit(fitFor(d));
+    try {
+      const [d, h] = await Promise.all([p.device(), installedModels()]);
+      setSpec(d); setHave(h); setFit(fitFor(d));
+    } catch {
+      setCheckFailed(true);
+    }
   };
   useEffect(() => {
     refresh();
     let off: (() => void) | undefined;
-    p?.addListener("progress", (e) => setProgress((x) => ({ ...x, [e.name]: e.total > 0 ? e.done / e.total : 0 }))).then((h) => { off = h.remove; });
+    try {
+      // Capacitor's native bridge hands the listener back directly; a registered plugin returns a promise
+      Promise.resolve(p?.addListener("progress", (e) => setProgress((x) => ({ ...x, [e.name]: e.total > 0 ? e.done / e.total : 0 }))))
+        .then((h) => { off = h?.remove; })
+        .catch(() => undefined);
+    } catch { /* progress is a nicety; the download still works */ }
     return () => off?.();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!p) {
     return <div className="card tint"><p>{t("modelsAppOnly")}</p><Link to="/download" className="primary p-button">{t("dlTitle")}</Link></div>;
+  }
+  if (checkFailed) {
+    return (
+      <div className="card tint"><p>{t("modelsCheckFailed")}</p>
+        {first && <button type="button" className="primary wide" onClick={onDone}>{t("modelsContinue")}</button>}</div>
+    );
   }
   if (!spec || !fit) return <div className="card tint"><p><span className="spinner d-spin" />{t("modelsChecking")}</p></div>;
 

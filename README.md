@@ -1,14 +1,21 @@
 # Mita Ungkot
 
-**A verified, offline-capable fishing-trip advisor for small-scale fishers in Aceh, Indonesia.**
-Built for the lablab.build *AGENT STACK 48 – AI Agents & Tools* hackathon (Track 01: Specialized AI Agents).
+**A verified, offline-capable fishing-trip advisor for small-scale fishers**, first for Aceh and now for 16 coasts in
+Indonesia, India, Sri Lanka, Thailand, Vietnam and the Philippines.
+Built for the lablab.ai *AGENT STACK 48 – AI Agents & Tools* hackathon (Track 01: Specialized AI Agents).
 
 *Mita Ungkot* means "searching for the shoal" in Acehnese. A fisher asks where to go, and the
-system answers with a **GO / NO-GO decision, a target zone, a route around land, a fuel check and
-a sea-state check** — and refuses honestly when the data does not support an answer.
+system answers with a **GO / NO-GO decision, a target zone, a route around land and a sea-state check**,
+plus a fuel and logistics checklist — and refuses honestly when the data does not support an answer.
 
-**Full system architecture** (what runs where, every provider, where data is stored, MCP, request flow):
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+| | |
+|---|---|
+| Live app | <https://mitaungkot.muwahid.org> (front page with downloads; "Try Free Without an Account" opens the app without signing up) |
+| Android app | [mita-ungkot-debug.apk](https://github.com/syehsyoh-dokling/mita-ungkot/releases/latest/download/mita-ungkot-debug.apk) and the two on-phone models, in [GitHub Releases](https://github.com/syehsyoh-dokling/mita-ungkot/releases) |
+| Remote MCP server | `https://mitaungkot.muwahid.org/mcp` (no key), listed on Wellknown as `mita-ungkot` |
+| API reference | <https://mitaungkot.muwahid.org/docs> |
+| Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what runs where, every provider, where data is stored, MCP, request flow |
+| Proof the site is this code | `python deploy/build_info.py verify` compares the running site with a commit, byte for byte |
 
 ## The idea: the model never gets the last word
 
@@ -44,13 +51,15 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
 | **REST API** (`/api/v1`, OpenAPI at `/docs`) | Advice, evidence, route, sky, distance; accounts (JWT); missions with offline packages; idempotent trip sync; marine snapshots and official warnings. |
 | **MCP server** (`mita-mcp` over stdio, and `/mcp` over streamable HTTP) | Tools `plan_trip`, `fish_points` (predicted fish aggregation points), `risk_points` (waves, wind, current, cyclones), `landing_sites` (official KKP ports), `baseline_lookup`, `data_freshness`, `route_between`, `distance_and_bearing`, `list_regions`; resources `mitaungkot://vessels`, `mitaungkot://species`. Any MCP client or agent can plan a trip. |
 | **Data connectors** (`api/src/mitaungkot/connectors`) | Official sources -> data pack -> database provenance. NOAA ERDDAP (sea temperature, chlorophyll, sea level and currents, ETOPO depth) and Open-Meteo (waves, current, wind, rain) for 16 prepared coasts in Indonesia, India, Sri Lanka, Thailand, Vietnam and the Philippines, with other points built on demand. A scheduled job refreshes every installed pack (default every 6 h in Docker) and records source URL, SHA-256 and time range per layer; a failed layer keeps its previous file. |
-| **Android app** (`mobile/`) | The web app wrapped with Capacitor: the interface and engine data it has downloaded work offline; advice calls the server when online. See below. |
-| **Web app** (`web/`) | React + TypeScript PWA, Indonesian and English. Sea map from the pack's land polygons, GPS navigation (bearing and distance to the zone), offline package and trip-event queue, sync when back online. |
-| **Data pack** (`data/packs/id-aceh`) | NetCDF/GeoJSON layers with a manifest recording the source URL and SHA-256 of every file. |
+| **Android app** (`mobile/`) | The web app wrapped with Capacitor, plus a native plugin (`LocalModelPlugin.java`) that checks the phone and runs an on-phone language model offline. Saved plans, sea conditions and the compass work without signal; advice calls the server when online. See below. |
+| **Web app** (`web/`) | React + TypeScript PWA, Indonesian and English. Front page with downloads, seven-day outlook, sea map from the pack's land polygons, a route page per fish point, an offline compass, sea conditions within 100 km, a seven-day plan with boat and logistics checks, offline package and trip-event queue, sync when back online. |
+| **Data packs** (`data/packs/`) | One per region (16 committed): NetCDF/GeoJSON layers with a manifest recording the source URL and SHA-256 of every file. |
 
-In the app: a seven-day go / postpone outlook, fishing places within the boat's reach, a trip map with
-places to avoid, plans with up to five points, guidance to the next point, a gear checklist and questions in
-plain words.
+In the app: a seven-day go / postpone outlook with the main cause of each "postpone" and its numbers, fishing
+places within the boat's reach, a route page per place (distance, time, fuel, sea on the way), a trip map with
+places to avoid, plans with up to five points, an offline compass that points to the landing site on land and to
+the next point at sea, every sea figure within 100 km of the landing site, a gear and logistics checklist and
+questions in plain words (answered on the phone when there is no signal).
 
 ## Quick start
 
@@ -135,7 +144,7 @@ app on a BoxLite Cloud box that sleeps when idle and wakes on the next request.
 ```powershell
 uv run --project api pytest        # engine, harness, API, MCP (including a real stdio round trip)
 uv run --project api ruff check api
-npm --prefix web test              # geo, offline queue, i18n
+npm --prefix web test              # geo, offline queue, i18n, boat, departure, gear, outlook, region, trip
 ```
 
 ## Configuration
@@ -165,14 +174,21 @@ only words answers the engine decided and the harness re-checks.
 
 - **Sources:** Natural Earth (land), NOAA NCEI ETOPO 2022 (bathymetry), NASA JPL MUR SST and NOAA
   CoastWatch/NESDIS (chlorophyll) via NOAA CoastWatch, Open-Meteo (marine and weather forecast),
-  OBIS (species occurrence). Each layer's provider, dataset URL, fetch time and SHA-256 are in
-  `manifest.json`; the pack was fetched on 12 Dec 2026.
+  OBIS (species occurrence), KKP PIPP (Indonesian landing sites) and OpenStreetMap (landing sites elsewhere).
+  Each layer's provider, dataset URL, fetch time and SHA-256 are in `manifest.json`; the server refreshes
+  the packs every six hours.
+- **Landing sites are checked against the sea.** A listed landing site more than 10 km from navigable water
+  (an office address, or a lake port) is not offered as a start point; KKP's CP. Argawana is one.
 - **Data ages are enforced, not hidden.** Sea temperature from the MUR analysis lags real time by a
   few days; when a required layer passes its limit the engine refuses to advise and says why. The
   connector re-fetches every six hours, but it cannot make the upstream newer than it is. Chlorophyll
   is now read from the Aqua MODIS 1-day product, with gaps filled from the same eight-day window.
 - **Other regions are environment-only.** Species and vessel profiles for the non-Aceh regions are
   starter values copied from Aceh; their manifest says `profile_status: unvalidated`.
+- **On-phone model.** Its speed depends on the phone; it has been checked in the build and in a simulated
+  phone check, not yet on a wide range of devices.
+- **Fish places are not yet shown to beat chance.** A replay against public catch and occurrence records is in
+  [docs/VALIDATION.md](docs/VALIDATION.md); the safety decision held up, the places did not beat random ones.
 - **BMKG official warnings are not fetched automatically.** The BMKG maritime site blocks
   automated requests (Cloudflare), and this project does not try to get around that. Warnings are
   entered manually with a validity window (`POST /api/v1/marine/warnings`), and the BMKG sync

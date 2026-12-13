@@ -143,7 +143,7 @@ def _warnings(evidence: dict[str, Any], storm: dict[str, Any] | None) -> list[di
         # sample the route every few km so a risk is measured against the line, not only its corners
         line: list[tuple[float, float]] = []
         pts = route["waypoints"]
-        for (a, b), (c, e) in zip(pts, pts[1:]):
+        for (a, b), (c, e) in zip(pts, pts[1:], strict=False):
             steps = max(1, int(float(haversine_km(a, b, c, e)) / 3))
             line += [(a + (c - a) * k / steps, b + (e - b) * k / steps) for k in range(steps + 1)]
         near = []

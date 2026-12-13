@@ -1,18 +1,18 @@
-# Android build scenario (prepared, not run)
+# Android build
 
-Nothing in this file has been executed for the production build. The build starts only when the owner gives an explicit go.
-Written 12 Dec 2026.
+Built and published: version 1.2.2 (versionCode 5) on 13 Dec 2026, debug-signed, in GitHub Release
+`v1.0.0-hackathon` next to the two on-phone model files; the release notes carry the APK's SHA-256.
 
 ## What the APK is
 A Capacitor shell (`org.muwahid.mitaungkot`, minSdk 26, targetSdk 37) around the same React app as the website,
 with `VITE_API_BASE=https://mitaungkot.muwahid.org` so every call goes to the production API.
 Offline use relies on the saved package (plan, data layers, base map) and the JavaScript engine in the app, not on a server.
 
-## Preconditions (all must be true before building)
+## Preconditions for a new build
 1. The website is final, deployed, and `python deploy/build_info.py verify` prints MATCH.
 2. API tests, ruff, web `tsc` and `vitest` pass; the online smoke test passes.
 3. Release signing key decided (see below).
-4. `versionCode` / `versionName` in `mobile/android/app/build.gradle` raised (now 1 / "1.0").
+4. `versionCode` / `versionName` in `mobile/android/app/build.gradle` raised (now 5 / "1.2.2").
 5. The owner has said "build" in chat.
 
 ## Steps
