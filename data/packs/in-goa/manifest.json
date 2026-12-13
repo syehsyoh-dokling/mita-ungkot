@@ -159,8 +159,8 @@
         "chlor_a": 0.3102
       },
       "resolution_deg": 0.04167,
-      "time_start": "2026-12-03T12:00:00Z",
-      "time_end": "2026-12-10T12:00:00Z",
+      "time_start": "2026-12-04T12:00:00Z",
+      "time_end": "2026-12-11T12:00:00Z",
       "source": {
         "provider": "NASA OBPG Aqua MODIS (R2022 NRT), served by NOAA CoastWatch",
         "dataset": "erdMH1chla1day_R2022NRT",
@@ -172,11 +172,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 399549,
-          "sha256": "e8c3b8a705cb94fbc08c055ff22bfc076f618296bc3eb7470c1770732a74236d"
+          "bytes": 41343,
+          "sha256": "92f1315b028d271a2cf29313f48572cac92e74f260d6399fc9b00782e62697a8"
         }
       ],
-      "fetched_at": "2026-12-12T14:42:43Z"
+      "fetched_at": "2026-12-13T03:13:06Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -284,8 +284,8 @@
         "weather_code": 1.0
       },
       "resolution_deg": 0.5,
-      "time_start": "2026-12-12T00:00:00Z",
-      "time_end": "2026-12-19T23:00:00Z",
+      "time_start": "2026-12-13T00:00:00Z",
+      "time_end": "2026-12-20T23:00:00Z",
       "source": {
         "provider": "Open-Meteo (marine + weather forecast APIs)",
         "dataset": "marine-api.open-meteo.com/v1/marine + api.open-meteo.com/v1/forecast",
@@ -297,12 +297,12 @@
       "files": [
         {
           "path": "marine_forecast/marine_forecast.nc",
-          "bytes": 785336,
-          "sha256": "4d92a2ee49293f6591a1d16f09136e31f7cc55a8575ea42c945051a94db5d854"
+          "bytes": 267527,
+          "sha256": "c5ead07cf4bbb1b313564e2de6c3bded5e9b0a37b5fa5c08cb0d46209bdf2465"
         }
       ],
-      "fetched_at": "2026-12-12T21:53:13Z"
+      "fetched_at": "2026-12-13T03:13:03Z"
     }
   },
-  "built_at": "2026-12-13T02:54:02Z"
+  "built_at": "2026-12-13T03:13:06Z"
 }
