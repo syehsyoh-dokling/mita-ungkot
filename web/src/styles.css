@@ -784,3 +784,21 @@ button.d-verdict { min-height: 32px; cursor: pointer; }
 .c-steer.ok { background: #e3f6ec; color: #11523a; }
 .c-steer.turn { background: #fff4df; color: #7a4b00; }
 .c-targets .chip.on { background: #0d8a87; color: #fff; border-color: #0d8a87; }
+
+.m-panel { display: grid; gap: 10px; }
+.m-spec h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.m-spec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.m-spec li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #edf2f6; padding-bottom: 6px; }
+.m-spec li span { color: #4a6074; }
+.m-none { background: #fdecea; border-color: #f1b8b1; color: #6d1d14; }
+.m-none svg { color: #c0392b; }
+.m-none ul { margin: 6px 0; padding-left: 20px; font-weight: 700; }
+.m-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.m-list li { display: grid; gap: 10px; }
+.m-list li > div:first-child { display: grid; gap: 2px; }
+.m-list small { color: #4a6074; }
+.m-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.m-ok { display: inline-flex; align-items: center; gap: 6px; color: #11523a; font-weight: 700; }
+.m-bar { position: relative; height: 26px; border-radius: 13px; background: #e4eef4; overflow: hidden; }
+.m-bar i { position: absolute; inset: 0 auto 0 0; background: #0d8a87; }
+.m-bar span { position: relative; display: block; text-align: center; line-height: 26px; font-weight: 800; color: #0b3a5b; }

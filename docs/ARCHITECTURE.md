@@ -84,7 +84,7 @@ flowchart LR
 | MCP listing | **Wellknown** registry, entry `mita-ungkot` | Lets other agents find the server. |
 | Wording model | **NVIDIA NIM** (OpenAI-compatible API) | Model `nvidia/nemotron-3.5-bolt-e4b`, then `nvidia/nemotron-3-ultra-550b-a55b` as fallback. It words the answer only; it never supplies a number. Root can switch to another provider in the admin screen. |
 | Independent sandbox check | **Sandcovery** | A fresh sandbox re-derives route length and fuel with code that shares nothing with the engine. |
-| Android app | **GitHub Releases** (APK) | Capacitor wrapper around the same web app, package `org.muwahid.mitaungkot`. |
+| Android app | **GitHub Releases** (APK and the two on-phone model files) | Capacitor wrapper around the same web app, package `org.muwahid.mitaungkot`; MediaPipe LLM Inference runs Qwen2.5 0.5B or 1.5B (Apache-2.0) on the phone for questions asked without signal. |
 | Secrets | `.env` on the developer machine (git-ignored) → `/app/state/outside.env` on the box (mode 600) | Model, registry and sandbox keys. The session signing key is generated on the box (`/app/state/secret`). Provider keys chosen in the admin screen are stored encrypted in the database. |
 
 ## Data sources
@@ -178,7 +178,7 @@ of a no-go with its numbers (`why`) and the warnings of a go day.
   History, Settings, Account, Admin.
 - Offline: the service worker caches the app; a saved mission package (route, map, evidence) works
   without signal; GPS navigation uses the shipped coastline; trip events queue and sync later.
-- Android: the same web build inside Capacitor; it calls the public API over HTTPS.
+- Android: the same web build inside Capacitor; it calls the public API over HTTPS. On first start it checks RAM, free space, Android version and ABI and offers only the models the phone can run (or states the minimum: Android 10 64-bit, RAM 4 GB, 1.5 GB free).
 
 ## Accounts and roles
 

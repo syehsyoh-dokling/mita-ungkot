@@ -111,8 +111,19 @@ docker run --rm -v "${PWD}:/work" -v mita-gradle:/root/.gradle -v mita-androidsd
 ```
 
 The debug APK lands in `mobile/out/`. The WebView origin (`https://localhost`) is on the API's CORS list.
-There is no on-device language model: offline, the app serves the deterministic engine result from the
-downloaded package; the verified wording comes from templates.
+Offline, the app serves the deterministic engine result from the downloaded package; the verified wording comes
+from templates. The Android app can also carry its own language model for questions asked without signal
+(MediaPipe LLM Inference, plugin `LocalModelPlugin.java`). On first start it checks the phone and offers only what
+the phone can run:
+
+| Model | File (GitHub release) | Size | Needs |
+|---|---|---|---|
+| Small: Qwen2.5 0.5B Instruct, q8 | `mita-small-qwen2.5-0.5b-q8.task` | 547 MB | Android 10 64-bit, RAM 4 GB, 1.5 GB free |
+| Large: Qwen2.5 1.5B Instruct, q8 | `mita-large-qwen2.5-1.5b-q8.task` | 1.6 GB | Android 10 64-bit, RAM 6 GB, 3.2 GB free |
+
+Both are Apache-2.0 (from the litert-community repos on Hugging Face), copied into the release by
+`.github/workflows/models.yml` and checked against their SHA-256 on the phone. A phone below the small model's needs
+is told the minimum specification. The model only words answers; whether to sail is always the engine's decision.
 
 ### Hosting
 

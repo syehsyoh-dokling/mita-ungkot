@@ -30,13 +30,12 @@ The current file is a debug-signed APK, fine for sideloading but not for Play St
 A release keystore is a secret: it is created by the owner (or with the owner's consent), kept outside the repository and
 outside the public archive, and its password never goes into chat or git. Losing it means users cannot update in place.
 
-## Optional on-device wording model (phase 2, separate decision)
-- Not inside the APK. The app downloads a model file once on Wi-Fi to app storage, checks SHA-256, and uses it offline.
-- A small `model-manifest.json` (name, version, URL, size, SHA-256, licence) is served by the API so the model can change without a new APK.
-- Host the file on Hugging Face (public model repo) or a GitHub Release (limit 2 GB per file); not on BoxLite.
-- Output must pass the same checks as the server (they need a JavaScript port); on any failure the app uses the template wording.
-- Needs: licence read for the chosen model, a mid-range Android test phone, battery and speed measurements.
-- Plugin: MediaPipe LLM Inference or llama.cpp through a Capacitor plugin. Not implemented yet.
+## On-phone language model (built, v1.2)
+- Not inside the APK: two model files sit in the GitHub release next to the APK (`.github/workflows/models.yml` copies them from Hugging Face and checks SHA-256).
+- First start: the app reads RAM, free space, Android version and ABI (`LocalModelPlugin.device`) and shows all models, only the small one,
+  or "Gadget Anda tidak mendukung aplikasi ini" with the minimum (Android 10 64-bit, RAM 4 GB, 1.5 GB free).
+- Download once on Wi-Fi to app storage, SHA-256 checked on the phone; MediaPipe LLM Inference (`tasks-genai`) runs it offline.
+- Used only for questions asked without signal, grounded in the sea conditions and plan saved on the phone; the verdict stays the engine's.
 
 ## Test checklist on the device
 Install, first run, language switch, plan a trip online, save and build the offline package, airplane mode, navigate with GPS,

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isNativeApp } from "./Download";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { Icon } from "../brand";
@@ -74,6 +75,13 @@ export function Account() {
             <div className="grow"><b>{t("historyTitle")}</b><span className="muted small">{t("ctxTitle")}</span></div>
             <Icon name="chevron" />
           </Link>
+          {isNativeApp() && (
+            <Link to="/models" className="item" style={{ textDecoration: "none", borderBottom: 0 }}>
+              <span className="tile teal"><Icon name="spark" size={26} /></span>
+              <div className="grow"><b>{t("modelsTitle")}</b><span className="muted small">{t("modelsMenuNote")}</span></div>
+              <Icon name="chevron" />
+            </Link>
+          )}
           <label>{t("interfaceLanguage")}
             <div className="field"><Icon name="globe" />
               <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{languages.map((l) => <option key={l} value={l}>{t(`langName_${l}` as Key)}</option>)}</select>

@@ -11,6 +11,8 @@ import { MapPage } from "./pages/MapPage";
 import { PointRoute } from "./pages/PointRoute";
 import { Compass } from "./pages/Compass";
 import { Sea } from "./pages/Sea";
+import { checkedBefore, FirstCheck, Models } from "./pages/Models";
+import { isNativeApp } from "./pages/Download";
 import { Move } from "./pages/Move";
 import { Download } from "./pages/Download";
 import { Help } from "./pages/Help";
@@ -39,8 +41,11 @@ function FisherApp() {
   const { pathname } = useLocation();
   const [splash, setSplash] = useState(() => sessionStorage.getItem("mita.splash") !== "1");
   const [seen, setSeen] = useState(() => sessionStorage.getItem("mita.seen") === "1");
+  const [checked, setChecked] = useState(() => !isNativeApp() || checkedBefore());
 
   if (splash) return <Splash onDone={() => { sessionStorage.setItem("mita.splash", "1"); setSplash(false); }} />;
+  // the Android app checks the phone once before anything else; an unsuitable phone stops there
+  if (!checked) return <FirstCheck onDone={() => setChecked(true)} />;
   // the front page greets every new visit of someone not signed in; a stored token means signed in, even before the server answers.
   // Without a signal (at sea) it stays out of the way.
   if (!seen && !user && !hasToken() && pathname !== "/download" && navigator.onLine) {
@@ -72,6 +77,7 @@ function FisherApp() {
           <Route path="/point" element={<PointRoute />} />
           <Route path="/compass" element={<Compass />} />
           <Route path="/sea" element={<Sea />} />
+          <Route path="/models" element={<Models />} />
           <Route path="/move" element={<Move />} />
           <Route path="/gear" element={<Gear />} />
           <Route path="/missions" element={<Missions />} />

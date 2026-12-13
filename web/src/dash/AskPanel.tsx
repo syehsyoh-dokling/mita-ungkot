@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Icon } from "../brand";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
+import { localAnswer, savedFacts } from "../localmodel";
 import type { AdviceBody, AskAnswer } from "../types";
 
 interface Recognition {
@@ -35,12 +36,19 @@ export function AskPanel({ trip }: { trip: AdviceBody | null }) {
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const asked = question.trim();
-    if (!trip || asked.length < 2 || busy) return;
+    if ((!trip && navigator.onLine) || asked.length < 2 || busy) return;
     setBusy(true); setError(null); setAnswer(null);
+    const onPhone = async () => {
+      const local = await localAnswer(asked, savedFacts(), lang).catch(() => null);
+      if (!local) return false;
+      setAnswer({ answer: local.text, source: "model", model: `${local.model} · ${t("onPhone")}`, asked, lang } as AskAnswer & { asked: string; lang: string });
+      return true;
+    };
     try {
-      setAnswer({ ...(await api.ask(asked, trip)), asked, lang });
+      if (!navigator.onLine && (await onPhone())) return;
+      setAnswer({ ...(await api.ask(asked, trip!)), asked, lang });
     } catch (err) {
-      setError(err);
+      if (!(await onPhone())) setError(err);
     } finally {
       setBusy(false);
     }
@@ -71,7 +79,7 @@ export function AskPanel({ trip }: { trip: AdviceBody | null }) {
               <Icon name="mic" />
             </button>
           )}
-          <button className="h-again" disabled={!trip || busy || question.trim().length < 2}>{t(busy ? "asking" : "askSend")}<Icon name="arrow" /></button>
+          <button className="h-again" disabled={(!trip && navigator.onLine) || busy || question.trim().length < 2}>{t(busy ? "asking" : "askSend")}<Icon name="arrow" /></button>
         </div>
       </form>
       {listening && <p className="h-hint" role="status">{t("micListening")}</p>}

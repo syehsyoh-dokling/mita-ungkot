@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Icon, IconTile, Screen } from "../brand";
 import { useI18n } from "../i18n";
 
-const REPO = "https://github.com/syehsyoh-dokling/mita-ungkot";
+export const REPO = "https://github.com/syehsyoh-dokling/mita-ungkot";
 export const APK_URL = `${REPO}/releases/latest/download/mita-ungkot-debug.apk`;
 /** Inside the Android app itself there is nothing to download. */
 export const isNativeApp = () => Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
