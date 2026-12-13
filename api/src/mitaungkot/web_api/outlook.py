@@ -17,6 +17,7 @@ from ..engine.advisor import build_evidence
 from ..engine.geo import haversine_km, nearest_valid_index
 from ..engine.pack import Pack
 from .schemas import AdviceRequest
+from .why import explain
 
 DAYS = 7
 DEPART_HOUR = 5
@@ -132,6 +133,8 @@ def build_outlook(
             "storm": bool(weather and (weather["weather_code"] or 0) >= THUNDER_CODE),
             "spots": spots, "route": _route(evidence) if verdict == "go" else None,
             "risks": (evidence.get("hazard_points") or [])[:10],  # nearest first, drawn red on the map
+            # the main cause behind a no-go day, with its numbers
+            "why": explain(pack, request, evidence, codes) if verdict == "no_go" else None,
         })
     # the calmest of the days that can be taken, with the most places to choose from
     open_days = [d for d in out if d["verdict"] == "go"]

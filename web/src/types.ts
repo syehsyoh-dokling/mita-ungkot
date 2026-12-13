@@ -70,10 +70,20 @@ export interface OutlookRoute {
   waypoints: [number, number][]; method: "direct" | "around_land"; distance_nm: number; hours_out: number; hours_total: number;
   fuel_required_l: number; max_wave_m: number | null; max_wind_ms: number | null;
 }
+export interface DayWhy {
+  kind: "start_on_land" | "no_route" | "hazard" | "out_of_reach" | "no_fish" | "storm";
+  boat: { id: string | null; range_km: number; max_wave_m: number; max_wind_ms: number; fuel_l?: number; full_tank_l?: number; full_range_km?: number };
+  radius_km: number; layers: { layer: string; time_end: string | null; age_days: number | null }[];
+  fish_places?: number; fish_km?: number; water_km?: number; draft_m?: number;
+  wave_m?: number | null; wind_ms?: number | null; wave_over?: boolean; wind_over?: boolean; season?: boolean; official_warning?: boolean; routes_unsafe?: number;
+  boats?: { id: string; range_km: number; max_wave_m: number; max_wind_ms: number }[];
+  name?: string | null; storm_km?: number | null;
+}
 export interface OutlookDay {
   date: string; depart: string; verdict: "go" | "no_go" | "unknown"; blockers: string[]; weather: OutlookWeather | null; heavy_rain: boolean; storm?: boolean;
   spots: OutlookSpot[]; route: OutlookRoute | null;
   risks?: NonNullable<Evidence["hazard_points"]>;
+  why?: DayWhy | null;
 }
 export interface Outlook {
   pack: string; timezone: string; origin: Position; generated_at: string; best_date: string | null; days: OutlookDay[];

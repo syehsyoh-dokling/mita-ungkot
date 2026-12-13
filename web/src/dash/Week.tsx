@@ -9,6 +9,7 @@ import { code, compass, fishList, locale, num } from "../names";
 import { fishOf, sky } from "../outlook";
 import type { GeoJSON, Outlook, OutlookDay, Position } from "../types";
 import { dayLabel, VERDICT } from "./format";
+import { WhyDetails, WhyLine } from "./Why";
 
 interface Picked { outlook: Outlook; day: OutlookDay; onDay: (date: string) => void }
 
@@ -63,12 +64,12 @@ export function Advice({ outlook, day, onDay, origin }: Picked & { origin: Posit
                   <b>{dayLabel(d.date, lang)}</b>
                   {d.date === outlook.best_date && <em><Icon name="spark" size={12} />{t("bestDay")}</em>}
                 </span>
-                <span className="d-fish">{d.verdict === "go" ? fish : d.blockers[0] ? code(t, "why", d.blockers[0]) : t("noForecast")}</span>
+                <span className="d-fish">{d.verdict === "go" ? fish : d.why ? <WhyLine why={d.why} /> : d.blockers[0] ? code(t, "why", d.blockers[0]) : t("noForecast")}</span>
                 <span className={`d-verdict ${d.storm && d.verdict === "go" ? "unknown" : d.verdict}`}>{t(d.storm && d.verdict === "go" ? "goStorm" : VERDICT[d.verdict])}</span>
               </button>
               {open && (
                 <div className="d-spots">
-                  {d.verdict !== "go" && d.blockers.slice(1).map((b) => <p key={b}>{code(t, "why", b)}</p>)}
+                  {d.verdict !== "go" && (d.why ? <WhyDetails why={d.why} /> : d.blockers.slice(1).map((b) => <p key={b}>{code(t, "why", b)}</p>))}
                   {d.spots.map((s, i) => (
                     <p key={`${s.lat},${s.lon}`}>
                       <b>{t("fishPoint", { n: i + 1 })}</b> {fishList(s.species, t, outlook.species_names)} · {t("spotWhere", { km: num(s.distance_km, lang, 0), dir: compass(compassPoint(bearingDeg(origin.lat, origin.lon, s.lat, s.lon)), t) })}
