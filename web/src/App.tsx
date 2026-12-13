@@ -46,10 +46,11 @@ function FisherApp() {
   if (splash) return <Splash onDone={() => { sessionStorage.setItem("mita.splash", "1"); setSplash(false); }} />;
   // the Android app checks the phone once before anything else; an unsuitable phone stops there
   if (!checked) return <FirstCheck onDone={() => setChecked(true)} />;
-  // the front page greets every new visit of someone not signed in; a stored token means signed in, even before the server answers.
-  // Without a signal (at sea) it stays out of the way.
   if (pathname === "/welcome") return <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
-  if (!seen && !user && !hasToken() && pathname !== "/download" && navigator.onLine) {
+  // on the website every new visit opens on the front page (signed in or not), with the APK and model downloads;
+  // in the Android app only someone not signed in sees it
+  const signedIn = !!user || hasToken();
+  if (!seen && navigator.onLine && pathname !== "/download" && (isNativeApp() ? !signedIn : !signedIn || pathname === "/")) {
     return <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
   }
 
