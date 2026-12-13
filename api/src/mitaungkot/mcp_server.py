@@ -97,6 +97,73 @@ def plan_trip(
     return body
 
 
+def _evidence(lat: float, lon: float, radius_km: float, vessel: str, depart_time: str | None, pack: str | None) -> tuple[Pack, dict[str, Any]]:
+    from .engine.advisor import build_evidence
+
+    chosen = _pack(pack)
+    request: dict[str, Any] = {"origin": {"lat": lat, "lon": lon}, "vessel": vessel, "radius_km": min(max(radius_km, 5.0), 500.0)}
+    if depart_time:
+        request["depart_time"] = depart_time
+    return chosen, build_evidence(chosen, request, datetime.now(UTC), lang="en", climate=baseline.provider(chosen.id))
+
+
+@mcp.tool()
+def landing_sites(lat: float, lon: float, radius_km: float = 100.0, limit: int = 20, pack: str | None = None) -> dict[str, Any]:
+    """Fish landing sites and fishing ports near a position, nearest first. Indonesia: the official list of the Ministry
+    of Marine Affairs and Fisheries (KKP, pipp.kkp.go.id); elsewhere OpenStreetMap. Each site carries its source."""
+    chosen = _pack(pack)
+    sites = []
+    for p in chosen.region.get("ports", []):
+        km = float(haversine_km(lat, lon, p["lat"], p["lon"]))
+        if km <= radius_km:
+            sites.append({**p, "distance_km": round(km, 1)})
+    sites.sort(key=lambda s: s["distance_km"])
+    return {"pack": chosen.id, "source": chosen.region.get("ports_source"), "total": len(sites), "sites": sites[: max(1, min(limit, 200))]}
+
+
+@mcp.tool()
+def fish_points(
+    lat: float, lon: float, radius_km: float = 100.0, vessel: str = "perahu_5gt", depart_time: str | None = None,
+    limit: int = 10, pack: str | None = None,
+) -> dict[str, Any]:
+    """Predicted fish aggregation points within radius_km, nearest first: species, habitat match (sea temperature,
+    chlorophyll-a, depth, temperature and chlorophyll fronts), seasonal catch rate where known, and whether the boat
+    can reach and fish it safely. A scientific prediction, not a promise of a catch; each point is the centre of an
+    area about 4 km in radius."""
+    chosen, ev = _evidence(lat, lon, radius_km, vessel, depart_time, pack)
+    points = []
+    for c in ev["candidates"]:
+        if any(float(haversine_km(c["lat"], c["lon"], p["lat"], p["lon"])) < 3 for p in points):
+            continue
+        points.append({
+            "lat": c["lat"], "lon": c["lon"], "species": c["species"], "habitat_score": c["habitat_score"],
+            "season_rate": c.get("season_rate"), "feasible_today": c["feasible"], "blockers": c["blockers"],
+            "distance_km": round(float(haversine_km(lat, lon, c["lat"], c["lon"])), 1), "drivers": c["drivers"],
+        })
+    points.sort(key=lambda p: p["distance_km"])
+    return {
+        "pack": chosen.id, "radius_km": ev["radius_km"], "total": len(points), "points": points[: max(1, min(limit, 50))],
+        "season_source": (ev.get("season") or {}).get("source"),
+        "note": "Prediction from satellite sea temperature (MUR), chlorophyll-a (MODIS) and depth (ETOPO); not a guarantee of fish.",
+    }
+
+
+@mcp.tool()
+def risk_points(
+    lat: float, lon: float, radius_km: float = 100.0, vessel: str = "perahu_5gt", depart_time: str | None = None,
+    limit: int = 10, pack: str | None = None,
+) -> dict[str, Any]:
+    """Places within radius_km where waves, wind or strong current (0.5 m/s or more) are a risk for the given boat during
+    a 12-hour trip window, nearest first, plus any tropical cyclone warning in force. From the pack's marine forecast."""
+    chosen, ev = _evidence(lat, lon, radius_km, vessel, depart_time, pack)
+    found = ev.get("hazard_points") or []
+    return {
+        "pack": chosen.id, "radius_km": ev["radius_km"], "depart_time": ev.get("depart_time"), "total": len(found),
+        "points": found[: max(1, min(limit, 50))], "storm": ev.get("storm"),
+        "blockers": [b["code"] for b in ev.get("blockers", [])],
+    }
+
+
 @mcp.tool()
 def data_freshness(pack: str | None = None) -> dict[str, Any]:
     """Age of every layer in the data pack. Advice is refused when a required layer is too old."""

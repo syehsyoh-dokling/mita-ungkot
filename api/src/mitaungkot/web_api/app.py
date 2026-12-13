@@ -19,6 +19,7 @@ from ..connectors.service import scheduler, seed_packs
 from ..db import init_engine
 from ..engine.pack import PackError
 from ..mcp_server import http_app as mcp_http_app
+from .discovery import router as discovery
 from .routes_account import auth, missions, trips
 from .routes_admin import admin
 from .routes_admin import public as ui_public
@@ -95,6 +96,8 @@ def create_app() -> FastAPI:
 
     for router in (public, auth, missions, trips, marine, connectors, admin, ui_public, history, archive_admin, ops_admin, baseline_router):
         app.include_router(router, prefix="/api/v1")
+
+    app.include_router(discovery)  # /.well-known/* and /llms.txt, before the web page catch-all
 
     # remote MCP: the same tools as `mita-mcp`, served over streamable HTTP at /mcp
     app.state.mcp_app = mcp_http_app()

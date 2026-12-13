@@ -38,7 +38,7 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
 | **Independent engines** (`api/src/mitaungkot/engines`) | Second opinions, recorded as receipts in `evidence.verification`: route length and bearing against a WGS84 geodesic (pyproj / GeographicLib), sunrise, sunset and moon illumination against the JPL DE421 ephemeris (Skyfield), and the fuel figure rebuilt from hours and burn rates with unit checking (pint). A check that cannot run is reported as unavailable, never skipped silently. |
 | **Orchestrator** (`api/src/mitaungkot/orchestrator`) | A fixed sequence (data freshness, official warnings, engine evidence, cross-check, wording and verification, template fallback) that returns a per-step `trace` with tool, status and time. Deterministic by design: the language model words an answer, it never picks tools or numbers. |
 | **REST API** (`/api/v1`, OpenAPI at `/docs`) | Advice, evidence, route, sky, distance; accounts (JWT); missions with offline packages; idempotent trip sync; marine snapshots and official warnings. |
-| **MCP server** (`mita-mcp` over stdio, and `/mcp` over streamable HTTP) | Tools `baseline_lookup`, `plan_trip`, `data_freshness`, `route_between`, `distance_and_bearing`, `list_regions`; resources `mitaungkot://vessels`, `mitaungkot://species`. Any MCP client or agent can plan a trip. |
+| **MCP server** (`mita-mcp` over stdio, and `/mcp` over streamable HTTP) | Tools `plan_trip`, `fish_points` (predicted fish aggregation points), `risk_points` (waves, wind, current, cyclones), `landing_sites` (official KKP ports), `baseline_lookup`, `data_freshness`, `route_between`, `distance_and_bearing`, `list_regions`; resources `mitaungkot://vessels`, `mitaungkot://species`. Any MCP client or agent can plan a trip. |
 | **Data connectors** (`api/src/mitaungkot/connectors`) | Official sources -> data pack -> database provenance. NOAA ERDDAP (sea temperature, chlorophyll, sea level and currents, ETOPO depth) and Open-Meteo (waves, current, wind, rain) for 16 prepared coasts in Indonesia, India, Sri Lanka, Thailand, Vietnam and the Philippines, with other points built on demand. A scheduled job refreshes every installed pack (default every 6 h in Docker) and records source URL, SHA-256 and time range per layer; a failed layer keeps its previous file. |
 | **Android app** (`mobile/`) | The web app wrapped with Capacitor: the interface and engine data it has downloaded work offline; advice calls the server when online. See below. |
 | **Web app** (`web/`) | React + TypeScript PWA, Indonesian and English. Sea map from the pack's land polygons, GPS navigation (bearing and distance to the zone), offline package and trip-event queue, sync when back online. |
@@ -93,6 +93,8 @@ Example client configuration:
 ```
 
 A remote client can use the same tools at `https://<your-host>/mcp` (streamable HTTP, stateless).
+
+The live server needs no key: `https://mitaungkot.muwahid.org/mcp`. Discovery for agents and registries: `/.well-known/mcp.json` (server card), `/.well-known/agent-card.json` (agent card), `/.well-known/api-catalog` (RFC 9727 API catalog pointing at `/openapi.json` and `/docs`) and `/llms.txt`.
 
 ### Android
 

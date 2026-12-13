@@ -131,9 +131,13 @@ def manifest(public_base_url: str, repository: str = "https://github.com/syehsyo
         "endpoints": [{"url": f"{base}/mcp", "type": "mcp_streamable_http", "auth": "none"}],
         "skills": [
             {"name": "plan_trip", "description": "Go/no-go, route, fuel and safety for a fishing trip from a position, with verification receipts.", "tags": ["fishing", "route", "fuel"]},
+            {"name": "fish_points", "description": "Predicted fish aggregation points within a radius, nearest first, with species, habitat match and seasonal catch rate (scientific prediction, not a promise).", "tags": ["fishing", "ocean", "prediction"]},
+            {"name": "risk_points", "description": "Places within a radius where waves, wind or strong current are dangerous for a given boat, plus tropical cyclone warnings.", "tags": ["safety", "marine", "forecast"]},
+            {"name": "landing_sites", "description": "Official fish landing sites and fishing ports near a position (KKP for Indonesia, OpenStreetMap elsewhere).", "tags": ["fishing", "ports", "indonesia"]},
             {"name": "data_freshness", "description": "Age and freshness of each stored ocean data layer.", "tags": ["data", "freshness"]},
             {"name": "route_between", "description": "Sea route between two points that avoids land and shallows for a given draft.", "tags": ["route"]},
             {"name": "distance_and_bearing", "description": "Great-circle distance and bearing between two positions.", "tags": ["geodesy"]},
+            {"name": "list_regions", "description": "Installed regional data packs and the regions that can be built on demand.", "tags": ["regions"]},
             {"name": "baseline_lookup", "description": "What is normal at a point for the week of a date (SST, chlorophyll, sea level, wind, waves, rain; 20+ years of public archives), and how unusual an observed value is.", "tags": ["climatology", "ocean", "anomaly"]},
         ],
     }
