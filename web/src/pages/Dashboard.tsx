@@ -8,7 +8,7 @@ import { Bell } from "../dash/Bell";
 import { VERDICT } from "../dash/format";
 import { Advice, SafeRoute, Weather } from "../dash/Week";
 import { dateOf } from "../departure";
-import { FuelCard } from "../FuelCard";
+import { api, hasToken } from "../api";
 import { useI18n } from "../i18n";
 import { errorText, locale, missionName, portName, regionName } from "../names";
 import { loadPackage, packageExpired } from "../offline";
@@ -29,7 +29,7 @@ export function Dashboard() {
   const { fix, gps, pack, ref, ranked, showPorts, region } = spot;
   const boat = useBoat(ref);
   const [choice, setChoice] = useState<Choice | null>(trip.choice);
-  const [fuelOpen, setFuelOpen] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [askOpen, setAskOpen] = useState(false);
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -57,6 +57,30 @@ export function Dashboard() {
     go("/search");
   };
   const n = (v: number) => v.toLocaleString(locale(lang), { maximumFractionDigits: v < 10 ? 1 : 0 });
+
+  // when the region's sea data was last brought up to date on the server, in the phone's own calendar
+  const builtAt = pack?.built_at ? new Date(pack.built_at) : null;
+  const ddmmyyyy = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+  const syncedToday = !!builtAt && ddmmyyyy(builtAt) === ddmmyyyy(new Date());
+  const syncedOn = builtAt ? ddmmyyyy(builtAt) : "–";
+  const sync = async () => {
+    if (!pack) return;
+    setSyncing(true);
+    try {
+      if (hasToken()) {  // a signed-in user can ask the server to fetch the newest sea data first
+        await api.refreshPack(pack.id).catch(() => undefined);
+        for (let i = 0; i < 60; i++) {
+          await new Promise((r) => setTimeout(r, 5000));
+          const job = await api.connectorJob().catch(() => null);
+          if (!job || job.state !== "running") break;
+        }
+      }
+    } finally {
+      spot.retry();
+      week.retry();
+      setSyncing(false);
+    }
+  };
 
   // why there is no week to show yet
   const waiting = week.error ? (
@@ -100,11 +124,12 @@ export function Dashboard() {
               <dd>{fix && nearest ? `${portName(nearest, lang)} · ${n(nearest.km!)} km` : !fix && from ? portName(from, lang) : t(gps === "wait" ? "gpsWaiting" : fix && ref ? "noTpiListed" : "notChosen")}</dd></div>
             <div><dt><Icon name="gps" size={18} />GPS</dt>
               <dd>{fix?.source === "gps" ? t("gpsOn") : fix ? t("gpsManual") : t(gps === "wait" ? "gpsWaiting" : "gpsOff")}</dd></div>
-            <div><dt><Icon name="boat" size={18} />{t("fuelAboard")}</dt>
-              <dd>{boat.fuel === undefined ? "…" : (
-                <button type="button" aria-expanded={fuelOpen} aria-controls="d-fuel" onClick={() => setFuelOpen(!fuelOpen)}>
-                  {n(boat.fuel)} / {n(boat.boat!.tank_l)} L · {t("change")}
-                </button>
+            <div><dt><Icon name="sync" size={18} />{t("lastSync")}</dt>
+              <dd className="d-sync">{!pack ? "–" : syncedToday ? t("dayToday") : (
+                <>
+                  <span>{syncedOn}</span>
+                  <button type="button" onClick={sync} disabled={syncing} aria-busy={syncing}>{t(syncing ? "syncing" : "syncNow")}</button>
+                </>
               )}</dd></div>
             <div><dt><Icon name="calendar" size={18} />{t("dayToday")}</dt>
               <dd>{today ? <button type="button" className={`d-verdict ${today.storm && today.verdict === "go" ? "unknown" : today.verdict}`} onClick={() => { setDate(today.date); scrollTo("advice"); }}>{t(today.storm && today.verdict === "go" ? "goStorm" : VERDICT[today.verdict])}</button> : week.loading ? t("checking") : "–"}</dd></div>
@@ -141,9 +166,6 @@ export function Dashboard() {
             </div>
           )}
         </div>
-        {fuelOpen && boat.boat && boat.fuel !== undefined && (
-          <div id="d-fuel"><FuelCard boat={boat.boat} fuel={boat.fuel} hours={hours} radiusKm={radius} onFuel={boat.setFuel} /></div>
-        )}
 
         <h2 className="d-label">{t("mainActions")}</h2>
         <Link to="/search" className="d-action d-fishing">

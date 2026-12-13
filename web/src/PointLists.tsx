@@ -38,11 +38,11 @@ export function FishPoints({ outcome, origin, pack }: { outcome: Outcome; origin
   const list = unique
     .map((c) => ({ ...c, km: haversineKm(origin.lat, origin.lon, c.lat, c.lon) }))
     .sort((a, b) => a.km - b.km);
-  if (!list.length) return null;
   return (
     <div className="h-card h-list">
       <h2><Icon name="fish" />{t("fishPointsTitle", { n: list.length })}</h2>
       <p className="h-hint">{t("fishPointsLead")}</p>
+      {!list.length && <p className="h-box h-empty"><Icon name="info" /><span>{t("noFishPoints")}</span></p>}
       <ol>
         {list.slice(0, shown).map((c, i) => (
           <li key={c.id} className={open && c.feasible ? "" : "dim"}>

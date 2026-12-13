@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../api";
-import { BoatForm } from "../BoatForm";
-import { FuelCard } from "../FuelCard";
 import { dateOf, departureFields, openHours } from "../departure";
 import { Icon } from "../brand";
 import { haversineKm } from "../geo";
 import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
-import { coords, errorText, fishList, fishName, locale, portName, regionName, vesselName } from "../names";
+import { coords, errorText, fishList, locale, portName, regionName, vesselName } from "../names";
 import { usePlace } from "../place";
 import { FishPoints, RiskPoints, riskMarks } from "../PointLists";
 import { contains } from "../region";
@@ -66,7 +64,7 @@ export function Plan() {
   const spot = usePlace(radius);
   const { packs, here, pack, ref, land, loadError, fix, region, manual, gps, startGps, ports, ranked, near, listed, showPorts, outside } = spot;
   const departDate = dateOf(day, date);
-  const { vessel, base, boat, specs, fuel, typed: ownSpecs, setVessel, setFuel, setSpec } = useBoat(ref);
+  const { vessel, boat, specs, fuel } = useBoat(ref);
   const update = (patch: Partial<typeof trip>) => {
     Object.assign(trip, patch);
     setForm((f) => ({ ...f, ...patch }));
@@ -150,7 +148,6 @@ export function Plan() {
   const center = origin ?? (listed[0] ? { lat: listed[0].lat, lon: listed[0].lon } : null);
   const chosenPort = choice?.kind === "custom" ? null : ports.find((p) => p.id === choice?.id) ?? listed[0];
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const toggle = (id: string) => update({ species: species.includes(id) ? species.filter((s) => s !== id) : [...species, id] });
 
   return (
     <section className="home">
@@ -238,9 +235,6 @@ export function Plan() {
             )}
           </fieldset>
 
-          {showPorts && boat && fuel !== undefined && (
-            <FuelCard boat={boat} fuel={fuel} hours={hours} radiusKm={radius} onFuel={setFuel} />
-          )}
 
         </div>
 
@@ -283,52 +277,27 @@ export function Plan() {
               onSeeMap={() => scrollTo("fishmap")} onFuel={() => scrollTo("fuel")} />
           )}
 
+          {/* boat, fish, hours, radius and stops live in Settings; here only what they are, and where to change them */}
+          <Link to="/settings" className="h-card h-settings-link">
+            <Icon name="boat" />
+            <span><b>{t("tripSettings")}</b><small>{[boat && vesselName(boat, t), t("radiusBadge", { r: radius }), t("stopsShort", { n: stops })].filter(Boolean).join(" · ")}</small></span>
+            <span className="h-change">{t("change")}<Icon name="chevron" size={16} /></span>
+          </Link>
+
           <details className="h-card h-settings">
             <summary>
-              <Icon name="boat" />
-              <span><b>{t("tripSettings")}</b><small>{[boat && vesselName(boat, t), t("radiusBadge", { r: radius }), t("stopsShort", { n: stops })].filter(Boolean).join(" · ")}</small></span>
+              <Icon name="pin" />
+              <span><b>{t("manualTitle")}</b></span>
               <Icon name="chevron" className="h-turn" />
             </summary>
-            <form onSubmit={(e) => { e.preventDefault(); if (choice) search(choice); }}>
-              <label>{t("vessel")}
-                <select value={vessel} onChange={(e) => setVessel(e.target.value)}>
-                  {(ref?.vessels ?? []).map((v) => <option key={v.id} value={v.id}>{vesselName(v, t)} · {v.tank_l} L</option>)}
-                </select>
-              </label>
-              {base && <BoatForm base={base} typed={ownSpecs} onSpec={setSpec} />}
-              <fieldset><legend>{t("species")}</legend>
-                <div className="chips">
-                  {(ref?.species ?? []).map((s) => (
-                    <button key={s.id} type="button" className={`chip pick ${species.includes(s.id) ? "on" : ""}`} aria-pressed={species.includes(s.id)} onClick={() => toggle(s.id)}>
-                      {fishName(s.id, t, lang === "id" ? s.name_id : s.name_en)}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="h-three">
-                <label>{t("fishingHours")}<input type="number" min={0} max={24} step={0.5} value={hours} onChange={(e) => update({ hours: +e.target.value })} /></label>
-                <label>{t("radiusLabel")}<input type="number" min={5} max={500} step={5} defaultValue={radius}
-                  onChange={(e) => { const km = +e.target.value; if (km >= 5 && km <= 500) update({ radius: km }); }}
-                  onBlur={(e) => { e.target.value = String(radius); }} /></label>
-                <label>{t("stopsLabel")}
-                  <select value={stops} onChange={(e) => update({ stops: +e.target.value })}>
-                    {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </label>
-              </div>
-              <p className="h-hint">{t("radiusHint")}</p>
-              <fieldset><legend>{t("manualTitle")}</legend>
-                <div className="h-two">
-                  <label>{t("lat")}<input type="number" step="any" min={-90} max={90} value={manual.lat} onChange={(e) => spot.update({ manual: { ...manual, lat: e.target.value } })} /></label>
-                  <label>{t("lon")}<input type="number" step="any" min={-180} max={180} value={manual.lon} onChange={(e) => spot.update({ manual: { ...manual, lon: e.target.value } })} /></label>
-                </div>
-                <div className="h-two">
-                  <button type="button" className="secondary" disabled={!byHand} onClick={() => byHand && spot.update({ fix: { ...byHand, source: "manual" } })}>{t("useAsMine")}</button>
-                  <button type="button" className="secondary" disabled={!byHand || !pack || !inside(byHand)} onClick={() => byHand && search({ kind: "custom", ...byHand })}>{t("searchHere")}</button>
-                </div>
-              </fieldset>
-              <button className="h-again" disabled={!choice || busy}>{t("again")}<Icon name="arrow" /></button>
-            </form>
+            <div className="h-two">
+              <label>{t("lat")}<input type="number" step="any" min={-90} max={90} value={manual.lat} onChange={(e) => spot.update({ manual: { ...manual, lat: e.target.value } })} /></label>
+              <label>{t("lon")}<input type="number" step="any" min={-180} max={180} value={manual.lon} onChange={(e) => spot.update({ manual: { ...manual, lon: e.target.value } })} /></label>
+            </div>
+            <div className="h-two">
+              <button type="button" className="secondary" disabled={!byHand} onClick={() => byHand && spot.update({ fix: { ...byHand, source: "manual" } })}>{t("useAsMine")}</button>
+              <button type="button" className="secondary" disabled={!byHand || !pack || !inside(byHand)} onClick={() => byHand && search({ kind: "custom", ...byHand })}>{t("searchHere")}</button>
+            </div>
           </details>
         </div>
       </div>

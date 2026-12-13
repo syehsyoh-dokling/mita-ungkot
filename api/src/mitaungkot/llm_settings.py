@@ -106,12 +106,12 @@ def public_view(config: dict[str, Any] | None) -> dict[str, Any]:
     }
 
 
-def runtime_model(config: dict[str, Any]) -> OpenAICompatModel | None:
+def runtime_model(config: dict[str, Any], fallbacks: tuple[str, ...] = ()) -> OpenAICompatModel | None:
     key = decrypt(config.get("api_key", "")) if config.get("api_key") else ""
     provider = BY_ID.get(config["provider"])
     if not config.get("base_url") or not config.get("model") or (provider and provider.needs_key and not key):
         return None
-    return OpenAICompatModel(config["base_url"], key, config["model"], extra_headers=extra_headers(config["provider"], key))
+    return OpenAICompatModel(config["base_url"], key, config["model"], extra_headers=extra_headers(config["provider"], key), fallbacks=fallbacks)
 
 
 def test_connection(provider: str, base_url: str, api_key: str, model: str, client: httpx.Client | None = None) -> dict[str, Any]:

@@ -60,6 +60,9 @@ export const api = {
   outlook: (body: AdviceBody) => post<Outlook>("/outlook", body),
   tripPlan: (body: { trip: AdviceBody; points: { lat: number; lon: number; species: string[] }[]; optimize: boolean }) => post<TripPlan>("/trip-plan", body),
   ask: (question: string, trip: AdviceBody) => post<AskAnswer>("/ask", { question, trip }),
+  /** signed-in users only: ask the server to fetch fresh sea data for a region now */
+  refreshPack: (pack: string) => post<{ started: string }>(`/connectors/refresh?pack=${encodeURIComponent(pack)}`),
+  connectorJob: () => call<{ state?: string }>("/connectors/job"),
   register: (name: string, email: string, password: string) => post<{ access_token: string; user: User }>("/auth/register", { name, email, password }),
   login: (email: string, password: string) => post<{ access_token: string; user: User }>("/auth/login", { email, password }),
   me: () => call<User>("/auth/me"),

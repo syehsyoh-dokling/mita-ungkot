@@ -63,13 +63,16 @@ PacksDep = Annotated[PackRegistry, Depends(packs)]
 
 def language_model(settings: SettingsDep, session: SessionDep) -> Model:
     config = llm_settings.load(session)  # the root account's choice wins over environment variables
+    fallbacks = tuple(m.strip() for m in settings.llm_fallback_models.split(",") if m.strip())
     if config:
-        chosen = llm_settings.runtime_model(config)
+        # the fallback names belong to the configured provider: use them only with that same provider
+        same = config.get("base_url", "").rstrip("/") == settings.llm_base_url.rstrip("/")
+        chosen = llm_settings.runtime_model(config, fallbacks if same else ())
         if chosen is not None:
             return chosen
     if settings.llm_enabled:
         return OpenAICompatModel(settings.llm_base_url, settings.llm_api_key, settings.llm_model,
-                                 fallbacks=tuple(m.strip() for m in settings.llm_fallback_models.split(",")))
+                                 fallbacks=fallbacks)
     return template_model
 
 

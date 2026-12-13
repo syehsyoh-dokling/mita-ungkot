@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AddPoint } from "../AddPoint";
 import { Icon } from "../brand";
+import { FuelCard } from "../FuelCard";
 import { dayLabel } from "../dash/format";
 import { useI18n } from "../i18n";
 import { coords, fishList, fishName } from "../names";
@@ -19,7 +20,7 @@ export function CurrentPlanSection() {
   const { t, lang } = useI18n();
   const { last } = useSession();
   const current = usePlanRoute(lang);
-  const { plan, spot, route, body } = current;
+  const { plan, spot, route, body, boat } = current;
   const [source, setSource] = useState<Source>(null);
   const [typed, setTyped] = useState({ lat: "", lon: "" });
   const [fish, setFish] = useState<string[]>([]);
@@ -83,6 +84,11 @@ export function CurrentPlanSection() {
             );
           })}
         </ol>
+      )}
+
+      {/* the fuel on board is compared with what the whole planned trip needs */}
+      {boat.boat && boat.fuel !== undefined && (
+        <FuelCard boat={boat.boat} fuel={boat.fuel} hours={trip.hours} radiusKm={trip.radius} onFuel={boat.setFuel} />
       )}
 
       {route && (

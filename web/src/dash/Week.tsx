@@ -123,6 +123,7 @@ export function SafeRoute({ outlook, day, onDay, origin, originName, originIsPor
       <dl className="d-stats">
         {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
+      {!pins.length && <p className="h-box h-empty"><Icon name="info" /><span>{t("noFishPoints")}</span></p>}
       <p className="h-warn">{t("notNavigation")}</p>
       <button type="button" className="h-again" onClick={() => onPlan(day.date)}>{t("planThisDay")}<Icon name="arrow" /></button>
     </>
