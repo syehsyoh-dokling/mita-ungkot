@@ -18,6 +18,7 @@ what a production release still needs.
 | Saved sea conditions could read "Today" days later, with no notice | a stale forecast shown as current | a saved-copy notice when older than 3 h; "Today" only on the real date |
 | Sign-in state was read once, at start | an app opened at sea could not sync ashore until restarted | read again when the signal returns |
 | Android: no location permission, API calls refused (two CORS headers from app and proxy), a new signing key per build, two downloads of one model could run together | no GPS, no data, updates not installable, failed checksums | permissions added, native HTTP, signing key kept, one download per file |
+| A phone that cannot run a model was stopped at the phone check; web requests had no time limit; request text fields had no length cap; device backup could carry the sign-in token; a rejected token was kept | no compass or saved plans on low-end phones, endless spinners, oversized prompts, token exposure | the app continues without a model, requests end after 90 s, fields are bounded, `allowBackup` is off, a rejected token is dropped |
 | Documents claimed more than the code in five places | a reader misled | corrected (landing-site sources, Natural Earth and OBIS in the Aceh pack only, cyclone 200–400 km band, runtime state location, baseline variables) |
 
 ## Next for a production release
@@ -35,18 +36,13 @@ what a production release still needs.
 
 - Rate limiting is per IP in memory and trusts `X-Forwarded-For` (needed behind the hosting proxy); `/mcp`,
   `/regions/at`, login and sign-up are not rate-limited.
-- No token revocation or password change. The Android token is in WebView storage; the APK is debug-signed
-  with `allowBackup` on.
-- Free-text request fields (`vessel`, `gears`, `species`) have no length cap before they reach the wording model.
+- No token revocation or password change. The APK is debug-signed, not a store release build.
 - Internal error text can appear in a response trace.
 
 **Android and offline**
 
 - Model download cannot resume and stops when the app is put in the background; a loaded model is not released
   under memory pressure; the phone check uses total, not free, RAM.
-- A phone below the minimum (Android 10, 64-bit, about 4 GB RAM) is stopped at the phone check and cannot use
-  the compass or saved plans either.
-- No request timeout in the web client; a weak signal can leave a spinner.
 - Not tested on a range of real phones. No component, service-worker or Java tests; the 38 web tests cover logic.
 
 **Evidence**

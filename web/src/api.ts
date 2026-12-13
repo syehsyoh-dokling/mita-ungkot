@@ -33,6 +33,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw new ApiError(0, "offline");
   }
   if (!res.ok) {
+    if (res.status === 401 && token && !path.startsWith("/auth/")) setToken(null);
     let detail = res.statusText;
     try {
       const body = await res.json();
