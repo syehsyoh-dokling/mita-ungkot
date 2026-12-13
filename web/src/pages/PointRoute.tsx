@@ -13,6 +13,7 @@ import { trip, type Choice } from "../trip";
 import { departAt, placeError, requestFor, useTrip } from "./../tripplan";
 import type { AdviceBody } from "../types";
 import { useBoat } from "../useBoat";
+import { haversineKm } from "../geo";
 
 export function PointRoute() {
   const { t, lang } = useI18n();
@@ -23,13 +24,20 @@ export function PointRoute() {
   const n = params.get("n") ?? "";
   const valid = Number.isFinite(goal.lat) && Number.isFinite(goal.lon) && Math.abs(goal.lat) <= 90 && Math.abs(goal.lon) <= 180 && params.has("lat");
 
-  const spot = usePlace(trip.radius);
+  // the point's own data region, so the page also works without GPS or from a shared link
+  const spot = usePlace(trip.radius, { region: params.get("pack") || undefined });
   const boat = useBoat(spot.ref);
   const [choice, setChoice] = useState<Choice | null>(trip.choice);
   const [changing, setChanging] = useState(false);
   const { from } = departurePoint(spot, choice);
-  // the start must be a landing site; open water near the phone is not one
-  const tpi = from && from.id !== "launch" ? from : undefined;
+  // landing sites nearest to the point itself (the distance from the phone when GPS is on)
+  const ports = spot.ranked.filter((p) => p.id !== "launch")
+    .map((p) => ({ ...p, km: p.km ?? haversineKm(goal.lat, goal.lon, p.lat, p.lon) }))
+    .sort((a, b) => a.km - b.km).slice(0, 15);
+  const picked = choice?.kind === "port" ? spot.ranked.find((p) => p.id === choice.id) : undefined;
+  // the start must be a landing site (open water near the phone is not one); without GPS, the one nearest the point
+  const start = picked ?? (spot.fix ? from : ports[0]);
+  const tpi = start && start.id !== "launch" ? start : undefined;
   const pick = (id: string) => { const c: Choice = { kind: "port", id }; trip.choice = c; setChoice(c); setChanging(false); };
 
   const ready = valid && !!tpi && !!spot.pack && !!spot.ref && contains(spot.pack, goal);
@@ -43,13 +51,12 @@ export function PointRoute() {
   const back = plan?.legs[plan.legs.length - 1];
   const refused = placeError(computed.error);
 
-  const ports = spot.ranked.filter((p) => p.id !== "launch").slice(0, 15);
   const portPicker = (
     <label className="d-pick">
       <span>{t("pickStartTpi", { n })}</span>
       <select value={tpi && !changing ? tpi.id : ""} onChange={(e) => pick(e.target.value)}>
         <option value="" disabled>{t("chooseTpi")}</option>
-        {ports.map((p) => <option key={p.id} value={p.id}>{portName(p, lang)}{p.km === null ? "" : ` · ${amount(p.km, lang)} km`}</option>)}
+        {ports.map((p) => <option key={p.id} value={p.id}>{portName(p, lang)} · {amount(p.km, lang)} km</option>)}
       </select>
     </label>
   );

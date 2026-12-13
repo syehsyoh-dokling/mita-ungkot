@@ -116,7 +116,7 @@ export function MapPage() {
                 // a number opens the route page of that point: start, end, distance, time, fuel and the sea on the way
                 const pick = (i: number) => {
                   const c = places[i];
-                  go(`/point?lat=${c.lat}&lon=${c.lon}&n=${i + 1}&fish=${encodeURIComponent(c.species.join(","))}`);
+                  go(`/point?lat=${c.lat}&lon=${c.lon}&n=${i + 1}&fish=${encodeURIComponent(c.species.join(","))}&pack=${spot.pack?.id ?? ""}`);
                 };
                 return (
                   <>
