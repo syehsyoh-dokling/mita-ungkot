@@ -4,7 +4,7 @@ Ready-to-paste text for the event's submission form (limits from the platform's 
 
 ## Project title (≤ 80 characters)
 
-Mita Ungkot: verified, offline fishing-trip advisor for small-scale fishers
+Mita Ungkot: Verified Offline AI Fish Finder
 
 ## Short description (≤ 280 characters)
 
