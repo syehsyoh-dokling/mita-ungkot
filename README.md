@@ -14,6 +14,7 @@ plus a fuel and logistics checklist — and refuses honestly when the data does 
 | Android app | [mita-ungkot-debug.apk](https://github.com/syehsyoh-dokling/mita-ungkot/releases/latest/download/mita-ungkot-debug.apk) and the two on-phone models, in [GitHub Releases](https://github.com/syehsyoh-dokling/mita-ungkot/releases) |
 | Remote MCP server | `https://mitaungkot.muwahid.org/mcp` (no key), listed on Wellknown as `mita-ungkot` |
 | API reference | <https://mitaungkot.muwahid.org/docs> |
+| Slides and cover | [docs/submission/Mita-Ungkot-slides.pdf](docs/submission/Mita-Ungkot-slides.pdf), [cover.png](docs/submission/cover.png) |
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): what runs where, every provider, where data is stored, MCP, request flow |
 | Proof the site is this code | `python deploy/build_info.py verify` compares the running site with a commit, byte for byte |
 

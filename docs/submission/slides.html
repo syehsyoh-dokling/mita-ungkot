@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mita Ungkot — Agent Stack 48</title>
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  :root { --navy: #0b3a66; --navy-d: #072a4b; --teal: #19c3b1; --teal-2: #7ee3d8; --sky: #e6f6fc; --ink: #0c2a44; --muted: #5a6f82; --red: #c0392b; --amber: #f4b942; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); background: #ccc; }
+  .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; break-after: page;
+           background: linear-gradient(160deg, #f3fbfe 0%, #e3f4fb 100%); padding: 90px 120px; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .dark { background: linear-gradient(160deg, var(--navy) 0%, var(--navy-d) 100%); color: #fff; }
+  .kicker { font-size: 26px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); margin-bottom: 18px; }
+  h1 { font-size: 84px; line-height: 1.05; margin: 0 0 28px; color: var(--navy); font-weight: 800; letter-spacing: -.02em; }
+  .dark h1 { color: #fff; }
+  h1 em { font-style: normal; color: var(--teal); }
+  h2 { font-size: 38px; margin: 0 0 12px; color: var(--navy); }
+  .dark h2 { color: var(--teal-2); }
+  p, li { font-size: 30px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 34px; } li { margin: 0 0 14px; }
+  .muted { color: var(--muted); } .dark .muted { color: #b8cfe2; }
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 44px; display: flex; justify-content: space-between; font-size: 22px; color: var(--muted); }
+  .dark .foot { color: #9fb9d0; }
+  .logo { display: inline-flex; align-items: center; gap: 18px; font-weight: 900; font-size: 34px; color: var(--navy); letter-spacing: .02em; }
+  .dark .logo { color: #fff; }
+  .logo img { width: 64px; height: 64px; border-radius: 14px; }
+  .cols { display: grid; gap: 56px; } .c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: #fff; border-radius: 26px; padding: 36px 38px; box-shadow: 0 10px 30px rgba(11,58,102,.10); }
+  .dark .card { background: rgba(255,255,255,.08); box-shadow: none; border: 1px solid rgba(255,255,255,.14); }
+  .card p { font-size: 26px; margin: 0; }
+  .big { font-size: 96px; font-weight: 800; color: var(--teal); line-height: 1; }
+  .phone { width: 360px; border-radius: 34px; border: 10px solid var(--navy-d); box-shadow: 0 24px 50px rgba(7,42,75,.30); display: block; background: #fff; }
+  .phones { display: flex; gap: 44px; align-items: flex-start; }
+  .cap { font-size: 22px; color: var(--muted); text-align: center; margin-top: 16px; width: 360px; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin-top: 30px; }
+  .step { border-radius: 26px; padding: 34px 32px; color: #fff; min-height: 470px; }
+  .step b { display: block; font-size: 48px; margin-bottom: 6px; }
+  .step span { font-size: 22px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+  .step p { font-size: 29px; margin: 22px 0 0; }
+  .s1 { background: #0e4d85; } .s2 { background: #11708f; } .s3 { background: #0f8f86; } .s4 { background: #16a796; }
+  table { border-collapse: collapse; width: 100%; font-size: 25px; }
+  td, th { text-align: left; padding: 15px 18px; border-bottom: 1px solid #d6e6ee; vertical-align: top; }
+  th { color: var(--navy); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; }
+  .tag { display: inline-block; padding: 6px 16px; border-radius: 999px; font-size: 22px; font-weight: 700; }
+  .go { background: #d9f5ec; color: #0b6b4f; } .no { background: #fbe0dc; color: var(--red); }
+  code { font-family: Consolas, monospace; font-size: .9em; background: rgba(11,58,102,.08); padding: 2px 8px; border-radius: 6px; }
+  .dark code { background: rgba(255,255,255,.12); }
+  .hero { position: absolute; inset: 0; background: url(gate-fisher.webp) center/cover; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,42,75,.96) 0%, rgba(7,42,75,.85) 45%, rgba(7,42,75,.25) 100%); }
+  .over { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; max-width: 1080px; }
+  .pill { display: inline-block; margin: 0 14px 14px 0; padding: 12px 26px; border-radius: 999px; background: rgba(25,195,177,.18); border: 1px solid rgba(126,227,216,.5); color: #dff; font-size: 24px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide dark" id="cover">
+  <div class="hero"></div>
+  <div class="over">
+    <div class="logo" style="margin-bottom:46px"><img src="icon.svg" alt="">MITAUNGKOT</div>
+    <h1 style="font-size:96px">A fishing-trip agent<br>you can <em>verify</em>.</h1>
+    <p style="font-size:36px;color:#d8e9f5;max-width:980px;margin:0 0 44px">Go or postpone with the reason in numbers, fish within the boat's reach, a route around land, the sea checked — and it keeps working at sea without signal.</p>
+    <div><span class="pill">Specialized AI Agent</span><span class="pill">MCP server · 9 tools</span><span class="pill">Offline Android + on-phone model</span><span class="pill">Human+Tech</span></div>
+  </div>
+  <div class="foot" style="z-index:1"><span>Agent Stack 48 · Track 01 Specialized AI Agents (also Track 02)</span><span>mitaungkot.muwahid.org</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h1>Every morning a fisher bets<br>fuel, income and a life on a guess.</h1>
+  <div class="cols c3" style="margin-top:50px">
+    <div class="card"><h2>Where are the fish?</h2><p>Satellite sea temperature and chlorophyll exist, but not in a form a small boat crew can use before dawn.</p></div>
+    <div class="card"><h2>Is the sea safe for <em style="font-style:normal;color:var(--teal)">my</em> boat?</h2><p>Forecasts are regional. A 5 GT perahu has its own wave and wind limits, and the danger is on the way, not at the harbour.</p></div>
+    <div class="card"><h2>No signal at sea.</h2><p>Coverage ends a few kilometres out. Any help that needs the internet disappears exactly when it is needed.</p></div>
+  </div>
+  <p class="muted" style="margin-top:46px">And a chatbot that sounds sure but invents a number is worse than no answer at all.</p>
+  <div class="foot"><span>Mita Ungkot</span><span>2</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide">
+  <div class="cols" style="grid-template-columns: 1.05fr 1fr; align-items:center; height:100%">
+    <div>
+      <div class="kicker">The answer</div>
+      <h1>One verified decision,<br>with the reason.</h1>
+      <ul>
+        <li>Finds predicted fish places within the boat's reach from satellite SST, chlorophyll, fronts and depth.</li>
+        <li>Routes around land and shallows; checks waves, wind, current, cyclones and official warnings <b>along the route</b>.</li>
+        <li>Seven-day outlook: every postponed day says why — e.g. <i>"waves 1.7 m, boat limit 1.25 m"</i>.</li>
+        <li>Risks off the route come back as warnings with distance and direction.</li>
+      </ul>
+    </div>
+    <div class="phones" style="justify-content:flex-end">
+      <div><img class="phone" src="shots/2-dashboard.jpg" alt=""><div class="cap">Today's decision at the nearest landing site</div></div>
+      <div style="margin-top:80px"><img class="phone" src="shots/3-outlook.jpg" alt=""><div class="cap">Seven days, each with its reason</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Live data, Lampulo (Aceh), 13 Dec 2026</span><span>3</span></div>
+</section>
+
+<!-- 4. How it works -->
+<section class="slide">
+  <div class="kicker">How the agent works</div>
+  <h1>Reason → Connect → Act → Prove</h1>
+  <div class="flow">
+    <div class="step s1" style="min-height:560px"><span>Reason</span><b>Engine</b><p>Deterministic: habitat suitability, thermal fronts, current-aware routing, fuel, sea state per boat. Refuses on stale data.</p></div>
+    <div class="step s2" style="min-height:560px"><span>Connect</span><b>Live sources</b><p>NOAA ERDDAP (MUR SST, MODIS chlorophyll, ETOPO), Open-Meteo marine, GDACS cyclones, BMKG warnings, KKP & OSM landing sites. Wellknown registry lookup.</p></div>
+    <div class="step s3" style="min-height:560px"><span>Act</span><b>Plan & guide</b><p>A language model only <i>words</i> the answer. Plan saved, checklist ticked by the fisher, compass and offline package for the trip.</p></div>
+    <div class="step s4" style="min-height:560px"><span>Prove</span><b>Receipts</b><p>Harness checks every number against the evidence. pyproj, Skyfield, pint and a Sandcovery sandbox re-derive distance, bearing, sun and fuel.</p></div>
+  </div>
+  <div class="foot"><span>Every step is in the answer's trace with its phase</span><span>4</span></div>
+</section>
+
+<!-- 5. Trust -->
+<section class="slide dark">
+  <div class="kicker">Reliability over eloquence</div>
+  <h1>A "go" that any check<br>contradicts is <em>refused</em>.</h1>
+  <div class="cols c2" style="margin-top:30px">
+    <div>
+      <table style="color:#fff">
+        <tr><th style="color:#7ee3d8">Scenario (13 Dec run)</th><th style="color:#7ee3d8">Result</th></tr>
+        <tr><td>Lampulo, 5 GT, English / Indonesian</td><td><span class="tag go">go · cross-check confirmed</span></td></tr>
+        <tr><td>Meulaboh, 20 GT, purse seine</td><td><span class="tag go">go · confirmed</span></td></tr>
+        <tr><td>Skipjack only, hand line</td><td><span class="tag no">no-go · unsafe weather</span></td></tr>
+        <tr><td>Start outside the region</td><td><span class="tag no">no-go · outside region</span></td></tr>
+        <tr><td>Unknown vessel</td><td><span class="tag no">no-go · unknown vessel</span></td></tr>
+        <tr><td>Satellite data 8 days old</td><td><span class="tag no">no-go · data stale</span></td></tr>
+        <tr><td>Official warning in force</td><td><span class="tag no">no-go · official warning</span></td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="cols c2" style="gap:28px">
+        <div class="card"><div class="big">136</div><p>API tests pass (engine, harness, MCP, accounts)</p></div>
+        <div class="card"><div class="big">38</div><p>web tests pass; TypeScript and ruff clean</p></div>
+        <div class="card"><div class="big">45/45</div><p>receipts agree across three independent engines, one in a Sandcovery sandbox</p></div>
+        <div class="card"><div class="big">MATCH</div><p>the live site is byte-identical to the public repo commit</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>evidence/2026-12-13 · evidence/2026-12-12/live-sandcovery.json</span><span>5</span></div>
+</section>
+
+<!-- 6. Offline -->
+<section class="slide">
+  <div class="cols" style="grid-template-columns: 1fr 1.25fr; align-items:center; height:100%">
+    <div>
+      <div class="kicker">At sea, without signal</div>
+      <h1>The phone<br>carries the trip.</h1>
+      <ul>
+        <li><b>Compass</b> to the landing site on land, to the next fish point at sea.</li>
+        <li><b>Sea conditions</b> every 3 h at the start and the worst within 100 km, saved.</li>
+        <li><b>On-phone model</b> (Qwen2.5 0.5B / 1.5B, MediaPipe) answers questions offline from the saved plan.</li>
+        <li>On first start the app checks RAM, storage and CPU and offers only the model the phone can run.</li>
+      </ul>
+    </div>
+    <div class="phones" style="justify-content:flex-end">
+      <div><img class="phone" src="shots/5-compass.jpg" alt=""><div class="cap">Offline compass</div></div>
+      <div style="margin-top:80px"><img class="phone" src="shots/4-sea.jpg" alt=""><div class="cap">Sea conditions, saved</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Android APK 1.2.3 and models: GitHub Release v1.0.0-hackathon (SHA-256 checked)</span><span>6</span></div>
+</section>
+
+<!-- 7. MCP -->
+<section class="slide">
+  <div class="kicker">Track 02 · a tool any agent can use</div>
+  <h1>The same engine as a public MCP server.</h1>
+  <div class="cols" style="grid-template-columns: 1.2fr 1fr; margin-top:20px">
+    <div class="card">
+      <table>
+        <tr><th>Tool</th><th>What an agent gets</th></tr>
+        <tr><td><code>plan_trip</code></td><td>verified go / no-go with evidence and receipts</td></tr>
+        <tr><td><code>fish_points</code></td><td>predicted fish aggregation points</td></tr>
+        <tr><td><code>risk_points</code></td><td>waves, wind, current, cyclone near a position</td></tr>
+        <tr><td><code>landing_sites</code></td><td>KKP (Indonesia) and OpenStreetMap ports</td></tr>
+        <tr><td><code>route_between</code> · <code>distance_and_bearing</code></td><td>sea route around land, geodesy</td></tr>
+        <tr><td><code>baseline_lookup</code> · <code>data_freshness</code> · <code>list_regions</code></td><td>"is this unusual?", data age, coverage</td></tr>
+      </table>
+    </div>
+    <div>
+      <p><code>https://mitaungkot.muwahid.org/mcp</code><br><span class="muted">streamable HTTP, no key · also <code>mita-mcp</code> over stdio</span></p>
+      <ul>
+        <li>Listed live on <b>Wellknown</b> as <code>mita-ungkot</code>.</li>
+        <li>Discovery: <code>/.well-known/mcp.json</code>, agent card, API catalog, <code>llms.txt</code>.</li>
+        <li>Same safety inputs as the app: cyclones and official warnings stop a trip over MCP too.</li>
+        <li>Proof: an MCP client calling the live server — <code>evidence/2026-12-13/live-mcp.json</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Plus a REST API with keys and rate limits (docs/PUBLIC_API.md)</span><span>7</span></div>
+</section>
+
+<!-- 8. Coverage -->
+<section class="slide">
+  <div class="cols" style="grid-template-columns: 1fr 1fr; align-items:center; height:100%">
+    <div>
+      <div class="kicker">Coverage and data</div>
+      <h1>Built on official<br>ocean data.</h1>
+      <div class="cols c3" style="gap:24px;margin:20px 0 34px">
+        <div class="card"><div class="big" style="font-size:80px">16</div><p>coasts</p></div>
+        <div class="card"><div class="big" style="font-size:80px">6</div><p>countries</p></div>
+        <div class="card"><div class="big" style="font-size:80px">347</div><p>landing sites</p></div>
+      </div>
+      <p class="muted" style="font-size:25px">Indonesia, India, Sri Lanka, Philippines, Thailand, Vietnam. Packs refresh every six hours; every layer records source URL, fetch time and SHA-256. Landing sites more than 10 km from navigable water are left out.</p>
+    </div>
+    <div class="phones" style="justify-content:flex-end"><div><img class="phone" src="shots/6-map.jpg" alt="" style="width:370px"><div class="cap" style="width:370px">Predicted fish points off Banda Aceh</div></div></div>
+  </div>
+  <div class="foot"><span>NOAA CoastWatch ERDDAP · NASA MUR SST · Aqua MODIS · ETOPO 2022 · Open-Meteo · GDACS · BMKG · KKP · OpenStreetMap</span><span>8</span></div>
+</section>
+
+<!-- 9. Human+Tech -->
+<section class="slide dark">
+  <div class="kicker">Human+Tech Week</div>
+  <h1>The fisher decides.<br>The agent shows its work.</h1>
+  <div class="cols c3" style="margin-top:40px">
+    <div class="card"><h2>Agency</h2><p>Advice only. The fisher reads and ticks each caveat, then chooses to go or stay; that decision is stored with the plan hash.</p></div>
+    <div class="card"><h2>Trust</h2><p>Evidence, checks and independent receipts with every answer; refusals explain why; every advice is archived and traceable.</p></div>
+    <div class="card"><h2>Adoption path</h2><p>Pilot with one cooperative (Aceh pack ready), log ground truth at sync, calibrate, then a country superadmin per region.</p></div>
+  </div>
+  <p style="margin-top:44px;color:#d8e9f5">Next: a one-season pilot with a cooperative in Aceh, then each region's species and boat profiles checked with local fishers before it is switched on.</p>
+  <div class="foot"><span>docs/ADOPTION.md · docs/VALIDATION.md · docs/AUDIT.md</span><span>9</span></div>
+</section>
+
+<!-- 10. Try it -->
+<section class="slide">
+  <div class="kicker">Try it now</div>
+  <h1>Everything is live and public.</h1>
+  <div class="cols" style="grid-template-columns: 1.3fr 1fr; margin-top:30px">
+    <div class="card">
+      <table>
+        <tr><td><b>Live app</b></td><td><code>mitaungkot.muwahid.org</code> — "Try without an account"</td></tr>
+        <tr><td><b>Android</b></td><td>APK 1.2.3 + on-phone models, GitHub Release</td></tr>
+        <tr><td><b>MCP</b></td><td><code>mitaungkot.muwahid.org/mcp</code> · Wellknown <code>mita-ungkot</code></td></tr>
+        <tr><td><b>API docs</b></td><td><code>mitaungkot.muwahid.org/docs</code></td></tr>
+        <tr><td><b>Code</b></td><td><code>github.com/syehsyoh-dokling/mita-ungkot</code> (MIT)</td></tr>
+        <tr><td><b>Hosting</b></td><td>BoxLite Cloud behind Cloudflare; build proof via <code>deploy/build_info.py verify</code></td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Built with</h2>
+      <p class="muted" style="font-size:25px">FastAPI · React + TypeScript PWA · Capacitor Android · MediaPipe LLM Inference · Qwen2.5 (LiteRT) · NVIDIA NIM Nemotron (wording, optional) · Model Context Protocol · Wellknown · Sandcovery · BoxLite · pyproj · Skyfield · pint · xarray</p>
+      <p style="margin-top:40px;font-size:34px;font-weight:700;color:var(--navy)">"The AI searches, you catch."</p>
+    </div>
+  </div>
+  <div class="foot"><span>Mita Ungkot · Agent Stack 48 · 13 Dec 2026</span><span>10</span></div>
+</section>
+
+</body>
+</html>

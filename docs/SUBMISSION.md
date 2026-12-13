@@ -78,8 +78,13 @@ Natural Earth, pyproj, Skyfield, pint, xarray, NumPy.
 | Android APK | https://github.com/syehsyoh-dokling/mita-ungkot/releases/latest/download/mita-ungkot-debug.apk |
 | MCP endpoint | https://mitaungkot.muwahid.org/mcp |
 
-## Still to attach by hand
+## Files to upload
 
-- Video: MP4 or WebM, up to 5 minutes and 300 MB, a demo or pitch (a link cannot replace the upload).
-- Slides: PDF up to 50 MB, if the form asks for them.
-- Cover image (optional, 16:9).
+| Form field | File |
+|---|---|
+| Slides (PDF) | [submission/Mita-Ungkot-slides.pdf](submission/Mita-Ungkot-slides.pdf) (10 slides, 16:9; source [submission/slides.html](submission/slides.html)) |
+| Cover image (16:9) | [submission/cover.png](submission/cover.png) (1920 × 1080) |
+| Demo video | still to record: MP4 or WebM, up to 5 minutes and 300 MB, uploaded (a link cannot replace it) |
+
+Screens in the slides are from the live site on 13 Dec 2026 (Lampulo, Aceh; position set to the harbour) in
+`submission/shots/`.
