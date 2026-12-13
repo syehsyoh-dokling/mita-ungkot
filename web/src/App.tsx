@@ -8,6 +8,7 @@ import { AdminLogin, RootApp, SuperadminApp } from "./pages/Admin";
 import { Dashboard } from "./pages/Dashboard";
 import { Gear } from "./pages/Gear";
 import { MapPage } from "./pages/MapPage";
+import { PointRoute } from "./pages/PointRoute";
 import { Move } from "./pages/Move";
 import { Download } from "./pages/Download";
 import { Help } from "./pages/Help";
@@ -66,6 +67,7 @@ function FisherApp() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/help" element={<Help />} />
           <Route path="/data" element={<MapPage />} />
+          <Route path="/point" element={<PointRoute />} />
           <Route path="/move" element={<Move />} />
           <Route path="/gear" element={<Gear />} />
           <Route path="/missions" element={<Missions />} />

@@ -1,6 +1,6 @@
 /* "Peta": the chosen target locations first; one tap shows the sea route to that target, like road directions on land. */
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { Icon } from "../brand";
 import { dateOf } from "../departure";
@@ -20,6 +20,7 @@ import { DataLayers } from "./Data";
 
 export function MapPage() {
   const { t, lang } = useI18n();
+  const go = useNavigate();
   const current = usePlanRoute(lang);
   const { plan, spot, from, route, body } = current;
   const [layers, setLayers] = useState(false);
@@ -30,8 +31,6 @@ export function MapPage() {
   useEffect(() => { if (online && current.error instanceof ApiError && current.error.status === 0) current.retry(); }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
   const [picked, setPicked] = useState(0);
   const [fishOpen, setFishOpen] = useState(false);
-  const [fishPick, setFishPick] = useState<number | null>(null);
-  const [leg, setLeg] = useState<{ key: string; waypoints: [number, number][]; km: number; around: boolean } | { key: string; error: unknown } | null>(null);
   const [fish, setFish] = useState<{ evidence: Evidence | null; error: unknown; loading: boolean }>({ evidence: null, error: null, loading: false });
   const homeName = from ? portName(from, lang) : t(spot.fix && current.origin && samePlace(spot.fix, current.origin) ? "myPosition" : "departPoint");
   const origin = route?.origin ?? current.origin;
@@ -61,22 +60,6 @@ export function MapPage() {
     api.evidence(fishAt!).then((evidence) => live && setFish({ evidence, error: null, loading: false }), (error) => live && setFish({ evidence: null, error, loading: false }));
     return () => { live = false; };
   }, [fishOpen, fishKey]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const tpi = from && from.id !== "launch" ? from : undefined;
-  const fromId = tpi?.id;
-  useEffect(() => {
-    if (fishPick === null || !fromId || !fish.evidence || !origin || !spot.pack || !tpi) return;
-    const goal = fishPlaces(fish.evidence, origin)[fishPick];
-    if (!goal) return;
-    const k = `${fromId}>${goal.lat},${goal.lon}`;
-    if (leg?.key === k) return;
-    let live = true;
-    api.seaRoute(spot.pack.id, { lat: tpi.lat, lon: tpi.lon }, { lat: goal.lat, lon: goal.lon }).then(
-      (r) => live && setLeg({ key: k, waypoints: r.waypoints, km: r.distance_nm * 1.852, around: r.method === "around_land" }),
-      (error) => live && setLeg({ key: k, error }),
-    );
-    return () => { live = false; };
-  }, [fromId, fishPick, fish.evidence]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fishPanel = (
     <>
@@ -130,40 +113,20 @@ export function MapPage() {
               })()}
               {(() => {
                 const places = fishPlaces(fish.evidence, origin);
-                const target = fishPick !== null ? places[fishPick] : undefined;
-                const key = target && tpi ? `${tpi.id}>${target.lat},${target.lon}` : "";
-                const shown = leg && leg.key === key ? leg : null;
-                // the route follows from the effect above; without a landing site the fisher is asked for one below
-                const pick = (i: number) => setFishPick(i);
+                // a number opens the route page of that point: start, end, distance, time, fuel and the sea on the way
+                const pick = (i: number) => {
+                  const c = places[i];
+                  go(`/point?lat=${c.lat}&lon=${c.lon}&n=${i + 1}&fish=${encodeURIComponent(c.species.join(","))}`);
+                };
                 return (
                   <>
                     <div className="h-card">
                       <p className="h-hint">{t("tapPointHint")}</p>
                       <RouteMap land={land} home={origin} homeLabel={homeName} onPoint={pick}
-                        routes={shown && "waypoints" in shown ? [shown.waypoints] : []}
-                        points={places.map((c, i) => ({ lat: c.lat, lon: c.lon, label: String(i + 1), done: !c.feasible, next: i === fishPick }))} />
-                      {target && !tpi && (
-                        <label className="d-pick p-askport">
-                          <span>{t("pickStartTpi", { n: fishPick! + 1 })}</span>
-                          <select value="" onChange={(e) => { const c = { kind: "port" as const, id: e.target.value }; trip.choice = c; setPlan({ from: c }); }}>
-                            <option value="" disabled>{t("chooseTpi")}</option>
-                            {spot.ranked.filter((p) => p.id !== "launch").slice(0, 15).map((p) => <option key={p.id} value={p.id}>{portName(p, lang)}{p.km === null ? "" : ` · ${amount(p.km, lang)} km`}</option>)}
-                          </select>
-                        </label>
-                      )}
-                      {target && tpi && (
-                        <div className="h-box p-leg-box" role="status">
-                          <Icon name="navigate" />
-                          <div>
-                            <b>{t("routeFromTo", { p: portName(tpi, lang), n: fishPick! + 1 })}</b>
-                            {!shown && <span>{t("checking")}</span>}
-                            {shown && "km" in shown && <span>{t("routeLegKm", { km: amount(shown.km, lang), d: coords(target, lang) })}{shown.around ? ` · ${t("routeAround")}` : ""}</span>}
-                            {shown && "error" in shown && <span className="h-why">{errorText(shown.error, t)}</span>}
-                          </div>
-                        </div>
-                      )}
+                        routes={[]}
+                        points={places.map((c, i) => ({ lat: c.lat, lon: c.lon, label: String(i + 1), done: !c.feasible }))} />
                     </div>
-                    <FishPoints early outcome={{ evidence: fish.evidence, status: "answered", answer: null } as unknown as Outcome} origin={origin} pack={spot.pack?.id ?? ""} onPick={(i) => { pick(i); document.querySelector(".p-fish .r-map")?.scrollIntoView({ behavior: "smooth", block: "center" }); }} picked={fishPick} />
+                    <FishPoints early outcome={{ evidence: fish.evidence, status: "answered", answer: null } as unknown as Outcome} origin={origin} pack={spot.pack?.id ?? ""} onPick={pick} />
                   </>
                 );
               })()}

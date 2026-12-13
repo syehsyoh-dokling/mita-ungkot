@@ -673,3 +673,12 @@ button.d-verdict { min-height: 32px; cursor: pointer; }
 .h-list li.on { outline: 2px solid #0d8a87; border-radius: 12px; }
 .p-askport, .p-leg-box { margin-top: 10px; }
 .p-leg-box div { display: grid; gap: 2px; }
+
+.p-back { display: inline-flex; align-self: flex-start; justify-self: start; margin-right: auto; align-items: center; gap: 4px; background: none; border: 0; color: #0d8a87; font-weight: 700; padding: 0; cursor: pointer; }
+.p-back svg { transform: rotate(180deg); }
+.p-ends { display: grid; gap: 14px; }
+.p-ends > div { display: grid; gap: 2px; }
+.p-ends small { color: #4a6074; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+.p-ends b { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; }
+.p-ends span { color: #4a6074; }
+.p-actions { display: flex; justify-content: flex-end; }
