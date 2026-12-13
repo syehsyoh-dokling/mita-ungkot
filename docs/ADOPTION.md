@@ -1,6 +1,6 @@
 # Adoption pathway
 
-Who can use Mita Ungkot after the hackathon, what they need, and what is not yet proven. Written 12 Dec 2026.
+Who can use Mita Ungkot after the hackathon, what they need, and what is not yet proven. Written 12 Dec 2026, updated 13 Dec 2026.
 
 ## Who it is for
 

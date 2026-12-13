@@ -71,16 +71,21 @@ for name, request, lang, now, warnings in SCENARIOS:
     print(f"{name}: {results[name]['status']}, cross-check {results[name]['cross_check']['status']}")
 
 # a second region built from live sources by the connector in a temporary folder
+name = "S9 Phuket, region built live by the connector (profiles unvalidated)"
 with tempfile.TemporaryDirectory() as tmp:
     packs = Path(tmp)
     region = REGIONS["th-andaman"]
-    built = build_pack(region, packs, REPO_ROOT / "data" / "packs" / "id-aceh")
-    andaman = Pack(packs / region.id)
-    name = "S9 Phuket, region built live by the connector (profiles unvalidated)"
-    port = region.ports[0]
-    results[name] = run(andaman, {"origin": {"lat": port.lat, "lon": port.lon}, "vessel": "perahu_5gt"}, "en", NOW, None)
-    results[name]["connector_layers"] = {k: v["status"] for k, v in built["layers"].items()}
-    print(f"{name}: {results[name]['status']}, cross-check {results[name]['cross_check']['status']}")
+    try:
+        built = build_pack(region, packs, REPO_ROOT / "data" / "packs" / "id-aceh")
+    except Exception as exc:  # a live source can refuse (rate limit); record it instead of hiding the other results
+        results[name] = {"status": f"not run: {exc}", "answer": None, "cross_check": {"status": "-"}}
+        print(f"{name}: not run ({exc})")
+    else:
+        andaman = Pack(packs / region.id)
+        port = region.ports[0]
+        results[name] = run(andaman, {"origin": {"lat": port.lat, "lon": port.lon}, "vessel": "perahu_5gt"}, "en", NOW, None)
+        results[name]["connector_layers"] = {k: v["status"] for k, v in built["layers"].items()}
+        print(f"{name}: {results[name]['status']}, cross-check {results[name]['cross_check']['status']}")
 
 (OUT / "scenarios.json").write_text(json.dumps(results, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
 lines = ["| Scenario | Harness | Decision | Cross-check | Zone | No-go reasons |", "|---|---|---|---|---|---|"]

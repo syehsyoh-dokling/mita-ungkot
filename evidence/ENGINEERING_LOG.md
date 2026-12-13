@@ -1,4 +1,4 @@
-# Engineering log (12 Dec 2026)
+# Engineering log (12–13 Dec 2026)
 
 Short history of the changes that led to the final tested version. Times are local (WIB).
 
@@ -16,9 +16,24 @@ Short history of the changes that led to the final tested version. Times are loc
 | 10 | Account hierarchy: root (provider and key, countries, superadmins), superadmin (one country: interface languages and default, users, activity), end user (fishing app). Role stored on the user, sign-up always creates an end user, API keys encrypted at rest and never returned | per-country administration and a platform owner; the end-user role is the one packaged for Android |
 | 11 | Final run: every test, the 9 scenarios and the three role logins repeated on the final code (files next to this one) | only the final tested version is kept |
 
+## 13 Dec 2026
+
+| Step | Change | Why |
+|---|---|---|
+| 12 | Seven-day outlook with the main cause of each no-go and its numbers; go days carry warnings (risks off the route, a rough season, a distant cyclone) | a fisher must see why, with data |
+| 13 | Go / no-go rests on weather, a reachable fish place and real threats only; fuel aboard became a checklist item, a rough season and risks off the route became warnings, a cyclone blocks within 200 km | field logic from the owner: fuel is filled before leaving, distant hazards are warnings |
+| 14 | A start on land gets no advice until a landing site is picked; notes for being away from the landing site or at it | nobody sails from a road |
+| 15 | Route page per fish point, seven-day plan with boat and logistics checks, offline compass, sea conditions within 100 km (`/api/v1/conditions`) | trip preparation and navigation without signal |
+| 16 | Android 1.2: phone check on first start and an on-phone model (MediaPipe LLM Inference, Qwen2.5 0.5B / 1.5B) for questions without signal; models in GitHub Releases with SHA-256 | answers at sea, only on phones that can run them |
+| 17 | Landing sites more than 10 km from navigable water are left out (KKP lists CP. Argawana at an inland address) | a picked landing site must be on the water |
+| 18 | Website opens on the front page with the APK and model downloads | visitors find the Android app |
+| 19 | Blank screen on the first start of Android 1.2.1 fixed (the native bridge returns a listener handle, not a promise); a crash guard now shows a message instead of a blank page. Android 1.2.2 | found when the owner installed the APK on a phone |
+| 20 | Full architecture page, docs brought up to date, fresh evidence in `2026-12-13/` | the submission must describe what is built |
+
 ## Known limits at this version
 
-- The Android APK on the GitHub release was built before step 10; it is rebuilt after the web app is final.
+- The APK is debug-signed (sideloading). The on-phone model was checked in the build and with a simulated
+  phone check; its speed depends on the phone.
 - Interface languages today: Indonesian and English.
 - Non-Aceh region packs use profiles that are not yet validated with local fishers.
 - The AI provider test sends one short message to the chosen provider; no catch or user data is sent.
