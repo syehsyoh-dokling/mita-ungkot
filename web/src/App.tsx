@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Link, NavLink, Navigate as Redirect, Route, Routes, useLocation } from "react-router-dom";
 import { Icon, SeaFooter } from "./brand";
 import { useI18n, type Key } from "./i18n";
 import { hasToken } from "./api";
@@ -23,6 +23,7 @@ import { Offline } from "./pages/Offline";
 import { Plan } from "./pages/Plan";
 import { Settings } from "./pages/Settings";
 import { GateMark, Splash, Welcome } from "./pages/Welcome";
+import { HOME } from "./paths";
 import { useSession } from "./state";
 
 /** Each role gets its own shell: root and superadmin see dashboards, everyone else the fishing app. */
@@ -46,19 +47,21 @@ function FisherApp() {
   if (splash) return <Splash onDone={() => { sessionStorage.setItem("mita.splash", "1"); setSplash(false); }} />;
   // the Android app checks the phone once before anything else; an unsuitable phone stops there
   if (!checked) return <FirstCheck onDone={() => setChecked(true)} />;
-  if (pathname === "/welcome") return <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
-  // on the website every new visit opens on the front page (signed in or not), with the APK and model downloads;
-  // in the Android app only someone not signed in sees it
+  // Addresses: "/" is the front page (pitch, sign-in, APK and model downloads), "/dashboard" is the app.
+  // On the website "/" always shows the front page; in the Android app only someone not signed in sees it.
+  const landing = <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
   const signedIn = !!user || hasToken();
-  if (!seen && navigator.onLine && pathname !== "/download" && (isNativeApp() ? !signedIn : !signedIn || pathname === "/")) {
-    return <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
-  }
+  const nativeGate = isNativeApp() && !seen && navigator.onLine && !signedIn;
+  if (pathname === "/welcome") return <Redirect to="/" replace />;
+  if (pathname === "/home") return <Redirect to={HOME} replace />;
+  if (pathname === "/") return isNativeApp() && !nativeGate ? <Redirect to={HOME} replace /> : landing;
+  if (nativeGate) return landing;
 
-  const tabs = [["/", "navHome", "home"], ["/data", "navMap", "map"], ["/missions", "navPlans", "calendar"], ["/account", "navAccount", "user"]] as const;
+  const tabs = [[HOME, "navHome", "home"], ["/data", "navMap", "map"], ["/missions", "navPlans", "calendar"], ["/account", "navAccount", "user"]] as const;
   return (
-    <div className={`app ${pathname === "/" ? "at-dash" : pathname === "/search" ? "at-home" : ""}`}>
+    <div className={`app ${pathname === HOME ? "at-dash" : pathname === "/search" ? "at-home" : ""}`}>
       <div className="brandbar">
-        <Link to={isNativeApp() ? "/" : "/welcome"} className="b-logo" aria-label={t("landingLink")}><GateMark tone="dark" /><span>MITAUNGKOT{pathname === "/" && <small>{t("brandLine")}</small>}</span></Link>
+        <Link to={isNativeApp() ? HOME : "/"} className="b-logo" aria-label={t("landingLink")}><GateMark tone="dark" /><span>MITAUNGKOT{pathname === HOME && <small>{t("brandLine")}</small>}</span></Link>
         <div className="status">
           {!online && <span className="pill off"><Icon name="wifioff" size={14} />{t("offline")}</span>}
           {languages.length > 1 && (
@@ -71,7 +74,7 @@ function FisherApp() {
       </div>
       <main>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route path={HOME} element={<Dashboard />} />
           <Route path="/search" element={<Plan />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/help" element={<Help />} />
@@ -94,7 +97,7 @@ function FisherApp() {
       </main>
       <nav className="tabbar" aria-label={t("navMain")}>
         {tabs.map(([to, key, icon]) => (
-          <NavLink key={to} to={to} end={to === "/"}><Icon name={icon} size={22} />{t(key)}</NavLink>
+          <NavLink key={to} to={to} end={to === HOME}><Icon name={icon} size={22} />{t(key)}</NavLink>
         ))}
       </nav>
     </div>

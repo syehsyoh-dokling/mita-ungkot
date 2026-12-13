@@ -9,6 +9,7 @@ import { code, locale, num, portName } from "../names";
 import { departurePoint, usePlace } from "../place";
 import { trip } from "../trip";
 import type { SeaConditions } from "../types";
+import { HOME } from "../paths";
 
 const KEY = "mitaungkot.sea";
 const RADIUS_KM = 100;
@@ -49,7 +50,7 @@ export function Sea() {
       <section className="screen s-sea">
         <h2><Icon name="waves" />{t("seaTitle")}</h2>
         <div className="card tint"><p>{error ? t("seaOfflineNone") : origin ? t("loading") : t("seaNeedStart")}</p>
-          {!origin && <button type="button" className="primary" onClick={() => go("/")}>{t("chooseTpi")}</button>}</div>
+          {!origin && <button type="button" className="primary" onClick={() => go(HOME)}>{t("chooseTpi")}</button>}</div>
       </section>
     );
   }

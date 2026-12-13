@@ -7,6 +7,7 @@ import { useI18n } from "../i18n";
 import { code, missionName, when, zoneName } from "../names";
 import { compareUpdate, loadBasemapCache, loadPackage, packageExpired, saveBasemapCache, savePackage, waypointsOf, type UpdateReport } from "../offline";
 import type { Mission, OfflinePackage, PackSummary } from "../types";
+import { HOME } from "../paths";
 
 const kb = (v: unknown) => `${Math.max(1, Math.round(JSON.stringify(v ?? null).length / 1024))} KB`;
 
@@ -149,7 +150,7 @@ export function Offline() {
   ] : [];
 
   return (
-    <Screen title={t(pkg ? "verifyTitle" : "menuOffline")} lead={pkg ? t("verifyLead") : undefined} back={() => go(pkg ? "/missions" : "/")}>
+    <Screen title={t(pkg ? "verifyTitle" : "menuOffline")} lead={pkg ? t("verifyLead") : undefined} back={() => go(pkg ? "/missions" : HOME)}>
       {!pkg && (
         <div className="card tint">
           <p className="lead">{t("offlineEmpty")}</p>

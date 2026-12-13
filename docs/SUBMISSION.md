@@ -37,7 +37,28 @@ It covers 16 coasts in six countries, with 347 landing sites from KKP (Indonesia
 
 ## Track
 
-Track 01: Specialized AI Agents.
+Select **Track 01: Specialized AI Agents** in the form (one track per submission; both compete for the same
+prizes). The project also delivers Track 02 and the Human+Tech Week brief; say so in the long description:
+
+| Brief item | Where it is met | Proof |
+|---|---|---|
+| Track 01: agent for a defined industry, depth and reliability over generality | Fishing-trip advisor for small-scale fishers: plan, verify, refuse when unsafe | `evidence/2026-12-13/scenarios.md` (go answers cross-checked, 5 deliberate no-go cases) |
+| Track 02: MCP server / API that extends agents | 9 MCP tools + 2 resources at `/mcp` (no key), REST API with keys, `.well-known` cards, `llms.txt` | `evidence/2026-12-13/live-mcp.json` (an MCP client calling the live server) |
+| Track 02: show use by an agent | Same live MCP call log; stdio round trip in the test suite | `api/tests` (MCP tests), README "As an MCP server" |
+| Reason → Connect → Act → Prove | Engine decides, connectors fetch live sources, plan + navigation, harness and independent cross-check return receipts | docs/ARCHITECTURE.md request flow |
+| Human+Tech: defined human need | Daily go / no-go decision of small-scale fishers, often without signal at sea | README intro |
+| Human+Tech: preserves human agency | Advice only; the fisher reads and ticks each caveat and decides; the decision is stored | docs/ADOPTION.md "Human oversight built in" |
+| Human+Tech: trust, accountability, consent | Every number re-derived by independent engines, refusals explain why, every advice archived; location only on request | docs/ARCHITECTURE.md, docs/AUDIT.md |
+| Human+Tech: improvement over existing approaches | One verified answer with fuel, route around land, sea along the route and a 7-day reason, offline at sea | docs/VALIDATION.md (honest limits included) |
+| Human+Tech: realistic adoption path | Cooperative pilot, ground-truth logging, calibration, per-country superadmin | docs/ADOPTION.md |
+| Sponsor: Wellknown | Listed live as `mita-ungkot`; the app also discovers tools through Wellknown | docs/INTEGRATIONS.md, `evidence/2026-12-12/live-wellknown.json` |
+| Sponsor: Sandcovery | Cross-check figures re-derived in a real Sandcovery sandbox | `evidence/2026-12-12/live-sandcovery.json` |
+| Sponsor: BoxLite | The live demo runs on BoxLite Cloud; `deploy/build_info.py verify` proves it equals the repo | deploy/boxlite/, docs/INFRASTRUCTURE.md |
+
+## Tags
+
+AI agents, MCP, fisheries, maritime safety, offline-first, on-device AI, verification, climate and ocean data,
+Human+Tech, Android.
 
 ## Technologies (tools, models, APIs)
 

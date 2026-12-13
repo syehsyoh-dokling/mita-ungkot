@@ -10,7 +10,7 @@ plus a fuel and logistics checklist — and refuses honestly when the data does 
 
 | | |
 |---|---|
-| Live app | <https://mitaungkot.muwahid.org> (front page with downloads; "Try Free Without an Account" opens the app without signing up) |
+| Live app | <https://mitaungkot.muwahid.org> (front page with sign-in and downloads; "Coba tanpa akun" / "Try without an account" opens the app at `/dashboard` without signing up) |
 | Android app | [mita-ungkot-debug.apk](https://github.com/syehsyoh-dokling/mita-ungkot/releases/latest/download/mita-ungkot-debug.apk) and the two on-phone models, in [GitHub Releases](https://github.com/syehsyoh-dokling/mita-ungkot/releases) |
 | Remote MCP server | `https://mitaungkot.muwahid.org/mcp` (no key), listed on Wellknown as `mita-ungkot` |
 | API reference | <https://mitaungkot.muwahid.org/docs> |

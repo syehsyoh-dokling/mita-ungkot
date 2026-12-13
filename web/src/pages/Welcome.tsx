@@ -7,6 +7,7 @@ import { useI18n, type Key } from "../i18n";
 import type { Lang } from "../types";
 import { PasswordField, useAuthForm } from "./Account";
 import { isNativeApp, APK_URL } from "./Download";
+import { HOME } from "../paths";
 
 /** Shown once per session while the app checks itself. */
 export function Splash({ onDone }: { onDone: () => void }) {
@@ -207,10 +208,10 @@ function splitLabel(text: string): [string, string] {
 export function Welcome({ onSeen }: { onSeen: () => void }) {
   const { t } = useI18n();
   const go = useNavigate();
-  const { state } = useLocation();
+  const { state, pathname } = useLocation();
   const wide = useWide();
   const signing = (state as { gate?: string } | null)?.gate === "auth";
-  const enter = () => { onSeen(); go("/", { replace: true }); };
+  const enter = () => { onSeen(); go(HOME, { replace: pathname !== "/" }); };
   const card = hasToken()
     ? <div className="g-card g-in">
         <h2>{t("landSignedIn")}</h2>
@@ -264,7 +265,7 @@ export function Welcome({ onSeen }: { onSeen: () => void }) {
           <svg className="g-swoosh" viewBox="0 0 120 14" aria-hidden><path d="M3 11c24-14 44-2 64-4s30-8 50-5c-22 2-30 9-52 9S30 5 3 11z" fill="#2fd8c8" /></svg>
           <p>{t("landBody")}</p>
           {hasToken() ? <button type="button" className="g-main" onClick={enter}>{t("landOpenApp")}<Icon name="arrow" /></button> : <>
-            <button type="button" className="g-main" onClick={() => go("/", { state: { gate: "auth" } })}>{t("landStart")}<Icon name="arrow" /></button>
+            <button type="button" className="g-main" onClick={() => go(pathname, { state: { gate: "auth" } })}>{t("landStart")}<Icon name="arrow" /></button>
             <button type="button" className="g-demo" onClick={enter}>{t("landDemo")}</button></>}
           <Features art={PHONE_ART} />
           <div className="g-scene">

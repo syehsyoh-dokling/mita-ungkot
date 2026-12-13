@@ -25,7 +25,7 @@ export class CrashGuard extends Component<{ children: ReactNode }, State> {
         <h1>{text.title}</h1>
         <p>{text.body}</p>
         <pre>{String(this.state.error.message).slice(0, 300)}</pre>
-        <button type="button" className="primary" onClick={() => { this.setState({ error: null }); window.location.assign("/"); }}>{text.again}</button>
+        <button type="button" className="primary" onClick={() => { this.setState({ error: null }); window.location.assign("/dashboard"); }}>{text.again}</button>
       </div>
     );
   }

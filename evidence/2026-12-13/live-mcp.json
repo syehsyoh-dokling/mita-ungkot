@@ -1,0 +1,60 @@
+{
+  "server": "https://mitaungkot.muwahid.org/mcp",
+  "run_at": "2026-12-13T12:02:15.429305+00:00",
+  "calls": [
+    {
+      "tool": "list_regions",
+      "arguments": {},
+      "is_error": false,
+      "ms": 1110,
+      "result_excerpt": "{\n  \"regions\": [\n    {\n      \"id\": \"id-aceh\",\n      \"name\": \"Aceh waters (northern Malacca Strait and Indian Ocean)\",\n      \"bbox\": [\n        92.0,\n        2.0,\n        99.0,\n        7.5\n      ],\n      \"timezone\": \"Asia/Jakarta\",\n      \"built\": true,\n      \"built_at\": \"2026-12-13T10:11:34Z\",\n      \"profile_status\": \"validated\",\n      \"layers\": {\n        \"basemap\": \"2026-12-12T01:23:34Z\",\n        \"chlorophyll\": \"2026-12-11T12:00:00Z\",\n        \"sst\": \"2026-12-11T09:00:00Z\",\n        \"sea_level_currents\": \"2026-12-02T00:00:00Z\",\n        \"bathymetry\": \"2026-12-12T01:24:41Z\",\n        \"marine_forecast\": \"2026-12-20T23:00:00Z\",\n        \"fishing_effort\": null,\n        \"copernicus_physics\": null,\n        \"reference\": \"2026-12-12T01:24:58Z\",\n        \"species_occurrence\": \"2026-12-12T01:25:15Z\",\n        \"chlorophyll_month\": \"2026-11-16T00:00:00Z\"\n      }\n    },\n    {\n      \"id\": \"id-south-java\",\n      \"name\": \"South Java coast (Indian Ocean)\",\n      \"bbox\": [\n        104.0,\n        -10.5,\n        110.0,\n        -5.5\n      ],\n      \"timezone\": \"Asia/Jakarta\",\n      \"built\": true,\n      \"built_at\": \"2026-12-13T04:17:26Z\",\n      \"profile_status\": \"unvalidated\",\n      \"layers\": {\n        \"referenc"
+    },
+    {
+      "tool": "data_freshness",
+      "arguments": {
+        "pack": "id-aceh"
+      },
+      "is_error": false,
+      "ms": 792,
+      "result_excerpt": "{\n  \"id\": \"id-aceh\",\n  \"name\": \"Perairan Aceh (Selat Malaka utara dan Samudra Hindia barat Sumatra)\",\n  \"bbox\": [\n    92.0,\n    2.0,\n    99.0,\n    7.5\n  ],\n  \"timezone\": \"Asia/Jakarta\",\n  \"built_at\": \"2026-12-13T10:11:34Z\",\n  \"ports\": [\n    {\n      \"id\": \"kkp-571.11.01\",\n      \"name\": \"PP. Ie Meulee\",\n      \"lat\": 5.89589,\n      \"lon\": 95.33612,\n      \"position\": \"official\",\n      \"kind\": \"PP\",\n      \"kind_name\": \"Pelabuhan Perikanan\",\n      \"district\": \"Kota Sabang\",\n      \"source\": \"KKP PIPP 571.11.01\"\n    },\n    {\n      \"id\": \"kkp-572.11.15\",\n      \"name\": \"PP. Keuneukai\",\n      \"lat\": 5.77665,\n      \"lon\": 95.31281,\n      \"position\": \"official\",\n      \"kind\": \"PP\",\n      \"kind_name\": \"Pelabuhan Perikanan\",\n      \"district\": \"Kota Sabang\",\n      \"source\": \"KKP PIPP 572.11.15\"\n    },\n    {\n      \"id\": \"kkp-572.11.16\",\n      \"name\": \"CP. Pulo Aceh\",\n      \"lat\": 5.66623,\n      \"lon\": 95.08403,\n      \"position\": \"official\",\n      \"kind\": \"CP\",\n      \"kind_name\": \"Pendaratan ikan (calon pelabuhan)\",\n      \"district\": \"Kab. Aceh Besar\",\n      \"source\": \"KKP PIPP 572.11.16\"\n    },\n    {\n      \"id\": \"kkp-571.11.02\",\n      \"name\": \"PP. Lambada\",\n      \"lat\": 5.61173,\n      \"lon\": 95.390"
+    },
+    {
+      "tool": "landing_sites",
+      "arguments": {
+        "pack": "id-aceh",
+        "lat": 5.58,
+        "lon": 95.32,
+        "limit": 3
+      },
+      "is_error": false,
+      "ms": 350,
+      "result_excerpt": "{\n  \"pack\": \"id-aceh\",\n  \"source\": \"KKP, Pusat Informasi Pelabuhan Perikanan (pipp.kkp.go.id)\",\n  \"total\": 8,\n  \"sites\": [\n    {\n      \"id\": \"kkp-572.11.17\",\n      \"name\": \"PPS. Lampulo\",\n      \"lat\": 5.58528,\n      \"lon\": 95.31832,\n      \"position\": \"official\",\n      \"kind\": \"PPS\",\n      \"kind_name\": \"Pelabuhan Perikanan Samudera\",\n      \"district\": \"Kota Banda Aceh\",\n      \"source\": \"KKP PIPP 572.11.17\",\n      \"distance_km\": 0.6\n    },\n    {\n      \"id\": \"kkp-571.11.02\",\n      \"name\": \"PP. Lambada\",\n      \"lat\": 5.61173,\n      \"lon\": 95.39054,\n      \"position\": \"official\",\n      \"kind\": \"PP\",\n      \"kind_name\": \"Pelabuhan Perikanan\",\n      \"district\": \"Aceh Besar\",\n      \"source\": \"KKP PIPP 571.11.02\",\n      \"distance_km\": 8.6\n    },\n    {\n      \"id\": \"kkp-572.11.15\",\n      \"name\": \"PP. Keuneukai\",\n      \"lat\": 5.77665,\n      \"lon\": 95.31281,\n      \"position\": \"official\",\n      \"kind\": \"PP\",\n      \"kind_name\": \"Pelabuhan Perikanan\",\n      \"district\": \"Kota Sabang\",\n      \"source\": \"KKP PIPP 572.11.15\",\n      \"distance_km\": 21.9\n    }\n  ]\n}"
+    },
+    {
+      "tool": "plan_trip",
+      "arguments": {
+        "lat": 5.6036,
+        "lon": 95.3139,
+        "vessel": "perahu_5gt"
+      },
+      "is_error": false,
+      "ms": 2334,
+      "result_excerpt": "{\n  \"status\": \"answered\",\n  \"answer\": {\n    \"decision\": \"no_go\",\n    \"zone_id\": null,\n    \"target_lat\": null,\n    \"target_lon\": null,\n    \"species\": [],\n    \"gear\": [],\n    \"distance_one_way_nm\": null,\n    \"fuel_required_l\": null,\n    \"steps\": [\n      \"Do not go out yet.\",\n      \"Waves or wind along the route exceed the vessel's safe limit.\"\n    ],\n    \"reasons\": [\n      \"unsafe_weather\"\n    ],\n    \"caveats\": []\n  },\n  \"refusal\": null,\n  \"attempts\": [\n    {\n      \"attempt\": 1,\n      \"answer\": {\n        \"decision\": \"no_go\",\n        \"steps\": [\n          \"Do not go out yet.\",\n          \"Waves or wind along the route exceed the vessel's safe limit.\"\n        ],\n        \"reasons\": [\n          \"unsafe_weather\"\n        ]\n      },\n      \"failures\": []\n    }\n  ],\n  \"evidence\": {\n    \"generated_at\": \"2026-12-13T12:02:18Z\",\n    \"pack\": {\n      \"region_id\": \"id-aceh\",\n      \"built_at\": \"2026-12-13T10:11:34Z\"\n    },\n    \"origin\": {\n      \"lat\": 5.6036,\n      \"lon\": 95.3139\n    },\n    \"depart_time\": \"2026-12-13T12:02:18Z\",\n    \"fishing_hours\": 4.0,\n    \"timezone\": \"Asia/Jakarta\",\n    \"lang\": \"en\",\n    \"recommended_id\": null,\n    \"region_limited\": null,\n    \"official_warning\": false,\n    \"climate_"
+    }
+  ],
+  "server_info": {
+    "name": "Mita Ungkot",
+    "version": ""
+  },
+  "tools": [
+    "baseline_lookup",
+    "plan_trip",
+    "landing_sites",
+    "fish_points",
+    "risk_points",
+    "data_freshness",
+    "route_between",
+    "distance_and_bearing",
+    "list_regions"
+  ]
+}

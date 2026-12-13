@@ -10,6 +10,7 @@ import { code, num, portName } from "../names";
 import { departurePoint, usePlace } from "../place";
 import { trip, usePlan } from "../trip";
 import type { GeoJSON, Position } from "../types";
+import { HOME } from "../paths";
 
 const KEY = "mitaungkot.compass";
 /** this close to a target counts as arrived */
@@ -165,7 +166,7 @@ export function Compass() {
       {!fix && <div className="card tint"><p>{t("compassNoGps")}</p></div>}
       {fix && !target && (
         <div className="card tint"><p>{t("compassNoTarget")}</p>
-          <div className="w-actions"><Link to="/" className="secondary p-button">{t("chooseTpi")}</Link><Link to="/data" className="secondary p-button">{t("showFishPoints")}</Link></div>
+          <div className="w-actions"><Link to={HOME} className="secondary p-button">{t("chooseTpi")}</Link><Link to="/data" className="secondary p-button">{t("showFishPoints")}</Link></div>
         </div>
       )}
       {fix && target && course !== null && km !== null && (
