@@ -237,14 +237,14 @@ export function Dashboard() {
           <Icon name="chevron" />
         </Link>
         <div className="d-two">
-          <Link to={pkg ? "/navigate" : "/missions"} className="d-tile">
+          <Link to="/compass" className="d-tile">
             <span className="tile teal"><Icon name="compass" size={26} /></span>
             <b>{t("actNav")}</b><small>{t("actNavNote")}</small>
           </Link>
-          <button type="button" className="d-tile" onClick={() => scrollTo("sea")}>
+          <Link to="/sea" className="d-tile">
             <span className="tile teal"><Icon name="waves" size={26} /></span>
             <b>{t("actSea")}</b><small>{t("actSeaNote")}</small>
-          </button>
+          </Link>
         </div>
         <button type="button" className="d-action d-askbtn" aria-expanded={askOpen} aria-controls="ask" onClick={() => setAskOpen(!askOpen)}>
           <Icon name="mic" size={28} />

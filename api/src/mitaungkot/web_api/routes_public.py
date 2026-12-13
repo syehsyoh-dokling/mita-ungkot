@@ -18,6 +18,7 @@ from ..marine import cyclones
 from . import ask
 from .deps import ModelDep, PacksDep, SessionDep, current_user_optional, utcnow
 from .metering import CallerDep
+from .conditions import build_conditions
 from .outlook import build_outlook
 from .schemas import AdviceRequest, AskRequest, Position, RouteRequest, TripPlanRequest
 from .service import advise
@@ -116,6 +117,17 @@ def advice(
     if body.pack and body.pack in packs.names():
         ondemand.refresh_if_stale(body.pack, packs.reload)
     return advise(session, packs.get(body.pack), body, model, now, source=source, user=user, api_key_id=who.key_id)
+
+
+@router.get("/conditions")
+def conditions(
+    packs: PacksDep, _who: CallerDep, lat: float = Query(ge=-90, le=90), lon: float = Query(ge=-180, le=180),
+    pack: str | None = None, radius_km: float = Query(100.0, gt=0, le=300),
+) -> dict[str, Any]:
+    """Every forecast and observed sea figure at a landing site and the worst of each within the radius."""
+    chosen = packs.get(pack)
+    ondemand.refresh_if_stale(chosen.id, packs.reload)
+    return build_conditions(chosen, lat, lon, radius_km, utcnow())
 
 
 @router.post("/outlook")

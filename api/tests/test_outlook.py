@@ -55,3 +55,16 @@ def test_a_model_answer_with_an_invented_number_or_promise_is_rejected():
     assert ask.check("Waves up to 0.8 m on Monday.", '{"max_wave_m": 0.8}')
     assert not ask.check("Waves up to 0.3 m on Monday.", '{"max_wave_m": 0.8}')
     assert not ask.check("It is guaranteed to be fine.", "{}")
+
+
+def test_sea_conditions_cover_the_start_and_the_area_around_it(client):
+    body = client.get(f"{API}/conditions", params={"lat": LAMPULO["lat"], "lon": LAMPULO["lon"], "radius_km": 100}).json()
+    assert body["hours"] and body["days"]
+    hour = body["hours"][0]
+    for key in ("wave_height", "wind_speed", "wind_gust", "rain", "weather_code", "current_ms"):
+        assert key in hour
+    day = body["days"][0]
+    assert "wave_height" in day["here"]
+    for worst in day["area"].values():
+        assert worst["km"] <= 100 and 0 <= worst["bearing"] < 360
+    assert set(body["observed"]) == {"sst_c", "chlorophyll_mg_m3", "sea_level_m"}

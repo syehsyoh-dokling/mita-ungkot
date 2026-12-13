@@ -1,7 +1,6 @@
 import type {
   AdminUser, AdviceBody, AskAnswer, Evidence, Outlook, TripPlan, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port, Position, RegionAt,
-  Provider, Species, TripEvent, UiConfig, User, Vessel,
-} from "./types";
+  Provider, Species, TripEvent, UiConfig, User, Vessel, SeaConditions } from "./types";
 
 // Empty in the browser build (same origin); the Android build sets VITE_API_BASE to the server URL.
 const BASE = `${import.meta.env.VITE_API_BASE ?? ""}/api/v1`;
@@ -62,6 +61,8 @@ export const api = {
   seaRoute: (pack: string, start: Position, goal: Position) =>
     post<{ method: "direct" | "around_land"; waypoints: [number, number][]; distance_nm: number }>("/route", { pack, start, goal }),
   outlook: (body: AdviceBody) => post<Outlook>("/outlook", body),
+  conditions: (pack: string, lat: number, lon: number, radius = 100) =>
+    call<SeaConditions>(`/conditions?pack=${encodeURIComponent(pack)}&lat=${lat}&lon=${lon}&radius_km=${radius}`),
   tripPlan: (body: { trip: AdviceBody; points: { lat: number; lon: number; species: string[] }[]; optimize: boolean }) => post<TripPlan>("/trip-plan", body),
   ask: (question: string, trip: AdviceBody) => post<AskAnswer>("/ask", { question, trip }),
   /** signed-in users only: ask the server to fetch fresh sea data for a region now */

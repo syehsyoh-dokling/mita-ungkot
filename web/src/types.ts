@@ -83,6 +83,17 @@ export type DayWarning =
   | { kind: "rough_for_season" }
   | { kind: "storm_far"; name: string | null; km: number | null }
   | { kind: "near_route"; km: number; bearing: number; risk: { kind: string; value: number; unit: string; limit: number }[] };
+export interface SeaHour {
+  time: string; wave_height: number | null; wave_direction: number | null; wave_period: number | null; wind_speed: number | null;
+  wind_direction: number | null; wind_gust: number | null; rain: number | null; weather_code: number | null; current_ms: number | null; current_toward: number | null;
+}
+interface SeaWorst { value: number | null; lat: number; lon: number; km: number; bearing: number }
+type SeaKeys = "wave_height" | "wind_speed" | "wind_gust" | "current_ms" | "rain" | "weather_code";
+export interface SeaConditions {
+  pack: string; timezone: string; origin: Position; radius_km: number; generated_at: string; hours: SeaHour[];
+  days: { date: string; here: Partial<Record<SeaKeys, number | null>>; area: Partial<Record<SeaKeys, SeaWorst>>; thunder_here?: boolean; thunder_cells?: number }[];
+  observed: Record<"sst_c" | "chlorophyll_mg_m3" | "sea_level_m", { value: number | null; time: string; age_days: number } | null>;
+}
 export interface OutlookDay {
   date: string; depart: string; verdict: "go" | "no_go" | "unknown"; blockers: string[]; weather: OutlookWeather | null; heavy_rain: boolean; storm?: boolean;
   spots: OutlookSpot[]; route: OutlookRoute | null;
