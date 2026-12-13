@@ -46,6 +46,7 @@ CANDIDATE_TO_BLOCKER = {
     "forecast_no_data_near_route": "forecast_not_covering",
     "no_route": "no_route",
     "official_warning": "official_warning",
+    "tropical_storm": "tropical_storm",
 }
 
 #: A long-history reference: ``climate(variable, lat, lon, day, value=None)`` returns a baseline lookup or None.
@@ -297,6 +298,7 @@ def build_evidence(
     lang: Lang = DEFAULT_LANG,
     official_warning: bool = False,
     climate: Climate | None = None,
+    storm: dict[str, Any] | None = None,
 ) -> Evidence:
     """Compute the full evidence record for a request.
 
@@ -345,7 +347,12 @@ def build_evidence(
             blockers.append(_blocker("no_gear_match", lang))
         evidence["species_names"] = {p["id"]: (p["name_id"] if lang == "id" else p["name_en"]) for p in profiles}
 
-    if blockers:
+    stormy = bool(storm and storm.get("status") == "storm")
+    if storm and storm.get("status") != "off":
+        evidence["storm"] = storm
+    if stormy:
+        blockers.insert(0, _blocker("tropical_storm", lang, name=storm["name"], km=storm["distance_km"]))
+    if blockers and not (stormy and len(blockers) == 1):
         evidence["blockers"] = blockers
         return evidence
 
@@ -381,6 +388,8 @@ def build_evidence(
             candidate.update(
                 _evaluate_candidate(pack, grid, vessel, origin, zone, depart, fishing_hours, official_warning, climate)
             )
+            if stormy:
+                candidate["blockers"].insert(0, "tropical_storm")
             candidate["feasible"] = not candidate["blockers"]
             candidate["sky"] = sky.sky(zone["lat"], zone["lon"], depart, evidence["timezone"])
             evidence["candidates"].append(candidate)
@@ -404,6 +413,6 @@ def build_evidence(
                 mapped = CANDIDATE_TO_BLOCKER[reason]
                 if mapped not in codes:
                     codes.append(mapped)
-        blockers.extend(_blocker(code, lang) for code in codes)
+        blockers.extend(_blocker(code, lang) for code in codes if not (stormy and code == "tropical_storm"))
     evidence["blockers"] = blockers
     return evidence

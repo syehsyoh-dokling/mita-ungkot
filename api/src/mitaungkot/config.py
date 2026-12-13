@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     sandcovery_api_key: str = Field("", validation_alias=AliasChoices("SANDCOVERY_API_KEY", "MITA_SANDCOVERY_API_KEY"))
     sandcovery_base_url: str = "https://www.sandcovery.com/api/v1"
     sandbox_verify: bool = False  # run the third, sandboxed cross-check on every trip question
+    # Live tropical cyclones (GDACS). An active storm this close stops a trip; an empty URL switches the check off.
+    storm_feed_url: str = "https://www.gdacs.org/xml/rss_tc_7d.xml"
+    storm_radius_km: float = 400.0
+
     public_base_url: str = "https://mitaungkot.muwahid.org"
 
     # Backups of the SQLite file (0 = off) and the long-history baseline store.

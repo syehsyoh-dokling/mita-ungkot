@@ -16,6 +16,7 @@ LAMPULO = {"lat": 5.578, "lon": 95.323}
 @pytest.fixture()
 def client(tmp_path: Path) -> Iterator[TestClient]:
     os.environ["MITA_DATABASE_URL"] = f"sqlite:///{tmp_path / 'test.sqlite'}"
+    os.environ["MITA_STORM_FEED_URL"] = ""
     os.environ["MITA_SECRET_KEY"] = "test-secret-test-secret-test-secret-1234"
     os.environ["MITA_PACKAGES_DIR"] = str(tmp_path / "packages")
     os.environ["MITA_BASELINE_DIR"] = str(tmp_path / "baseline")

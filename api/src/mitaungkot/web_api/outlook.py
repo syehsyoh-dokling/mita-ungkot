@@ -99,7 +99,9 @@ def _route(evidence: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def build_outlook(pack: Pack, req: AdviceRequest, now: datetime, *, official_warning: bool = False, days: int = DAYS) -> dict[str, Any]:
+def build_outlook(
+    pack: Pack, req: AdviceRequest, now: datetime, *, official_warning: bool = False, storm: dict[str, Any] | None = None, days: int = DAYS
+) -> dict[str, Any]:
     zone = local_zone(pack, req.origin.lon)
     today = now.astimezone(zone).date()
     normal = baseline.provider(pack.id)
@@ -112,7 +114,7 @@ def build_outlook(pack: Pack, req: AdviceRequest, now: datetime, *, official_war
             depart = (now + timedelta(hours=1)).astimezone(zone).replace(minute=0, second=0, microsecond=0)
         weather = _day_weather(pack, req.origin.lat, req.origin.lon, day, zone)
         request = {**req.engine_request(), "depart_time": depart.astimezone(UTC).isoformat(), "stops": 1}
-        evidence = build_evidence(pack, request, now, lang=req.lang, official_warning=official_warning and offset == 0, climate=normal)
+        evidence = build_evidence(pack, request, now, lang=req.lang, official_warning=official_warning and offset == 0, climate=normal, storm=storm if offset <= 1 else None)
         species_names.update(evidence.get("species_names") or {})
         codes = [b["code"] for b in evidence["blockers"]]
         spots = _spots(evidence, req.origin.lat, req.origin.lon)

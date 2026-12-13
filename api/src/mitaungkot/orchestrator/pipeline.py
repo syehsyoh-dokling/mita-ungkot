@@ -25,7 +25,7 @@ from ..integrations.sandcovery import Sandcovery
 from ..integrations.wellknown import Wellknown
 
 PHASE = {
-    "data_freshness": "reason", "official_warnings": "reason", "engine_evidence": "reason",
+    "data_freshness": "reason", "official_warnings": "reason", "cyclone_watch": "reason", "engine_evidence": "reason",
     "registry_discovery": "connect",
     "template_fallback": "act",
     "cross_check": "prove", "sandbox_verify": "prove", "wording_and_verification": "act",
@@ -82,6 +82,7 @@ def orchestrate(
     wellknown: Wellknown | None = None,
     sandbox: Sandcovery | None = None,
     climate: Any = None,
+    storm: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """``wellknown`` and ``sandbox`` are optional: when given, a registry lookup and a sandboxed cross-check are added.
 
@@ -94,6 +95,10 @@ def orchestrate(
     trace.step("data_freshness", "freshness policy (pack ages)", lambda: _freshness_of(pack, now), _freshness)
     trace.step("official_warnings", "marine snapshots", lambda: warnings,
                lambda w: ("blocked" if w else "ok", f"{len(w)} active warning(s)" if w else "none active"))
+    if storm and storm["status"] != "off":
+        trace.step("cyclone_watch", "GDACS live cyclone feed", lambda: storm,
+                   lambda s: ({"storm": "blocked", "clear": "ok"}.get(s["status"], s["status"]),
+                              f"{s['name']} at {s['distance_km']} km" if s["status"] == "storm" else s["status"]))
     registry: dict[str, Any] | None = None
     if wellknown is not None:
         registry = trace.step(
@@ -102,7 +107,7 @@ def orchestrate(
         )
     evidence = trace.step(
         "engine_evidence", "engine.advisor.build_evidence",
-        lambda: build_evidence(pack, request, now, lang=lang, official_warning=bool(warnings), climate=climate),
+        lambda: build_evidence(pack, request, now, lang=lang, official_warning=bool(warnings), climate=climate, storm=storm),
         lambda e: ("ok" if e.get("recommended_id") else "no_go", f"{len(e.get('candidates', []))} candidate zones, recommended={e.get('recommended_id')}"),
     )
     evidence["verification"] = trace.step(

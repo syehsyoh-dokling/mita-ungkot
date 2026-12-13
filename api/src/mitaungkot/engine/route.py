@@ -34,6 +34,7 @@ class RouteGrid:
     passable: NDArray[np.bool_]
     cell_km: float
     _trees: dict[Cell, dict[Cell, Cell]] = field(default_factory=dict, repr=False)
+    _open: NDArray[np.bool_] | None = field(default=None, repr=False)
 
     @classmethod
     def build(cls, elevation: Any, lats: Any, lons: Any, draft_m: float = 1.5) -> RouteGrid:
@@ -58,17 +59,48 @@ class RouteGrid:
     def snap(self, lat: float, lon: float, max_km: float = 10.0) -> tuple[Cell, float]:
         """Nearest passable cell, for a start point in a harbour or on the shore."""
         cell = self.cell(lat, lon)
-        if self.passable[cell]:
+        water = self.open_water()
+        if water[cell]:
             return cell, 0.0
         i, j = cell
         r = int(max_km / self.cell_km) + 2
         i0, j0 = max(0, i - r), max(0, j - r)
-        window = self.passable[i0 : i + r + 1, j0 : j + r + 1]
+        window = water[i0 : i + r + 1, j0 : j + r + 1]
         found = nearest_valid_index(window, self.lats[i0 : i + r + 1], self.lons[j0 : j + r + 1], lat, lon, max_km)
+        if found is None and self.passable[cell]:
+            return cell, 0.0  # nothing but the pocket within reach
         if found is None:
             raise NoRouteError(f"no navigable water within {max_km:.0f} km of {lat:.4f}, {lon:.4f}")
         snapped = (i0 + found[0], j0 + found[1])
         return snapped, float(haversine_km(lat, lon, *self.point(snapped)))
+
+    def open_water(self) -> NDArray[np.bool_]:
+        """Water that leads somewhere: every connected body at least a tenth the size of the largest.
+
+        Coarse bathymetry leaves harbours and creeks as closed pockets. Diagonal moves never cut a land corner,
+        so bodies are connected through their four sides only.
+        """
+        if self._open is None:
+            labels = np.zeros(self.passable.shape, dtype=np.int32)
+            rows, cols = self.passable.shape
+            sizes = [0]
+            for start in zip(*np.nonzero(self.passable), strict=True):
+                if labels[start]:
+                    continue
+                label, stack, size = len(sizes), [start], 0
+                labels[start] = label
+                while stack:
+                    i, j = stack.pop()
+                    size += 1
+                    for a, b in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
+                        if 0 <= a < rows and 0 <= b < cols and self.passable[a, b] and not labels[a, b]:
+                            labels[a, b] = label
+                            stack.append((a, b))
+                sizes.append(size)
+            keep = np.array(sizes) >= max(sizes) / 10
+            keep[0] = False
+            self._open = keep[labels]
+        return self._open
 
     def line_clear(self, a: Cell, b: Cell) -> bool:
         steps = max(abs(a[0] - b[0]), abs(a[1] - b[1])) * 2 + 1

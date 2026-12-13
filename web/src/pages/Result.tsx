@@ -44,7 +44,7 @@ export function Result({ outcome, request, places, visit, radiusKm, onOtherTime,
     : noData ? t("sumData")
     : kind === "refused" ? t("sumRefused")
     : !places ? (causes[0] === "out_of_fuel_range" ? t("sumFuelNone", { r: radiusKm }) : t("sumNone", { r: radiusKm }))
-    : t(causes[0] === "unsafe_weather" || causes[0] === "official_warning" ? "sumSea" : causes[0] === "out_of_fuel_range" ? "sumFuel" : causes[0] === "forecast_not_covering" ? "sumForecast" : "sumOther");
+    : t(causes[0] === "unsafe_weather" || causes[0] === "official_warning" || causes[0] === "tropical_storm" ? "sumSea" : causes[0] === "out_of_fuel_range" ? "sumFuel" : causes[0] === "forecast_not_covering" ? "sumForecast" : "sumOther");
 
   const saveAndPackage = async () => {
     setBusy(true);

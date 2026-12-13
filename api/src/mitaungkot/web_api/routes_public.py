@@ -14,6 +14,7 @@ from ..engine.geo import haversine_km
 from ..engine.pack import PackError
 from ..engine.route import NoRouteError, RouteGrid, plan_route
 from ..engine.sky import sky
+from ..marine import cyclones
 from . import ask
 from .deps import ModelDep, PacksDep, SessionDep, current_user_optional, utcnow
 from .metering import CallerDep
@@ -125,7 +126,8 @@ def outlook(body: AdviceRequest, session: SessionDep, packs: PacksDep, _who: Cal
     pack, now = packs.get(body.pack), body.as_of or utcnow()
     ondemand.refresh_if_stale(pack.id, packs.reload)
     warnings = active_warnings(session, pack.id, now)
-    return {**build_outlook(pack, body, now, official_warning=bool(warnings)), "warnings": warnings}
+    storm = cyclones.nearby(body.origin.lat, body.origin.lon, now)
+    return {**build_outlook(pack, body, now, official_warning=bool(warnings), storm=storm), "warnings": warnings, "storm": storm}
 
 
 @router.post("/trip-plan")
@@ -137,9 +139,14 @@ def trip_plan(body: TripPlanRequest, packs: PacksDep, _who: CallerDep) -> dict[s
     if outside is not None or not pack.contains(body.trip.origin.lat, body.trip.origin.lon):
         raise HTTPException(422, {"code": "outside_region", "point": -1 if outside is None else outside})
     try:
-        return build_trip(pack, body.trip, points, body.trip.as_of or utcnow(), optimize=body.optimize)
+        now = body.trip.as_of or utcnow()
+        plan = build_trip(pack, body.trip, points, now, optimize=body.optimize)
     except Unreachable as exc:
         raise HTTPException(422, {"code": "no_route", "point": exc.index}) from exc
+    storm = cyclones.nearby(body.trip.origin.lat, body.trip.origin.lon, now)
+    if storm["status"] == "storm":  # a live cyclone outweighs calm waves on the route
+        plan["sea"] = {**plan["sea"], "status": "unsafe", "reasons": ["tropical_storm", *plan["sea"].get("reasons", [])]}
+    return {**plan, "storm": storm}
 
 
 @router.post("/ask")
@@ -149,7 +156,8 @@ def ask_question(body: AskRequest, session: SessionDep, packs: PacksDep, model: 
 
     trip = body.trip
     pack, now = packs.get(trip.pack), trip.as_of or utcnow()
-    week = build_outlook(pack, trip, now, official_warning=bool(active_warnings(session, pack.id, now)))
+    storm = cyclones.nearby(trip.origin.lat, trip.origin.lon, now)
+    week = build_outlook(pack, trip, now, official_warning=bool(active_warnings(session, pack.id, now)), storm=storm)
     names = week["species_names"] if trip.lang == "id" else {s["id"]: s.get("name_en", s["id"]) for s in pack.reference("species_profiles.json")["species"]}
     return ask.answer(body.question, week, trip.lang, names, model)
 
@@ -161,7 +169,8 @@ def evidence(body: AdviceRequest, session: SessionDep, packs: PacksDep, _who: Ca
 
     pack, now = packs.get(body.pack), body.as_of or utcnow()
     warned = bool(active_warnings(session, pack.id, now))
-    return advisor.build_evidence(pack, body.engine_request(), now, lang=body.lang, official_warning=warned)
+    storm = cyclones.nearby(body.origin.lat, body.origin.lon, now)
+    return advisor.build_evidence(pack, body.engine_request(), now, lang=body.lang, official_warning=warned, storm=storm)
 
 
 @router.post("/route")

@@ -30,8 +30,8 @@ describe("i18n", () => {
 });
 
 describe("codes are shown as words", () => {
-  const BLOCKERS = ["origin_outside_region", "layer_missing", "data_stale", "unknown_vessel", "no_gear_match", "no_suitable_habitat", "region_too_small", "out_of_fuel_range", "unsafe_weather", "forecast_not_covering", "no_route", "official_warning"];
-  const ZONE = ["too_few_zones", "fuel_exceeds_tank", "wave_above_limit", "wind_above_limit", "rough_for_season", "forecast_not_covering", "forecast_missing", "forecast_no_data_near_route", "no_route", "official_warning"];
+  const BLOCKERS = ["origin_outside_region", "layer_missing", "data_stale", "unknown_vessel", "no_gear_match", "no_suitable_habitat", "region_too_small", "out_of_fuel_range", "unsafe_weather", "forecast_not_covering", "no_route", "official_warning", "tropical_storm"];
+  const ZONE = ["too_few_zones", "fuel_exceeds_tank", "wave_above_limit", "wind_above_limit", "rough_for_season", "forecast_not_covering", "forecast_missing", "forecast_no_data_near_route", "no_route", "official_warning", "tropical_storm"];
   it("covers every reason the engine can give", () => {
     expect(BLOCKERS.filter((c) => !has(`why_${c}`))).toEqual([]);
     expect(ZONE.filter((c) => !has(`np_${c}`))).toEqual([]);

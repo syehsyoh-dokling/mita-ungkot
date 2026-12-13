@@ -94,7 +94,7 @@ export function errorText(error: unknown, t: T): string {
   return t(error instanceof Error && error.name === "QuotaExceededError" ? "errStorage" : "errGeneric");
 }
 
-const BLOCKER_ORDER = ["official_warning", "unsafe_weather", "out_of_fuel_range", "forecast_not_covering", "data_stale"];
+const BLOCKER_ORDER = ["tropical_storm", "official_warning", "unsafe_weather", "out_of_fuel_range", "forecast_not_covering", "data_stale"];
 export const blockerCodes = (outcome: Outcome) => {
   const rank = (c: string) => (BLOCKER_ORDER.includes(c) ? BLOCKER_ORDER.indexOf(c) : BLOCKER_ORDER.length);
   return (outcome.evidence.blockers ?? []).map((b) => b.code).sort((a, b) => rank(a) - rank(b));

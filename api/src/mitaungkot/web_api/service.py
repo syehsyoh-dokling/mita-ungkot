@@ -16,6 +16,7 @@ from ..engine.advisor import build_evidence
 from ..engine.pack import Pack
 from ..harness.models import Model
 from ..integrations import from_settings
+from ..marine import cyclones
 from ..marine.service import active_warnings
 from ..orchestrator import orchestrate
 from .schemas import AdviceRequest
@@ -64,7 +65,7 @@ def advise(
     choice = None
     if req.depart_candidates:
         req, choice = choose_departure(pack, req, now, bool(warnings))
-    body = orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox, climate=baseline.provider(pack.id))
+    body = orchestrate(req.engine_request(), pack, model, now=now, lang=req.lang, warnings=warnings, wellknown=wellknown, sandbox=sandbox, climate=baseline.provider(pack.id), storm=cyclones.nearby(req.origin.lat, req.origin.lon, now))
     normal = baseline.context(pack.id, req.origin.lat, req.origin.lon, (req.depart_time or now).date())
     if normal:  # what is usual here that week, from the stored long history; kept outside the verified evidence
         body["baseline"] = normal

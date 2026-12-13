@@ -49,6 +49,10 @@ BLOCKERS: dict[str, dict[Lang, str]] = {
         "id": "Tidak ditemukan rute laut menuju zona yang cocok.",
         "en": "No sea route to the suitable zones was found.",
     },
+    "tropical_storm": {
+        "id": "Siklon tropis {name} berada {km} km dari sini. Jangan melaut dan ikuti peringatan resmi.",
+        "en": "Tropical cyclone {name} is {km} km away. Do not go out and follow the official warnings.",
+    },
     "official_warning": {
         "id": "BMKG mengeluarkan peringatan gelombang tinggi untuk perairan ini. Ikuti peringatan resmi.",
         "en": "BMKG has issued a high-wave warning for these waters. Follow the official warning.",
