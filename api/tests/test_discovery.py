@@ -20,6 +20,14 @@ def test_discovery_files_describe_the_mcp_server(client):
     assert client.get("/.well-known/nothing-here").status_code == 404
 
 
+def test_ownership_file_shipped_with_the_web_app_is_served(client):
+    from mitaungkot.config import get_settings
+
+    proof = get_settings().web_dist / ".well-known" / "wellknown-verify.txt"
+    if proof.is_file():  # only when the web app has been built
+        assert client.get("/.well-known/wellknown-verify.txt").text == proof.read_text()
+
+
 def test_landing_sites_are_nearest_first_with_a_source():
     out = mcp_server.landing_sites(LAMPULO["lat"], LAMPULO["lon"], radius_km=50, pack="id-aceh")
     assert out["total"] >= 1 and "KKP" in out["source"]

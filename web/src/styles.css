@@ -661,3 +661,7 @@ button.d-verdict { min-height: 32px; cursor: pointer; }
 .p-thumb svg { display: block; width: 100%; height: 100%; }
 .p-thumb text { display: none; }
 .p-fish { display: grid; gap: 12px; margin-top: 10px; }
+
+.p-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.p-offline { margin-bottom: 14px; }
+.p-offline p { margin: 4px 0 0; }

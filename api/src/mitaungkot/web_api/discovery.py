@@ -13,7 +13,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 
 from .. import __version__
 from ..config import get_settings
@@ -80,7 +80,12 @@ async def api_catalog() -> JSONResponse:
 
 
 @router.get("/.well-known/{rest:path}")
-async def unknown_well_known(rest: str) -> None:
+async def other_well_known(rest: str) -> FileResponse:
+    """A file shipped with the web app (e.g. the Wellknown ownership proof); anything else is a 404, never the web page."""
+    folder = (get_settings().web_dist / ".well-known").resolve()
+    target = (folder / rest).resolve()
+    if target.is_file() and target.is_relative_to(folder):
+        return FileResponse(target)
     raise HTTPException(404, "not found")
 
 

@@ -1,7 +1,7 @@
 /* "Peta": the chosen target locations first; one tap shows the sea route to that target, like road directions on land. */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../api";
+import { api, ApiError } from "../api";
 import { Icon } from "../brand";
 import { dateOf } from "../departure";
 import { useI18n } from "../i18n";
@@ -9,6 +9,7 @@ import { coords, errorText, fishList, portName, when } from "../names";
 import { amount, clockAt, Departure, RouteState, SeaAlong } from "../PlanParts";
 import { storedLand, usePlanRoute } from "../planRoute";
 import { FishPoints } from "../PointLists";
+import { useSession } from "../state";
 import { samePlace } from "../trip";
 import { Legend, RouteMap } from "../RouteMap";
 import type { Outcome } from "../types";
@@ -19,6 +20,11 @@ export function MapPage() {
   const current = usePlanRoute(lang);
   const { plan, spot, from, route, body } = current;
   const [layers, setLayers] = useState(false);
+  const { online } = useSession();
+  // the phone can say "online" while nothing gets through: a request that cannot reach the server also means offline
+  const offline = !online || (current.error instanceof ApiError && current.error.status === 0);
+  // the connection came back: compute the route again so the page leaves offline mode by itself
+  useEffect(() => { if (online && current.error instanceof ApiError && current.error.status === 0) current.retry(); }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
   const [picked, setPicked] = useState(0);
   const [fishOpen, setFishOpen] = useState(false);
   const [fish, setFish] = useState<{ outcome: Outcome | null; error: unknown; loading: boolean }>({ outcome: null, error: null, loading: false });
@@ -50,7 +56,7 @@ export function MapPage() {
 
   const fishPanel = (
     <>
-      <button type="button" className={fishOpen ? "secondary p-button" : "primary p-button"} aria-expanded={fishOpen} onClick={() => setFishOpen(!fishOpen)}>
+      <button type="button" className={fishOpen ? "secondary p-button" : "primary p-button"} aria-expanded={fishOpen} disabled={offline && !fishOpen} onClick={() => setFishOpen(!fishOpen)}>
         <Icon name="fish" size={18} />{t(fishOpen ? "hideFishPoints" : "showFishPoints")}
       </button>
       {fishOpen && (
@@ -84,7 +90,21 @@ export function MapPage() {
 
   return (
     <section className="screen p-screen">
-      <h2>{t("tripMapTitle")}</h2>
+      <div className="p-head">
+        <h2>{t("tripMapTitle")}</h2>
+        <span className={`pill ${offline ? "off" : "on"}`} role="status"><Icon name={offline ? "wifioff" : "wifi"} size={15} />{t(offline ? "offlineMode" : "online")}</span>
+      </div>
+      {offline && (
+        <div className="h-box bad p-offline" role="alert">
+          <Icon name="wifioff" />
+          <div>
+            <b>{t("offlineMapTitle")}</b>
+            <p>{route ? t("offlineMapRoute", { when: current.savedAt ? when(current.savedAt, lang) : t("dayToday") }) : t("offlineMapNoRoute")}</p>
+            <p className="small">{t("offlineMapLimits")}</p>
+            {online && <button type="button" className="h-again" onClick={current.retry}>{t("retry")}<Icon name="sync" /></button>}
+          </div>
+        </div>
+      )}
       {!targets.length ? (
         <div className="card tint">
           <p className="lead"><b>{t("noTargetTitle")}</b></p>
