@@ -113,7 +113,9 @@ def landing_sites(lat: float, lon: float, radius_km: float = 100.0, limit: int =
     of Marine Affairs and Fisheries (KKP, pipp.kkp.go.id); elsewhere OpenStreetMap. Each site carries its source."""
     chosen = _pack(pack)
     sites = []
-    for p in chosen.region.get("ports", []):
+    from .engine.route import usable_ports
+
+    for p in usable_ports(chosen):
         km = float(haversine_km(lat, lon, p["lat"], p["lon"]))
         if km <= radius_km:
             sites.append({**p, "distance_km": round(km, 1)})

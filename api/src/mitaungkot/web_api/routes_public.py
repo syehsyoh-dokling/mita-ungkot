@@ -12,7 +12,7 @@ from ..db import User
 from ..engine import advisor
 from ..engine.geo import haversine_km
 from ..engine.pack import PackError
-from ..engine.route import NoRouteError, RouteGrid, plan_route
+from ..engine.route import NoRouteError, RouteGrid, plan_route, usable_ports
 from ..engine.sky import sky
 from ..marine import cyclones
 from . import ask
@@ -72,7 +72,7 @@ def pack_reference(name: str, packs: PacksDep) -> dict[str, Any]:
             "vessels": pack.reference("vessel_profiles.json")["vessels"],
             "species": pack.reference("species_profiles.json")["species"],
             "gears": pack.reference("gear_catalog.json"),
-            "ports": pack.region.get("ports", []),
+            "ports": usable_ports(pack),
         }
     except PackError as exc:
         raise HTTPException(404, str(exc)) from exc

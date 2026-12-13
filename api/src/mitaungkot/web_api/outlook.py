@@ -16,7 +16,7 @@ from .. import baseline
 from ..engine.advisor import build_evidence, resolve_vessel
 from ..engine.geo import haversine_km, nearest_valid_index
 from ..engine.pack import Pack, PackError
-from ..engine.route import NoRouteError, RouteGrid
+from ..engine.route import NoRouteError, RouteGrid, usable_ports
 from .schemas import AdviceRequest
 from .why import explain
 
@@ -53,7 +53,7 @@ def on_land(pack: Pack, req: AdviceRequest) -> dict[str, Any] | None:
         water_km = None
     near = sorted(
         ({"id": s["id"], "name": s["name"], "lat": s["lat"], "lon": s["lon"], "km": round(float(haversine_km(lat, lon, s["lat"], s["lon"])), 1)}
-         for s in pack.region.get("ports", [])),
+         for s in usable_ports(pack)),
         key=lambda s: s["km"],
     )
     return {"water_km": water_km, "ports": [s for s in near if s["km"] <= PORT_REACH_KM][:5]}

@@ -105,7 +105,13 @@ class Pack:
             "bbox": self.region["bbox"],
             "timezone": self.region.get("timezone", "UTC"),
             "built_at": self.manifest.get("built_at"),
-            "ports": self.region.get("ports", []),
+            "ports": _usable_ports(self),
             "ports_source": self.region.get("ports_source"),
             "layers": layers,
         }
+
+
+def _usable_ports(pack: Pack) -> list[dict[str, Any]]:
+    from .route import usable_ports  # route imports this module
+
+    return usable_ports(pack)

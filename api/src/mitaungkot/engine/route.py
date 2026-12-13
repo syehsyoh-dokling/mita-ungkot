@@ -190,3 +190,34 @@ def plan_route(grid: RouteGrid, start: Point, goal: Point, snap_km: float = 10.0
         "origin_snapped_km": round(s_snap, 1),
         "target_snapped_km": round(g_snap, 1),
     }
+
+
+#: a landing site whose listed position is farther than this from navigable water cannot be a start point
+PORT_WATER_KM = 10.0
+
+
+def usable_ports(pack: Pack) -> list[dict[str, Any]]:
+    """The pack's landing sites a boat can actually leave from.
+
+    Some official positions are an office address inland (KKP lists CP. Argawana 11 km from the sea). Offering such a
+    site as a start would put the fisher "on land" after choosing it, so sites beyond ``PORT_WATER_KM`` from navigable
+    water (for the shallowest boat) are left out. Without a depth layer every site is kept.
+    """
+    key = ("usable_ports",)
+    if key in pack.cache:
+        return pack.cache[key]
+    ports = list(pack.region.get("ports", []))
+    try:
+        grid = RouteGrid.from_pack(pack, draft_m=1.0)
+    except Exception:  # no bathymetry: nothing to check against
+        pack.cache[key] = ports
+        return ports
+    keep = []
+    for p in ports:
+        try:
+            grid.snap(float(p["lat"]), float(p["lon"]), PORT_WATER_KM)
+        except NoRouteError:
+            continue
+        keep.append(p)
+    pack.cache[key] = keep
+    return keep
