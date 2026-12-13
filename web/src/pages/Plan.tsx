@@ -7,7 +7,7 @@ import { haversineKm } from "../geo";
 import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
 import { coords, errorText, fishList, locale, portName, regionName, vesselName } from "../names";
-import { usePlace } from "../place";
+import { PORT_REACH_KM, usePlace } from "../place";
 import { FishPoints, RiskPoints, riskMarks } from "../PointLists";
 import { contains } from "../region";
 import { useSession } from "../state";
@@ -215,9 +215,9 @@ export function Plan() {
           </div>
 
           <fieldset className="h-card h-ports">
-            <legend className="h-sr">{t("nearTpi", { r: radius })}</legend>
-            <h2 aria-hidden><Icon name="port" />{t("nearTpi", { r: radius })}</h2>
-            {fix && !near.length && ranked.length > 0 && <p className="h-warn">{t("noTpiInRadius", { r: radius })}</p>}
+            <legend className="h-sr">{t("nearTpi", { r: Math.min(radius, PORT_REACH_KM) })}</legend>
+            <h2 aria-hidden><Icon name="port" />{t("nearTpi", { r: Math.min(radius, PORT_REACH_KM) })}</h2>
+            {fix && !near.length && ranked.length > 0 && <p className="h-warn">{t("noTpiInRadius", { r: Math.min(radius, PORT_REACH_KM) })}</p>}
             {!showPorts && <p className="h-hint" role="status">{t(gps === "wait" ? "gpsWaiting" : "tpiNeedGps")}</p>}
             {showPorts && (choice?.kind === "port" && !allPorts ? listed.filter((p) => p.id === choice.id) : listed.slice(0, portsShown)).map((p) => (
               <label key={p.id} className={choice?.kind === "port" && choice.id === p.id ? "on" : ""}>

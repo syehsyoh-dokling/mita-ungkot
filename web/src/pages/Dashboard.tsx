@@ -151,7 +151,7 @@ export function Dashboard() {
               <select value={from ? from.id : "me"} onChange={(e) => pick(e.target.value === "me" ? (me ? { kind: "custom", ...me } : null) : { kind: "port", id: e.target.value })}>
                 {!from && !fix && <option value="me">{t("chosenPoint")}</option>}
                 {fix && <option value="me">{t("myPosition")}</option>}
-                {ranked.map((p) => <option key={p.id} value={p.id}>{portName(p, lang)}{p.km === null ? "" : ` · ${n(p.km)} km`}</option>)}
+                {(fix ? [...spot.listed, ...(from && !spot.listed.some((p) => p.id === from.id) ? ranked.filter((p) => p.id === from.id) : [])] : ranked).map((p) => <option key={p.id} value={p.id}>{portName(p, lang)}{p.km === null ? "" : ` · ${n(p.km)} km`}</option>)}
               </select>
             </label>
           )}

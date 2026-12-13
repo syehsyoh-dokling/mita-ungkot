@@ -7,6 +7,8 @@ import { contains, regionFor } from "./region";
 import type { Choice } from "./trip";
 import type { GeoJSON, PackSummary, Port, Position, RegionAt } from "./types";
 
+export const PORT_REACH_KM = 50;
+
 export type Fix = Position & { source: "gps" | "manual" };
 
 /** Survives a visit to another screen. */
@@ -102,7 +104,8 @@ export function usePlace(radius: number, { locate = true, region: wanted }: { lo
   const ranked = ports
     .map((p) => ({ ...p, km: fix ? haversineKm(fix.lat, fix.lon, p.lat, p.lon) : null }))
     .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
-  const near = ranked.filter((p) => p.km === null || p.km <= radius);
+  // a small boat leaves from a landing site close to home: only those within PORT_REACH_KM are offered
+  const near = ranked.filter((p) => p.km === null || p.km <= Math.min(radius, PORT_REACH_KM));
 
   return {
     packs, here, pack, ref, land, loadError, retry: () => setAttempt((a) => a + 1),
