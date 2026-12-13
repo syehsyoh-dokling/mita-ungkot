@@ -7,6 +7,16 @@ import { coords, fishList, locale } from "./names";
 import type { Lang, Outcome, Position } from "./types";
 
 const PAGE = 10;
+
+type HazardPoint = NonNullable<Outcome["evidence"]["hazard_points"]>[number];
+type T = ReturnType<typeof useI18n>["t"];
+
+export const riskText = (p: HazardPoint, t: T, lang: Lang) =>
+  p.risks.map((r) => `${t(`risk_${r.kind}` as Key)} ${r.value.toLocaleString(locale(lang))} ${r.unit}`).join(" · ");
+
+/** Red warnings for the map: the same risk points as the list. */
+export const riskMarks = (list: HazardPoint[] | undefined, t: T, lang: Lang) =>
+  (list ?? []).map((p) => ({ lat: p.lat, lon: p.lon, title: riskText(p, t, lang) }));
 const km = (v: number, lang: Lang) => `${v.toLocaleString(locale(lang), { maximumFractionDigits: v < 10 ? 1 : 0 })} km`;
 
 function More({ shown, total, onMore }: { shown: number; total: number; onMore: () => void }) {
@@ -67,7 +77,7 @@ export function RiskPoints({ outcome }: { outcome: Outcome }) {
           <li key={`${p.lat},${p.lon}`}>
             <span className="h-no bad">{i + 1}</span>
             <span>
-              <b>{p.risks.map((r) => `${t(`risk_${r.kind}` as Key)} ${r.value.toLocaleString(locale(lang))} ${r.unit}`).join(" · ")}</b>
+              <b>{riskText(p, t, lang)}</b>
               <small>{km(p.distance_km, lang)} · {coords(p, lang)}</small>
             </span>
           </li>

@@ -11,6 +11,9 @@ export interface Pin extends Position {
   title?: string;
 }
 
+/** A place to keep clear of: waves, wind or current dangerous for this boat. */
+export interface Risk extends Position { title: string }
+
 interface Props {
   land: GeoJSON | null;
   center: Position;
@@ -21,6 +24,9 @@ interface Props {
   pins: Pin[];
   /** [lat, lon] points of the sea route, start first */
   route?: [number, number][];
+  /** risk points, drawn as red warnings under the fish pins */
+  risks?: Risk[];
+  riskText?: string;
 }
 
 const W = 820, H = 520, CX = W / 2, CY = 268, R = 226, KM_PER_DEG = 111.2, FONT = 28;
@@ -30,7 +36,7 @@ const overlaps = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] &
 const textWidth = (s: string) => s.length * FONT * 0.56;
 
 /** The pack's coastline around one point, with the search radius and the fishing points found inside it. */
-export function HomeMap({ land, center, centerLabel, centerIsPort, radiusKm, radiusText, pins, route }: Props) {
+export function HomeMap({ land, center, centerLabel, centerIsPort, radiusKm, radiusText, pins, route, risks = [], riskText }: Props) {
   const k = Math.cos((center.lat * Math.PI) / 180);
   const scale = R / radiusKm;
   const x = (lon: number) => CX + (lon - center.lon) * k * KM_PER_DEG * scale;
@@ -72,6 +78,15 @@ export function HomeMap({ land, center, centerLabel, centerIsPort, radiusKm, rad
 
       {route && <polyline className="h-route" points={route.map(([lat, lon]) => `${x(lon).toFixed(1)},${y(lat).toFixed(1)}`).join(" ")} />}
 
+      {risks.map((r) => (
+        <g key={`r${r.lat},${r.lon}`} className="h-risk" transform={`translate(${x(r.lon)} ${y(r.lat)})`}>
+          <title>{r.title}</title>
+          <circle r="30" fill="rgba(214,48,39,.28)" />
+          <path d="M0-17L16 12H-16z" fill="#d63027" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M0-6v8M0 6v1" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+        </g>
+      ))}
+
       {pins.map((p, i) => {
         const at = labels[i];
         return (
@@ -97,6 +112,14 @@ export function HomeMap({ land, center, centerLabel, centerIsPort, radiusKm, rad
         <rect x={-labelWidth / 2} y="16" width={labelWidth} height="44" rx="14" fill="#063a63" stroke="#fff" strokeWidth="2.5" />
         <text y="47" className="h-pin-text">{centerLabel}</text>
       </g>
+
+      {risks.length > 0 && riskText && (
+        <g transform={`translate(18 ${H - 70})`}>
+          <rect width={textWidth(riskText) + 70} height="52" rx="18" fill="#fff" />
+          <path d="M32 12L48 40H16z" fill="#d63027" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
+          <text x="58" y="36" className="h-badge-text">{riskText}</text>
+        </g>
+      )}
 
       <g transform={`translate(${W - badge - 18} 18)`}>
         <rect width={badge} height="52" rx="18" fill="#fff" />

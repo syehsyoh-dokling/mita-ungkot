@@ -3,6 +3,7 @@ import { AddPoint } from "../AddPoint";
 import { Icon } from "../brand";
 import { bearingDeg, compassPoint, NM_KM } from "../geo";
 import { HomeMap } from "../HomeMap";
+import { riskMarks } from "../PointLists";
 import { useI18n } from "../i18n";
 import { code, compass, fishList, locale, num } from "../names";
 import { fishOf, sky } from "../outlook";
@@ -116,7 +117,8 @@ export function SafeRoute({ outlook, day, onDay, origin, originName, originIsPor
     <>
       <p className="h-hint"><b>{dayLabel(day.date, lang, true)}</b> · {t("routeFrom", { p: originName })}{route.method === "around_land" ? ` · ${t("routeAround")}` : ""}</p>
       <div className="h-mapbox">
-        <HomeMap land={land} center={origin} centerLabel={originName} centerIsPort={originIsPort} radiusKm={radiusKm} radiusText={t("radiusBadge", { r: radiusKm })} pins={pins} route={route.waypoints} />
+        <HomeMap land={land} center={origin} centerLabel={originName} centerIsPort={originIsPort} radiusKm={radiusKm} radiusText={t("radiusBadge", { r: radiusKm })} pins={pins} route={route.waypoints}
+          risks={riskMarks(day.risks, t, lang)} riskText={t("riskLegend")} />
       </div>
       <dl className="d-stats">
         {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}

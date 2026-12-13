@@ -131,6 +131,7 @@ def build_outlook(
             "weather": weather, "heavy_rain": bool(weather and (weather["rain_mm"] or 0) >= HEAVY_RAIN_MM),
             "storm": bool(weather and (weather["weather_code"] or 0) >= THUNDER_CODE),
             "spots": spots, "route": _route(evidence) if verdict == "go" else None,
+            "risks": (evidence.get("hazard_points") or [])[:10],  # nearest first, drawn red on the map
         })
     # the calmest of the days that can be taken, with the most places to choose from
     open_days = [d for d in out if d["verdict"] == "go"]

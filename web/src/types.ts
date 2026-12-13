@@ -73,6 +73,7 @@ export interface OutlookRoute {
 export interface OutlookDay {
   date: string; depart: string; verdict: "go" | "no_go" | "unknown"; blockers: string[]; weather: OutlookWeather | null; heavy_rain: boolean; storm?: boolean;
   spots: OutlookSpot[]; route: OutlookRoute | null;
+  risks?: NonNullable<Evidence["hazard_points"]>;
 }
 export interface Outlook {
   pack: string; timezone: string; origin: Position; generated_at: string; best_date: string | null; days: OutlookDay[];

@@ -10,7 +10,7 @@ import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
 import { coords, errorText, fishList, fishName, locale, portName, regionName, vesselName } from "../names";
 import { usePlace } from "../place";
-import { FishPoints, RiskPoints } from "../PointLists";
+import { FishPoints, RiskPoints, riskMarks } from "../PointLists";
 import { contains } from "../region";
 import { useSession } from "../state";
 import { trip, type Choice } from "../trip";
@@ -251,6 +251,7 @@ export function Plan() {
             <div className="h-mapbox">
               {center && (
                 <HomeMap land={land} center={center} radiusKm={shownRadius} radiusText={t("radiusBadge", { r: shownRadius })} pins={pins}
+                  risks={riskMarks(answer?.outcome.evidence.hazard_points, t, lang)} riskText={t("riskLegend")}
                   centerIsPort={choice?.kind !== "custom"} centerLabel={choice?.kind === "custom" ? t("chosenPoint") : chosenPort ? portName(chosenPort, lang) : ""} />
               )}
               {busy && (
