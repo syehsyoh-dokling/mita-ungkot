@@ -27,6 +27,7 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
   a footnote. Between "aging" and the limit it is **degraded**: the answer carries low confidence
   and a mandatory caveat.
 - A manually entered **official warning** (with an explicit validity window) blocks a trip.
+- A **live tropical cyclone** within 400 km blocks a trip (GDACS feed, European Union, CC BY 4.0).
 
 ## What is in the box
 
