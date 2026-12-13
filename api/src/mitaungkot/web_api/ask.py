@@ -99,22 +99,27 @@ def answer(question: str, outlook: dict[str, Any], lang: str, fish_names: dict[s
             "Use only the DATA below. Do not add numbers, places or fish that are not in it. Never promise safety or a catch. Write numbers with digits, exactly as in DATA. "
             "Answer the question directly in the first sentence: name the day, whether it is fit to go, its wave height (max_wave_m) and which fish. "
             "DATA.days lists the coming days in order; the field 'when' marks today and tomorrow. "
+            "If asked who or what you are, say you are Mita Ungkot, a fishing-trip assistant whose numbers come from a scientific engine and marine data, then give the best day in one sentence. "
             "If the question is about something else than these days, the sea or these fish, say plainly that you only know the sea conditions and likely fish for these days.\n\n"
             f"DATA:\n{context}\n\nQUESTION: {question}"
         )
         http = client or httpx.Client(timeout=25.0)
         try:
-            response = http.post(
-                model.endpoint, headers={"Authorization": f"Bearer {model.api_key}", **model.extra_headers},
-                json={"model": model.model, "temperature": 0, "max_tokens": 500, "messages": [{"role": "user", "content": prompt}]},
-            )
-            response.raise_for_status()
-            text = response.json()["choices"][0]["message"]["content"].strip().replace("**", "")
-            if check(text, context + " " + question):
-                return {"answer": text, "source": "model", "model": model.model}
-            logger.info("model answer rejected by the check")
-        except (httpx.HTTPError, KeyError, ValueError, TypeError, AttributeError) as exc:
-            logger.warning("ask: model failed: %s", type(exc).__name__)
+            # the primary model first, then the fallbacks (a hosted model can be down for hours)
+            for name in (model.model, *getattr(model, "fallbacks", ())):
+                try:
+                    response = http.post(
+                        model.endpoint, headers={"Authorization": f"Bearer {model.api_key}", **model.extra_headers},
+                        json={"model": name, "temperature": 0, "max_tokens": 500, "messages": [{"role": "user", "content": prompt}]},
+                    )
+                    response.raise_for_status()
+                    text = (response.json()["choices"][0]["message"]["content"] or "").strip().replace("**", "")
+                except (httpx.HTTPError, KeyError, ValueError, TypeError, AttributeError, IndexError) as exc:
+                    logger.warning("ask: model %s failed: %s", name, type(exc).__name__)
+                    continue
+                if text and check(text, context + " " + question):
+                    return {"answer": text, "source": "model", "model": name}
+                logger.info("ask: answer of %s rejected by the check", name)
         finally:
             if client is None:
                 http.close()
