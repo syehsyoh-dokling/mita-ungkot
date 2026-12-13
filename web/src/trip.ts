@@ -31,6 +31,8 @@ export interface CurrentPlan {
   day: Day;
   date: string;
   time: string;
+  /** the fisher pressed Start for the first place: every figure is for that one goal */
+  going?: boolean;
   /** the last computed route, so it can be read at sea without signal */
   result: { request: AdviceBody; data: TripPlan; at: number } | null;
 }
@@ -91,9 +93,20 @@ export function addPoint(point: PlanPoint, pack: string): Added {
 
 export function removePoint(index: number) {
   const points = getPlan().points.filter((_, i) => i !== index);
-  if (points.length) setPlan({ points, result: null });
+  if (points.length) setPlan({ points, result: null, going: false });
   else setPlan(emptyPlan());
 }
+
+/** Start for one place: it becomes the first goal, so the route, distance, time and fuel are worked out straight to it. */
+export function startAt(index: number) {
+  const plan = getPlan();
+  if (index < 0 || index >= plan.points.length) return;
+  if (index === 0) return setPlan({ going: true });
+  const points = [plan.points[index], ...plan.points.filter((_, i) => i !== index)];
+  setPlan({ points, ordered: true, byHand: true, result: null, going: true });
+}
+
+export const stopGoing = () => setPlan({ going: false });
 
 /** Moving a point by hand keeps the fisher's order from then on. */
 export function movePoint(index: number, by: -1 | 1) {
@@ -101,7 +114,7 @@ export function movePoint(index: number, by: -1 | 1) {
   const to = index + by;
   if (to < 0 || to >= points.length) return;
   [points[index], points[to]] = [points[to], points[index]];
-  setPlan({ points, ordered: true, byHand: true, result: null });
+  setPlan({ points, ordered: true, byHand: true, result: null, going: false });
 }
 
 export const markPoint = (index: number, state: PlanPoint["state"]) => setPlan({ points: getPlan().points.map((p, i) => (i === index ? { ...p, state } : p)) });

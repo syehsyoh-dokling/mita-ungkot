@@ -10,7 +10,7 @@ import { amount, clockAt, Departure, RouteState, SeaAlong } from "../PlanParts";
 import { storedLand, usePlanRoute } from "../planRoute";
 import { FishPoints, fishPlaces } from "../PointLists";
 import { useSession } from "../state";
-import { samePlace, setPlan, trip } from "../trip";
+import { samePlace, setPlan, startAt, stopGoing, trip } from "../trip";
 import { haversineKm } from "../geo";
 import { PORT_REACH_KM } from "../place";
 import { contains } from "../region";
@@ -36,7 +36,9 @@ export function MapPage() {
   const origin = route?.origin ?? current.origin;
   const land = !plan.points.length || spot.pack?.id === plan.pack ? spot.land : storedLand(plan.pack);
   const targets = plan.points;
-  const chosen = Math.min(picked, Math.max(0, targets.length - 1));
+  const going = !!plan.going && targets.length > 0;
+  const chosen = going ? 0 : Math.min(picked, Math.max(0, targets.length - 1)); // once started, everything is about the first place
+  const here = current.me ?? spot.fix ?? null;
   // the plan's date when one was picked, otherwise today
   const day = plan.day === "today" || plan.day === "tomorrow" || plan.date ? dateOf(plan.day, plan.date) : dateOf("today", "");
 
@@ -165,7 +167,7 @@ export function MapPage() {
         <>
           <div className="p-targets" role="list">
             {targets.map((p, i) => (
-              <button key={`${p.lat},${p.lon}`} type="button" role="listitem" className={`p-target ${i === chosen ? "on" : ""}`} aria-pressed={i === chosen} onClick={() => setPicked(i)}>
+              <button key={`${p.lat},${p.lon}`} type="button" role="listitem" className={`p-target ${i === chosen ? "on" : ""}`} aria-pressed={i === chosen} onClick={() => { if (going && i !== 0) stopGoing(); setPicked(i); }}>
                 <span className="p-thumb" aria-hidden="true">
                   {origin && <RouteMap land={land} home={origin} routes={lineTo(i)} points={[{ lat: p.lat, lon: p.lon, label: String(i + 1), next: true }]} />}
                 </span>
@@ -191,6 +193,7 @@ export function MapPage() {
             <div className="p-col">
               <div className="h-card">
                 <h3><Icon name="fish" />{t("targetN", { n: chosen + 1 })}</h3>
+                {going && <p className="d-note ok p-going"><Icon name="navigate" size={16} />{t("goingNote")}</p>}
                 <p className="p-place"><b>{fishList(targets[chosen].species, t) || t("fishingZone")}</b><span>{coords(targets[chosen], lang)}</span></p>
                 {route && legsTo(chosen).length === chosen + 1 && (
                   <dl className="d-stats">
@@ -199,6 +202,15 @@ export function MapPage() {
                     <div><dt>{t("arriveAt")}</dt><dd>{clockAt(legsTo(chosen)[chosen].arrive, lang, route.timezone)}</dd></div>
                     <div><dt>{t("fuelNeed")}</dt><dd>{amount(sum(chosen, (l) => l.fuel_l), lang, 0)} L</dd></div>
                   </dl>
+                )}
+                {going && here && <p className="p-live"><span>{t("straightFromHere")}</span><b>{amount(haversineKm(here.lat, here.lon, targets[0].lat, targets[0].lon), lang)} km</b></p>}
+                {going ? (
+                  <div className="p-start">
+                    <Link to="/compass" className="primary p-button"><Icon name="navigate" size={18} />{t("openCompass")}</Link>
+                    <button type="button" className="secondary p-button" onClick={() => stopGoing()}>{t("changeGoal")}</button>
+                  </div>
+                ) : (
+                  <button type="button" className="primary p-button p-start" onClick={() => { startAt(chosen); setPicked(0); }}><Icon name="navigate" size={18} />{t("startTo", { n: chosen + 1 })}</button>
                 )}
               </div>
               <div className="h-card">
