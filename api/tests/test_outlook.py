@@ -35,6 +35,17 @@ def test_a_no_go_day_says_its_main_cause_with_numbers(client):
         assert (d["why"] is None) == (d["verdict"] != "no_go") or d["why"] is None
 
 
+def test_a_position_on_land_asks_for_a_landing_site_instead_of_advice(client):
+    """Fishers ride to a landing site of their choice; from land there is no advice, only how far the sea is."""
+    inland = {"lat": 5.45, "lon": 95.45}  # Aceh Besar, away from the sea
+    body = client.post(f"{API}/outlook", json={**TRIP, "origin": inland}).json()
+    land = body["on_land"]
+    assert land is not None and land["water_km"] > 0 and land["ports"]
+    assert all(p["km"] <= 50 for p in land["ports"])
+    assert all(d["verdict"] == "unknown" and not d["spots"] for d in body["days"]) and body["best_date"] is None
+    assert client.post(f"{API}/outlook", json=TRIP).json()["on_land"] is None
+
+
 def test_ask_answers_from_the_outlook_without_a_model(client):
     body = client.post(f"{API}/ask", json={"question": "When should I go?", "trip": TRIP}).json()
     assert body["source"] == "rules" and "skipper" in body["answer"]

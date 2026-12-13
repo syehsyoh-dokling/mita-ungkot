@@ -57,6 +57,25 @@ export function Dashboard() {
     go("/search");
   };
   const n = (v: number) => v.toLocaleString(locale(lang), { maximumFractionDigits: v < 10 ? 1 : 0 });
+  const land = outlook?.on_land ?? null;
+  // on land there is no advice: say how far the sea is and let the fisher pick the landing site to ride to
+  const landBox = land && (
+    <div className="d-land" role="status">
+      <p><b>{t("landNoAdvice", { km: land.water_km === null ? "—" : n(land.water_km) })}</b></p>
+      {land.ports.length ? (
+        <>
+          <p className="muted small">{t("landPickTpi")}</p>
+          <div className="d-land-ports">
+            {land.ports.map((p) => (
+              <button key={p.id} type="button" className="secondary" onClick={() => pick({ kind: "port", id: p.id })}>
+                <Icon name="port" size={18} /><span>{p.name}</span><small>{n(p.km)} km</small>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : <p className="muted small">{t("landNoTpi")}</p>}
+    </div>
+  );
 
   // when the region's sea data was last brought up to date on the server, in the phone's own calendar
   const builtAt = pack?.built_at ? new Date(pack.built_at) : null;
@@ -193,8 +212,8 @@ export function Dashboard() {
 
       <div className="d-col d-weekcol">
         {section("sea", "cloud", t("weatherTitle"), outlook && day ? <Weather outlook={outlook} day={day} onDay={setDate} /> : waiting)}
-        {section("advice", "spark", t("adviceTitle"), outlook && day && origin ? <Advice outlook={outlook} day={day} onDay={setDate} origin={origin} /> : waiting)}
-        {section("route", "shield", t("routeTitle"), outlook && day && origin
+        {section("advice", "spark", t("adviceTitle"), landBox || (outlook && day && origin ? <Advice outlook={outlook} day={day} onDay={setDate} origin={origin} /> : waiting))}
+        {section("route", "shield", t("routeTitle"), land ? <p className="muted">{t("landRouteWait")}</p> : outlook && day && origin
           ? <SafeRoute outlook={outlook} day={day} onDay={setDate} origin={origin} originName={originName} originIsPort={!!from} land={spot.land} radiusKm={radius} onPlan={planDay} />
           : waiting)}
       </div>

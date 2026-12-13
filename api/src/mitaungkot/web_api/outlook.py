@@ -13,9 +13,10 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 from .. import baseline
-from ..engine.advisor import build_evidence
+from ..engine.advisor import build_evidence, resolve_vessel
 from ..engine.geo import haversine_km, nearest_valid_index
-from ..engine.pack import Pack
+from ..engine.pack import Pack, PackError
+from ..engine.route import NoRouteError, RouteGrid
 from .schemas import AdviceRequest
 from .why import explain
 
@@ -25,6 +26,37 @@ MAX_SNAP_KM = 80.0
 #: what makes a day worth a warning even before looking at the boat's own limits
 HEAVY_RAIN_MM = 20.0
 THUNDER_CODE = 95  # WMO weather codes 95 and up are thunderstorms
+#: small-boat fishers ride to a landing site nearby; farther ones are not a realistic start
+PORT_REACH_KM = 50.0
+
+
+def on_land(pack: Pack, req: AdviceRequest) -> dict[str, Any] | None:
+    """When the start is not on navigable water: how far the sea is and the landing sites to pick from.
+
+    Nobody puts to sea from a house or a road, and which landing site a fisher rides to is the fisher's choice, so
+    the week is not worked out from such a start: the app asks for a landing site instead. None when the start is fine.
+    """
+    try:
+        vessel = resolve_vessel(pack, req.engine_request())
+    except (KeyError, TypeError, PackError):
+        return None
+    grid = RouteGrid.from_pack(pack, draft_m=float(vessel.get("draft_m", 1.5)))
+    lat, lon = req.origin.lat, req.origin.lon
+    try:
+        grid.snap(lat, lon, 10.0)
+        return None
+    except NoRouteError:
+        pass
+    try:
+        water_km = round(grid.snap(lat, lon, 150.0)[1], 1)
+    except NoRouteError:
+        water_km = None
+    near = sorted(
+        ({"id": s["id"], "name": s["name"], "lat": s["lat"], "lon": s["lon"], "km": round(float(haversine_km(lat, lon, s["lat"], s["lon"])), 1)}
+         for s in pack.region.get("ports", [])),
+        key=lambda s: s["km"],
+    )
+    return {"water_km": water_km, "ports": [s for s in near if s["km"] <= PORT_REACH_KM][:5]}
 
 
 def local_zone(pack: Pack, lon: float) -> tzinfo:
@@ -103,6 +135,8 @@ def _route(evidence: dict[str, Any]) -> dict[str, Any] | None:
 def build_outlook(
     pack: Pack, req: AdviceRequest, now: datetime, *, official_warning: bool = False, storm: dict[str, Any] | None = None, days: int = DAYS
 ) -> dict[str, Any]:
+    # a start on land gets no advice until a landing site is picked; the weather is still shown
+    land = on_land(pack, req)
     zone = local_zone(pack, req.origin.lon)
     today = now.astimezone(zone).date()
     normal = baseline.provider(pack.id)
@@ -114,6 +148,14 @@ def build_outlook(
         if depart <= now:
             depart = (now + timedelta(hours=1)).astimezone(zone).replace(minute=0, second=0, microsecond=0)
         weather = _day_weather(pack, req.origin.lat, req.origin.lon, day, zone)
+        if land is not None:
+            out.append({
+                "date": day.isoformat(), "depart": depart.isoformat(), "verdict": "unknown", "blockers": ["start_on_land"],
+                "weather": weather, "heavy_rain": bool(weather and (weather["rain_mm"] or 0) >= HEAVY_RAIN_MM),
+                "storm": bool(weather and (weather["weather_code"] or 0) >= THUNDER_CODE),
+                "spots": [], "route": None, "risks": [], "why": None,
+            })
+            continue
         request = {**req.engine_request(), "depart_time": depart.astimezone(UTC).isoformat(), "stops": 1}
         evidence = build_evidence(pack, request, now, lang=req.lang, official_warning=official_warning and offset == 0, climate=normal, storm=storm if offset <= 1 else None)
         species_names.update(evidence.get("species_names") or {})
@@ -142,5 +184,5 @@ def build_outlook(
     return {
         "pack": pack.id, "timezone": str(pack.region.get("timezone", "UTC")), "origin": req.origin.model_dump(),
         "generated_at": now.astimezone(UTC).isoformat(), "days": out, "best_date": best["date"] if best else None,
-        "species_names": species_names,
+        "species_names": species_names, "on_land": land,
     }

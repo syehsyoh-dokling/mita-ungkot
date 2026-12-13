@@ -88,6 +88,8 @@ export interface OutlookDay {
 export interface Outlook {
   pack: string; timezone: string; origin: Position; generated_at: string; best_date: string | null; days: OutlookDay[];
   species_names: Record<string, string>; warnings: { issuer: string; text: string }[];
+  /** set when the start is on land: no advice until a landing site is picked */
+  on_land?: { water_km: number | null; ports: { id: string; name: string; lat: number; lon: number; km: number }[] } | null;
 }
 export interface AskAnswer { answer: string; source: "model" | "rules"; model: string | null }
 export interface TripLeg {
