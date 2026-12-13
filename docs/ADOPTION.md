@@ -28,7 +28,7 @@ Who can use Mita Ungkot after the hackathon, what they need, and what is not yet
 
 ## What is not proven
 
-- No field trial yet; no in-situ wave record near Aceh, so the wave margin stays at 0.8 of the vessel limit.
+- No field trial yet; no in-situ wave record near Aceh; margins (waves 0.7, wind 0.95 of the vessel limit) were set on reanalysis, see VALIDATION.md.
 - Habitat envelopes for some species are starter values.
 - The long-history baseline is context plus one rule (a forecast above the 90th percentile of past years for that place and week, and already near the vessel limit, blocks the trip). It was not tuned against outcomes.
 - The hosted instance is a free-tier box that sleeps when idle and wakes in seconds.

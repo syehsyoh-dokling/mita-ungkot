@@ -6,7 +6,8 @@ import copy
 import json
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timedelta
+from pathlib import Path
 
 import httpx
 import pytest
@@ -19,7 +20,9 @@ from mitaungkot.integrations.sandcovery import ExecResult, SandboxError, Sandcov
 from mitaungkot.integrations.wellknown import Wellknown, manifest
 from mitaungkot.orchestrator import orchestrate
 
-NOW = datetime(2026, 12, 12, 2, 0, tzinfo=UTC)
+# the bundled pack is refreshed from time to time; ask about the start of its own forecast
+_FORECAST = json.loads((Path(__file__).resolve().parents[2] / "data/packs/id-aceh/manifest.json").read_text(encoding="utf-8"))
+NOW = datetime.fromisoformat(_FORECAST["layers"]["marine_forecast"]["time_start"].replace("Z", "+00:00")) + timedelta(hours=2)
 REQUEST = {"origin": {"lat": 5.58, "lon": 95.28}, "vessel": "perahu_5gt", "fishing_hours": 4}
 
 

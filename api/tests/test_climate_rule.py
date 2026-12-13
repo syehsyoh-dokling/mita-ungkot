@@ -48,7 +48,7 @@ def test_exceptional_forecast_blocks_even_below_the_vessel_limit(pack, monkeypat
     base = build_evidence(pack, REQ, AS_OF, lang="en")
     wave = _best(base)["safety"]["max_wave_m"]
     limit = _best(base)["safety"]["limit_wave_m"]
-    assert wave < 0.8 * limit  # the existing rule lets it through
+    assert wave < 0.7 * limit  # the existing rule lets it through
     monkeypatch.setitem(advisor.SEASON_TAIL_SHARE, "wave_height", ("max_wave_m", "limit_wave_m", wave / limit - 0.01))
     ev = build_evidence(pack, REQ, AS_OF, lang="en", climate=stub(p90_wave=wave / 2))
     blocked = next(c for c in ev["candidates"] if c["id"] == base["recommended_id"])

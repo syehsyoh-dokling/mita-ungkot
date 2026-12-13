@@ -92,8 +92,8 @@ TEXT: dict[str, dict[Lang, str]] = {
         "en": "The depth map is coarse; keep using your own observation and the boat's navigation tools.",
     },
     "caveat_wave": {
-        "id": "Prakiraan gelombang model cenderung lebih rendah dari kenyataan (uji pelampung), jadi batas kapal dipakai 80%; lihat langsung kondisi laut sebelum berangkat.",
-        "en": "Model wave forecasts tend to run lower than reality (buoy test), so 80% of the vessel limit is used; check the sea yourself before leaving.",
+        "id": "Agar 96% hari berbahaya tertangkap (uji 2025-2026), gelombang dibatasi 70% dan angin 95% dari batas kapal; lihat langsung kondisi laut sebelum berangkat.",
+        "en": "To warn on 96% of dangerous days (tested on 2025-2026), waves are held to 70% and wind to 95% of the vessel limit; check the sea yourself before leaving.",
     },
     "caveat_region": {
         "id": "Jangkauan kapal melewati batas wilayah data yang diunduh; zona yang lebih baik mungkin ada di luar wilayah ini.",

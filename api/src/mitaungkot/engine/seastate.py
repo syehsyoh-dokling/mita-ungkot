@@ -12,11 +12,13 @@ from numpy.typing import NDArray
 from .geo import nearest_valid_index
 from .pack import Pack
 
-#: Model wave height must stay below this share of the vessel's limit. Validation against 6 NDBC
-#: buoys (2,725 h) showed the forecast model running ~0.2 m low and missing 35% of hours above
-#: 1.25 m; at 0.8 it caught 99% of those hours. The buoys are Pacific, not Aceh, and no in-situ
-#: Aceh record exists, so 0.8 is a conservative starting value, not a validated one.
-WAVE_MARGIN = 0.8
+#: Forecast waves and wind must stay below these shares of the vessel's limits. Chosen on 2024 and judged once
+#: on 2025-2026 (18 ports, 12,700 trip days, day-ahead wind and short-lead wave forecasts against ERA5
+#: reanalysis): 96.4% of days above a 5 GT boat's limits were warned, and 98.3% of the days left open stayed
+#: inside them. The earlier 0.8 / 1.0 caught 92.1%. Reanalysis is a model, not a buoy record.
+WAVE_MARGIN = 0.7
+WIND_MARGIN = 0.95
+
 MAX_SNAP_KM = 80.0
 
 Point = tuple[float, float]
@@ -81,7 +83,7 @@ def assess(
     reasons = []
     if wave > limit:
         reasons.append("wave_above_limit")
-    if wind > float(vessel["max_wind_ms"]):
+    if wind > float(vessel["max_wind_ms"]) * WIND_MARGIN:
         reasons.append("wind_above_limit")
     return {
         "status": "unsafe" if reasons else "ok",
