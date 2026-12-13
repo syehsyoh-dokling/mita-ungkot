@@ -249,11 +249,11 @@ table { display: block; overflow-x: auto; max-width: 100%; }
 .wide .g-register ~ .g-try { margin-top: max(8px, calc(var(--u) * 16)); }
 .wide .g-register ~ .g-try, .wide .g-register .g-main { height: max(38px, calc(var(--u) * 56)); }
 .g-card .g-register .g-row { justify-content: flex-start; flex-wrap: wrap; }
-.wide .g-slogan { position: absolute; right: calc(var(--m) + var(--u) * 106); bottom: calc(var(--u) * 52); margin: 0; display: flex; align-items: center; gap: calc(var(--u) * 26); font-style: italic; font-size: max(13px, calc(var(--u) * 26)); white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 20, 45, .5); }
+.wide .g-slogan { position: absolute; right: calc(var(--m) + var(--u) * 106); bottom: max(52px, calc(var(--u) * 66)); margin: 0; display: flex; align-items: center; gap: calc(var(--u) * 26); font-style: italic; font-size: max(13px, calc(var(--u) * 26)); white-space: nowrap; text-shadow: 0 1px 6px rgba(0, 20, 45, .5); }
 .wide .g-slogan::before, .wide .g-slogan::after { content: ""; width: calc(var(--u) * 72); height: 1.5px; background: linear-gradient(90deg, rgba(190, 235, 255, .2), rgba(190, 235, 255, .9)); }
 .wide .g-slogan::after { transform: scaleX(-1); }
 .wide .g-get { position: absolute; right: calc(var(--m) + var(--u) * 106); bottom: max(4px, calc(var(--u) * 14)); display: flex; align-items: center; gap: calc(var(--u) * 18); color: #dff6ff; white-space: nowrap; }
-.wide .g-get button { min-height: 0; font-size: max(12px, calc(var(--u) * 17)); }
+.wide .g-get button { min-height: 0; padding: 6px 14px; font-size: max(12px, calc(var(--u) * 17)); }
 .wide .g-get small { font-size: max(10.5px, calc(var(--u) * 14.5)); }
 
 /* --- phones: landing card first, then the sign-in card --- */
