@@ -57,6 +57,8 @@ Climate = Callable[..., dict[str, Any] | None]
 #: 20+ years) and already a large share of the vessel's limit is treated as unsafe, even though it is below the limit.
 #: The forecast model runs low on waves (see seastate.WAVE_MARGIN), and a forecast this far into the tail is the case
 #: where that error matters most. The shares are conservative starting values, not validated against Aceh records.
+#: a tropical cyclone this close stops a trip; farther away (up to the feed's search radius) it is only a warning
+STORM_THREAT_KM = 200.0
 SEASON_TAIL_SHARE = {"wave_height": ("max_wave_m", "limit_wave_m", 0.6), "wind": ("max_wind_ms", "limit_wind_ms", 0.75)}
 
 Evidence = dict[str, Any]
@@ -161,9 +163,8 @@ def _evaluate_candidate(
     if official_warning:
         reasons.append("official_warning")
     context = _season_context(climate, sea, zone, depart.date())
-    if any(c.get("rule_triggered") for c in context.values()):
-        reasons.append("rough_for_season")
-    return {"route": route, "fuel": trip, "safety": sea, "blockers": reasons, "climate": context}
+    warns = ["rough_for_season"] if any(c.get("rule_triggered") for c in context.values()) else []
+    return {"route": route, "fuel": trip, "safety": sea, "blockers": reasons, "warnings": warns, "climate": context}
 
 
 def _season_context(climate: Climate | None, sea: dict[str, Any], zone: dict[str, Any], day: date) -> dict[str, Any]:
@@ -348,7 +349,8 @@ def build_evidence(
             blockers.append(_blocker("no_gear_match", lang))
         evidence["species_names"] = {p["id"]: (p["name_id"] if lang == "id" else p["name_en"]) for p in profiles}
 
-    stormy = bool(storm and storm.get("status") == "storm")
+    # only a cyclone close enough to threaten the trip stops it; a far one is a warning
+    stormy = bool(storm and storm.get("status") == "storm" and float(storm.get("distance_km", 0)) <= STORM_THREAT_KM)
     if storm and storm.get("status") != "off":
         evidence["storm"] = storm
     if stormy:

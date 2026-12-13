@@ -44,16 +44,17 @@ def test_normal_season_keeps_the_trip_and_records_the_comparison(pack):
     assert answer is not None and answer.decision == "go" and failures == []
 
 
-def test_exceptional_forecast_blocks_even_below_the_vessel_limit(pack, monkeypatch):
+def test_exceptional_forecast_below_the_vessel_limit_is_a_warning_not_a_no_go(pack, monkeypatch):
+    """Go or not rests on the sea on the route against the boat's limits; a season-rough sea below them only warns."""
     base = build_evidence(pack, REQ, AS_OF, lang="en")
     wave = _best(base)["safety"]["max_wave_m"]
     limit = _best(base)["safety"]["limit_wave_m"]
-    assert wave < 0.7 * limit  # the existing rule lets it through
+    assert wave < 0.7 * limit
     monkeypatch.setitem(advisor.SEASON_TAIL_SHARE, "wave_height", ("max_wave_m", "limit_wave_m", wave / limit - 0.01))
     ev = build_evidence(pack, REQ, AS_OF, lang="en", climate=stub(p90_wave=wave / 2))
-    blocked = next(c for c in ev["candidates"] if c["id"] == base["recommended_id"])
-    assert "rough_for_season" in blocked["blockers"] and blocked["feasible"] is False
-    assert ev["recommended_id"] != base["recommended_id"]  # the engine moves to a calmer zone, or to none
+    flagged = next(c for c in ev["candidates"] if c["id"] == base["recommended_id"])
+    assert "rough_for_season" in flagged["warnings"] and "rough_for_season" not in flagged["blockers"]
+    assert flagged["feasible"] is True
     answer, failures = verify(template_model(REQ, ev, []), ev)
     assert answer is not None and failures == []
 

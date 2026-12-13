@@ -1,7 +1,9 @@
 /* Why a day is not a fishing day: the main cause in one line, then the numbers behind it. */
 import { useI18n } from "../i18n";
+import { Icon } from "../brand";
+import { compassPoint } from "../geo";
 import { code, num } from "../names";
-import type { DayWhy } from "../types";
+import type { DayWarning, DayWhy } from "../types";
 
 function useWhy() {
   const { t, lang } = useI18n();
@@ -61,4 +63,22 @@ export function WhyLine({ why }: { why: DayWhy }) {
 export function WhyDetails({ why }: { why: DayWhy }) {
   const { details } = useWhy();
   return <ul className="d-why">{details(why).map((s) => <li key={s}>{s}</li>)}</ul>;
+}
+
+/** What to watch on a go day: none of it stops the trip. */
+export function Warnings({ list }: { list?: DayWarning[] }) {
+  const { t, lang } = useI18n();
+  if (!list?.length) return null;
+  const n = (v: number | null | undefined, d = 1) => num(v ?? 0, lang, d);
+  const text = (w: DayWarning) => {
+    if (w.kind === "rough_for_season") return t("warnSeason");
+    if (w.kind === "storm_far") return t("warnStormFar", { name: w.name ?? "", km: n(w.km, 0) });
+    const what = w.risk.map((r) => t(r.kind === "high_waves" ? "riskWaves" : r.kind === "strong_wind" ? "riskWind" : "riskCurrent", { v: n(r.value) })).join(", ");
+    return t("warnNearRoute", { km: n(w.km, 0), dir: code(t, "dirl", compassPoint(w.bearing)), what });
+  };
+  return (
+    <ul className="d-warn">
+      {list.map((w, i) => <li key={i}><Icon name="warn" size={16} /><span>{text(w)}</span></li>)}
+    </ul>
+  );
 }

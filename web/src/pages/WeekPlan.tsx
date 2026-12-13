@@ -29,7 +29,7 @@ export function WeekPlan() {
   useEffect(() => { if (user) api.missions().then(setMissions).catch(() => undefined); }, [user]);
   // the same week the home screen shows, so it is fetched once
   const week = useOutlook(body ? {
-    origin: body.origin, vessel: body.vessel, boat: body.boat, fuel_l: body.fuel_l, species: trip.species.length ? trip.species : undefined,
+    origin: body.origin, vessel: body.vessel, boat: body.boat, species: trip.species.length ? trip.species : undefined,
     fishing_hours: body.fishing_hours, radius_km: trip.radius, pack: body.pack, lang,
   } : null);
 

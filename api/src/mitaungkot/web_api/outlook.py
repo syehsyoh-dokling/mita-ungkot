@@ -120,6 +120,42 @@ def _spots(evidence: dict[str, Any], lat: float, lon: float) -> list[dict[str, A
     return places
 
 
+#: a risk this close to the route is worth a warning; on the route itself the sea check already decided
+WARN_NEAR_ROUTE_KM = 60.0
+
+
+def _bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    y = np.sin(np.radians(lon2 - lon1)) * np.cos(np.radians(lat2))
+    x = np.cos(np.radians(lat1)) * np.sin(np.radians(lat2)) - np.sin(np.radians(lat1)) * np.cos(np.radians(lat2)) * np.cos(np.radians(lon2 - lon1))
+    return float((np.degrees(np.arctan2(y, x)) + 360) % 360)
+
+
+def _warnings(evidence: dict[str, Any], storm: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """What to watch out for on a day that is still a go: nothing here stops the trip."""
+    out: list[dict[str, Any]] = []
+    best = next((c for c in evidence["candidates"] if c["id"] == evidence.get("recommended_id")), None)
+    if best and "rough_for_season" in (best.get("warnings") or []):
+        out.append({"kind": "rough_for_season"})
+    if storm and storm.get("status") == "storm" and not any(b["code"] == "tropical_storm" for b in evidence["blockers"]):
+        out.append({"kind": "storm_far", "name": storm.get("name"), "km": storm.get("distance_km")})
+    route = best.get("route") if best else None
+    if route:
+        # sample the route every few km so a risk is measured against the line, not only its corners
+        line: list[tuple[float, float]] = []
+        pts = route["waypoints"]
+        for (a, b), (c, e) in zip(pts, pts[1:]):
+            steps = max(1, int(float(haversine_km(a, b, c, e)) / 3))
+            line += [(a + (c - a) * k / steps, b + (e - b) * k / steps) for k in range(steps + 1)]
+        near = []
+        for risk in evidence.get("hazard_points") or []:
+            km, at = min((float(haversine_km(risk["lat"], risk["lon"], la, lo)), (la, lo)) for la, lo in line)
+            if km <= WARN_NEAR_ROUTE_KM:
+                kinds = risk.get("risks") or []
+                near.append({"kind": "near_route", "km": round(km, 1), "bearing": round(_bearing(at[0], at[1], risk["lat"], risk["lon"])), "risk": kinds[:2]})
+        out += sorted(near, key=lambda w: w["km"])[:2]
+    return out
+
+
 def _route(evidence: dict[str, Any]) -> dict[str, Any] | None:
     best = next((c for c in evidence["candidates"] if c["id"] == evidence.get("recommended_id")), None)
     if not best or not best.get("route"):
@@ -135,6 +171,8 @@ def _route(evidence: dict[str, Any]) -> dict[str, Any] | None:
 def build_outlook(
     pack: Pack, req: AdviceRequest, now: datetime, *, official_warning: bool = False, storm: dict[str, Any] | None = None, days: int = DAYS
 ) -> dict[str, Any]:
+    # whether to go never depends on the fuel aboard (that is a checklist item before leaving): a full tank is assumed
+    req = req.model_copy(update={"fuel_l": None})
     # a start on land gets no advice until a landing site is picked; the weather is still shown
     land = on_land(pack, req)
     zone = local_zone(pack, req.origin.lon)
@@ -153,7 +191,7 @@ def build_outlook(
                 "date": day.isoformat(), "depart": depart.isoformat(), "verdict": "unknown", "blockers": ["start_on_land"],
                 "weather": weather, "heavy_rain": bool(weather and (weather["rain_mm"] or 0) >= HEAVY_RAIN_MM),
                 "storm": bool(weather and (weather["weather_code"] or 0) >= THUNDER_CODE),
-                "spots": [], "route": None, "risks": [], "why": None,
+                "spots": [], "route": None, "risks": [], "why": None, "warnings": [],
             })
             continue
         request = {**req.engine_request(), "depart_time": depart.astimezone(UTC).isoformat(), "stops": 1}
@@ -177,6 +215,8 @@ def build_outlook(
             "risks": (evidence.get("hazard_points") or [])[:10],  # nearest first, drawn red on the map
             # the main cause behind a no-go day, with its numbers
             "why": explain(pack, request, evidence, codes) if verdict == "no_go" else None,
+            # what to watch on a go day, never a reason to stay ashore
+            "warnings": _warnings(evidence, storm if offset <= 1 else None) if verdict == "go" else [],
         })
     # the calmest of the days that can be taken, with the most places to choose from
     open_days = [d for d in out if d["verdict"] == "go"]

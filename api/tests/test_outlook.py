@@ -16,23 +16,23 @@ def test_outlook_covers_a_week_and_only_offers_places_on_days_to_go(client):
     for day in body["days"]:
         assert day["verdict"] in {"go", "no_go", "unknown"}
         assert (day["route"] is not None) == (day["verdict"] == "go")
+        # warnings only ever ride on a go day, and each says what and where
+        assert isinstance(day["warnings"], list) and (day["verdict"] == "go" or not day["warnings"])
+        for w in day["warnings"]:
+            assert w["kind"] in {"rough_for_season", "storm_far", "near_route"}
+            if w["kind"] == "near_route":
+                assert 0 <= w["km"] <= 60 and 0 <= w["bearing"] < 360
     go = [d["date"] for d in body["days"] if d["verdict"] == "go"]
     assert body["best_date"] in go if go else body["best_date"] is None
 
 
-def test_a_no_go_day_says_its_main_cause_with_numbers(client):
-    """Only the fuel aboard is short: the day names the reach, the nearest fish place and what would reach it."""
-    body = client.post(f"{API}/outlook", json={**TRIP, "fuel_l": 3}).json()
-    day = body["days"][0]
-    assert day["verdict"] in {"no_go", "unknown"}
-    if day["verdict"] == "no_go":
-        why = day["why"]
-        assert why["kind"] in {"out_of_reach", "no_fish"} and why["boat"]["range_km"] >= 0
-        if why["kind"] == "out_of_reach":
-            assert why["fish_km"] > why["boat"]["range_km"]
-            assert why["boat"]["full_range_km"] > why["boat"]["range_km"]
-    for d in body["days"]:
-        assert (d["why"] is None) == (d["verdict"] != "no_go") or d["why"] is None
+def test_the_fuel_aboard_never_decides_whether_to_go(client):
+    """Fuel is a checklist item before leaving; the week assumes a full tank."""
+    full = client.post(f"{API}/outlook", json=TRIP).json()
+    empty = client.post(f"{API}/outlook", json={**TRIP, "fuel_l": 1}).json()
+    assert [d["verdict"] for d in empty["days"]] == [d["verdict"] for d in full["days"]]
+    for d in empty["days"]:
+        assert d["verdict"] != "no_go" or d["why"] is not None
 
 
 def test_a_position_on_land_asks_for_a_landing_site_instead_of_advice(client):

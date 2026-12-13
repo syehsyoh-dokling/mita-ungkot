@@ -27,7 +27,7 @@ export function CurrentPlanSection() {
   const [refused, setRefused] = useState<Added | "outside" | null>(null);
   // the same question the home screen asks, so its answer is reused
   const week = useOutlook(source === "advice" && body ? {
-    origin: body.origin, vessel: body.vessel, boat: body.boat, fuel_l: body.fuel_l, species: trip.species.length ? trip.species : undefined,
+    origin: body.origin, vessel: body.vessel, boat: body.boat, species: trip.species.length ? trip.species : undefined,
     fishing_hours: body.fishing_hours, radius_km: trip.radius, pack: body.pack, lang,
   } : null);
   const found = places(last?.outcome.evidence.candidates.filter((c) => c.feasible) ?? []);

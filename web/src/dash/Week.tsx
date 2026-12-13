@@ -9,7 +9,7 @@ import { code, compass, fishList, locale, num } from "../names";
 import { fishOf, sky } from "../outlook";
 import type { GeoJSON, Outlook, OutlookDay, Position } from "../types";
 import { dayLabel, VERDICT } from "./format";
-import { WhyDetails, WhyLine } from "./Why";
+import { Warnings, WhyDetails, WhyLine } from "./Why";
 
 interface Picked { outlook: Outlook; day: OutlookDay; onDay: (date: string) => void }
 
@@ -69,6 +69,7 @@ export function Advice({ outlook, day, onDay, origin }: Picked & { origin: Posit
               </button>
               {open && (
                 <div className="d-spots">
+                  {d.verdict === "go" && <Warnings list={d.warnings} />}
                   {d.verdict !== "go" && (d.why ? <WhyDetails why={d.why} /> : d.blockers.slice(1).map((b) => <p key={b}>{code(t, "why", b)}</p>))}
                   {d.spots.map((s, i) => (
                     <p key={`${s.lat},${s.lon}`}>

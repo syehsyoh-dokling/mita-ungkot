@@ -10,7 +10,11 @@ import { Advice, SafeRoute, Weather } from "../dash/Week";
 import { dateOf } from "../departure";
 import { api, hasToken } from "../api";
 import { useI18n } from "../i18n";
-import { errorText, locale, missionName, portName, regionName } from "../names";
+import { code, errorText, fishList, locale, missionName, portName, regionName } from "../names";
+import { Warnings, WhyLine } from "../dash/Why";
+
+/** within this distance of a landing site the phone counts as being at it */
+const AT_TPI_KM = 0.5;
 import { loadPackage, packageExpired } from "../offline";
 import { alertsOf, useOutlook } from "../outlook";
 import { departurePoint, usePlace } from "../place";
@@ -39,7 +43,7 @@ export function Dashboard() {
   const originName = from ? portName(from, lang) : t(choice?.kind === "custom" && !(me && choice.lat === me.lat && choice.lon === me.lon) ? "chosenPoint" : "myPosition");
   const covered = !!origin && !!pack && contains(pack, origin);
   const body: AdviceBody | null = covered && spot.settled && ref ? {
-    origin, vessel: boat.vessel, boat: boat.specs, fuel_l: boat.fuel, species: species.length ? species : undefined,
+    origin, vessel: boat.vessel, boat: boat.specs, species: species.length ? species : undefined,
     fishing_hours: hours, radius_km: radius, pack: pack.id, lang,
   } : null;
   const week = useOutlook(body);
@@ -58,6 +62,46 @@ export function Dashboard() {
   };
   const n = (v: number) => v.toLocaleString(locale(lang), { maximumFractionDigits: v < 10 ? 1 : 0 });
   const land = outlook?.on_land ?? null;
+  // where the phone is against the nearest landing site, for the note above the week's advice
+  const nearTpi = ranked.find((p) => p.id !== "launch");
+  const atTpi = !!from || (!!nearTpi && nearTpi.km !== null && nearTpi.km <= AT_TPI_KM);
+  const dayNote = (() => {
+    if (!day || land || day.verdict === "unknown") return null;
+    const meters = nearTpi?.km != null ? Math.round(nearTpi.km * 1000) : null;
+    const distance = meters === null ? "" : meters < 1000 ? `${meters} m` : `${n(nearTpi!.km!)} km`;
+    if (!atTpi && nearTpi) {
+      const place = portName(nearTpi, lang);
+      if (day.verdict === "no_go") {
+        const cause = day.why ? <WhyLine why={day.why} /> : day.blockers[0] ? code(t, "why", day.blockers[0]) : t("whyRough");
+        return <div className="d-note bad"><Icon name="warn" size={20} /><p>{t("noteFarNoGo", { d: distance, p: place })} <span>{cause}</span></p></div>;
+      }
+      return (
+        <div className="d-note ok"><Icon name="pin" size={20} />
+          <p>{t("noteFarGo", { d: distance, p: place })}{" "}
+            <button type="button" className="h-link" onClick={() => spot.startGps(true)}>{t("refreshLocation")}</button></p>
+        </div>
+      );
+    }
+    if (day.verdict !== "go") return null;
+    const best = day.spots[0];
+    const w = day.weather;
+    const reasons = [
+      best ? t("goFish", { f: fishList(best.species, t, outlook?.species_names), km: n(best.distance_km) }) : null,
+      w && w.max_wave_m !== null ? t("goSea", { w: n(w.max_wave_m), v: n(w.max_wind_ms ?? 0) }) : null,
+      best ? t("goTrip", { h: n(best.hours_total), l: n(best.fuel_required_l) }) : null,
+      day.spots.length > 1 ? t("goMore", { n: day.spots.length }) : null,
+    ].filter(Boolean);
+    return (
+      <div className="d-note ok"><Icon name="fish" size={20} />
+        <div>
+          <p><b>{t(day.storm ? "goNowStorm" : "goNow")}</b></p>
+          <ul>{reasons.map((r) => <li key={r as string}>{r}</li>)}</ul>
+          <Warnings list={day.warnings} />
+          <Link to="/data" className="h-more">{t("seeAllOnMap")}<Icon name="chevron" size={16} /></Link>
+        </div>
+      </div>
+    );
+  })();
   // on land there is no advice: say how far the sea is and let the fisher pick the landing site to ride to
   const landBox = land && (
     <div className="d-land" role="status">
@@ -212,7 +256,7 @@ export function Dashboard() {
 
       <div className="d-col d-weekcol">
         {section("sea", "cloud", t("weatherTitle"), outlook && day ? <Weather outlook={outlook} day={day} onDay={setDate} /> : waiting)}
-        {section("advice", "spark", t("adviceTitle"), landBox || (outlook && day && origin ? <Advice outlook={outlook} day={day} onDay={setDate} origin={origin} /> : waiting))}
+        {section("advice", "spark", t("adviceTitle"), landBox || (outlook && day && origin ? <>{dayNote}<Advice outlook={outlook} day={day} onDay={setDate} origin={origin} /></> : waiting))}
         {section("route", "shield", t("routeTitle"), land ? <p className="muted">{t("landRouteWait")}</p> : outlook && day && origin
           ? <SafeRoute outlook={outlook} day={day} onDay={setDate} origin={origin} originName={originName} originIsPort={!!from} land={spot.land} radiusKm={radius} onPlan={planDay} />
           : waiting)}

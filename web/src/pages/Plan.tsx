@@ -108,7 +108,7 @@ export function Plan() {
   const bodyFor = (c: Choice | null): AdviceBody | null => {
     const origin = originOf(c);
     return origin && {
-      origin, vessel, boat: specs, fuel_l: fuel, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
+      origin, vessel, boat: specs, species: species.length ? species : undefined, fishing_hours: hours, radius_km: radius, stops, lang,
       ...departureFields(departDate, time), pack: pack?.id,
     };
   };
