@@ -665,3 +665,11 @@ button.d-verdict { min-height: 32px; cursor: pointer; }
 .p-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .p-offline { margin-bottom: 14px; }
 .p-offline p { margin: 4px 0 0; }
+
+.r-tap { cursor: pointer; }
+.r-tap:focus { outline: none; }
+.r-tap:focus-visible circle { stroke: #ffd54a; stroke-width: 5; }
+.h-no-tap { border: 0; cursor: pointer; font: inherit; }
+.h-list li.on { outline: 2px solid #0d8a87; border-radius: 12px; }
+.p-askport, .p-leg-box { margin-top: 10px; }
+.p-leg-box div { display: grid; gap: 2px; }

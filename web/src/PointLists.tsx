@@ -34,7 +34,7 @@ export function fishPlaces(ev: Outcome["evidence"], origin: Position) {
 }
 
 /** Every predicted fish place within the radius, nearest first: which fish, how well the water matches, and whether it can be taken today. */
-export function FishPoints({ outcome, origin, pack, early = false }: { outcome: Outcome; origin: Position; pack: string; early?: boolean }) {
+export function FishPoints({ outcome, origin, pack, early = false, onPick, picked }: { outcome: Outcome; origin: Position; pack: string; early?: boolean; onPick?: (index: number) => void; picked?: number | null }) {
   const { t, lang } = useI18n();
   const [shown, setShown] = useState(PAGE);
   const ev = outcome.evidence;
@@ -48,8 +48,8 @@ export function FishPoints({ outcome, origin, pack, early = false }: { outcome: 
       {!list.length && <p className="h-box h-empty"><Icon name="info" /><span>{t("noFishPoints")}</span></p>}
       <ol>
         {list.slice(0, shown).map((c, i) => (
-          <li key={c.id} className={open && c.feasible ? "" : "dim"}>
-            <span className="h-no">{i + 1}</span>
+          <li key={c.id} className={`${open && c.feasible ? "" : "dim"} ${picked === i ? "on" : ""}`}>
+            {onPick ? <button type="button" className="h-no h-no-tap" aria-pressed={picked === i} aria-label={t("routeToPoint", { n: i + 1 })} onClick={() => onPick(i)}>{i + 1}</button> : <span className="h-no">{i + 1}</span>}
             <span>
               <b>{fishList(c.species, t, ev.species_names)}</b>
               <small>{km(c.km, lang)} · {t("habitat")} {Math.round(c.habitat_score * 100)}%{c.season_rate !== undefined ? ` · ${t("seasonShort")} ${Math.round(c.season_rate * 100)}%` : ""} · {coords(c, lang)}</small>

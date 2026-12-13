@@ -14,11 +14,13 @@ interface Props {
   points: (Position & { label: string; next?: boolean; done?: boolean })[];
   vessel?: Position | null;
   hazards?: TripHazards | null;
+  /** tapping a numbered point */
+  onPoint?: (index: number) => void;
 }
 
 const W = 820, H = 620, KM_PER_DEG = 111.2;
 
-export function RouteMap({ land, routes, home, homeLabel, points, vessel, hazards }: Props) {
+export function RouteMap({ land, routes, home, homeLabel, points, vessel, hazards, onPoint }: Props) {
   const { t } = useI18n();
   const all: [number, number][] = [
     ...routes.flat(),
@@ -37,12 +39,12 @@ export function RouteMap({ land, routes, home, homeLabel, points, vessel, hazard
   const line = (pts: [number, number][]) => pts.map(([la, lo]) => `${x(lo).toFixed(1)},${y(la).toFixed(1)}`).join(" ");
   const kmPx = scale / KM_PER_DEG;
   const bar = [1, 2, 5, 10, 20, 50, 100, 200].find((n) => n * kmPx >= 90) ?? 500;
-  return <Drawing {...{ land, routes, home, homeLabel, points, vessel, hazards, x, y, line, kmPx, bar, key: `${midLat},${midLon},${scale}` }} label={t("mapTitle")} />;
+  return <Drawing {...{ land, routes, home, homeLabel, points, vessel, hazards, onPoint, x, y, line, kmPx, bar, key: `${midLat},${midLon},${scale}` }} label={t("mapTitle")} />;
 }
 
 type DrawProps = Props & { x: (lon: number) => number; y: (lat: number) => number; line: (p: [number, number][]) => string; kmPx: number; bar: number; label: string };
 
-function Drawing({ land, routes, home, homeLabel, points, vessel, hazards, x, y, line, kmPx, bar, label }: DrawProps) {
+function Drawing({ land, routes, home, homeLabel, points, vessel, hazards, onPoint, x, y, line, kmPx, bar, label }: DrawProps) {
   const path = useMemo(
     () => rings(land).map((r) => "M" + r.map(([lon, lat]) => `${x(lon).toFixed(1)},${y(lat).toFixed(1)}`).join("L") + "Z").join(""),
     // the projection only changes together with the key that remounts this drawing
@@ -68,8 +70,9 @@ function Drawing({ land, routes, home, homeLabel, points, vessel, hazards, x, y,
           {homeLabel && <text y="38" className="r-text">{homeLabel}</text>}
         </g>
       )}
-      {points.map((p) => (
-        <g key={`${p.lat},${p.lon}`} transform={`translate(${x(p.lon)} ${y(p.lat)})`}>
+      {points.map((p, i) => (
+        <g key={`${p.lat},${p.lon}`} transform={`translate(${x(p.lon)} ${y(p.lat)})`}
+          {...(onPoint ? { role: "button", tabIndex: 0, className: "r-tap", "aria-label": p.label, onClick: () => onPoint(i), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPoint(i); } } } : {})}>
           <circle r={p.next ? 19 : 15} className={`r-point ${p.next ? "next" : ""} ${p.done ? "done" : ""}`} />
           <text y="7" className="r-number">{p.label}</text>
         </g>

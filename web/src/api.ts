@@ -1,5 +1,5 @@
 import type {
-  AdminUser, AdviceBody, AskAnswer, Evidence, Outlook, TripPlan, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port, RegionAt,
+  AdminUser, AdviceBody, AskAnswer, Evidence, Outlook, TripPlan, Country, GeoJSON, ApiKeyRow, ArchiveStats, BackupRow, BaselineState, ContextNote, HistoryItem, HistoryPage, IntegrationsView, Lang, LlmTestResult, LlmView, Mission, OfflinePackage, Outcome, Overview, PackSummary, Port, Position, RegionAt,
   Provider, Species, TripEvent, UiConfig, User, Vessel,
 } from "./types";
 
@@ -59,6 +59,8 @@ export const api = {
   advice: (body: AdviceBody) => post<Outcome>("/advice", body),
   /** the engine numbers alone, in about a second: shown while the worded advice is still being written */
   evidence: (body: AdviceBody) => post<Evidence>("/evidence", body),
+  seaRoute: (pack: string, start: Position, goal: Position) =>
+    post<{ method: "direct" | "around_land"; waypoints: [number, number][]; distance_nm: number }>("/route", { pack, start, goal }),
   outlook: (body: AdviceBody) => post<Outlook>("/outlook", body),
   tripPlan: (body: { trip: AdviceBody; points: { lat: number; lon: number; species: string[] }[]; optimize: boolean }) => post<TripPlan>("/trip-plan", body),
   ask: (question: string, trip: AdviceBody) => post<AskAnswer>("/ask", { question, trip }),
