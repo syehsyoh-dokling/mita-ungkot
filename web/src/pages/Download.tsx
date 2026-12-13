@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { Icon, IconTile, Screen } from "../brand";
 import { useI18n } from "../i18n";
+import { MODELS, modelUrl } from "../localmodel";
+import { num } from "../names";
 
 export const REPO = "https://github.com/syehsyoh-dokling/mita-ungkot";
 export const APK_URL = `${REPO}/releases/latest/download/mita-ungkot-debug.apk`;
@@ -8,7 +10,7 @@ export const APK_URL = `${REPO}/releases/latest/download/mita-ungkot-debug.apk`;
 export const isNativeApp = () => Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
 
 export function Download() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <Screen title={t("dlTitle")} lead={t("dlLead")}>
       <div className="grid-2">
@@ -29,6 +31,27 @@ export function Download() {
           </div>
           <p className="muted">{t("dlPlayNote")}</p>
         </div>
+      </div>
+      <div className="card">
+        <h3><Icon name="spark" size={20} /> {t("dlModels")}</h3>
+        <p className="muted small">{t("dlModelsLead")}</p>
+        <div className="s-table" role="region" tabIndex={0}>
+          <table>
+            <thead><tr><th>{t("dlFile")}</th><th>{t("dlSize")}</th><th>{t("dlNeeds")}</th><th /></tr></thead>
+            <tbody>
+              <tr><td><b>{t("dlTheApp")}</b></td><td>65 MB</td><td>Android 8+</td><td><a href={APK_URL} download>{t("dlGetShort")}</a></td></tr>
+              {MODELS.map((m) => (
+                <tr key={m.file}>
+                  <td><b>{t(m.id === "small" ? "modelSmall" : "modelLarge")}</b><br /><small>{m.name} · {m.licence}</small></td>
+                  <td>{m.sizeMb >= 1000 ? `${num(m.sizeMb / 1000, lang, 1)} GB` : `${m.sizeMb} MB`}</td>
+                  <td>{t("dlNeedSpec", { ram: Math.ceil(m.minRamMb / 1000), free: num(m.minFreeMb / 1000, lang, 1) })}</td>
+                  <td><a href={modelUrl(m)}>{t("dlGetShort")}</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="muted small"><Icon name="info" size={15} /> {t("dlModelsNote")}</p>
       </div>
       <div className="card">
         <h3>{t("dlHow")}</h3>

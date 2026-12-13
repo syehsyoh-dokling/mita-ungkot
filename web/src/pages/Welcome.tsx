@@ -2,10 +2,11 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon, Logo } from "../brand";
 import { ErrorNote } from "../components";
+import { hasToken } from "../api";
 import { useI18n, type Key } from "../i18n";
 import type { Lang } from "../types";
 import { PasswordField, useAuthForm } from "./Account";
-import { isNativeApp } from "./Download";
+import { isNativeApp, APK_URL } from "./Download";
 
 /** Shown once per session while the app checks itself. */
 export function Splash({ onDone }: { onDone: () => void }) {
@@ -210,7 +211,19 @@ export function Welcome({ onSeen }: { onSeen: () => void }) {
   const wide = useWide();
   const signing = (state as { gate?: string } | null)?.gate === "auth";
   const enter = () => { onSeen(); go("/", { replace: true }); };
-  const card = <AuthCard onDone={enter} onGuest={enter} />;
+  const card = hasToken()
+    ? <div className="g-card g-in">
+        <h2>{t("landSignedIn")}</h2>
+        <button type="button" className="g-main" onClick={enter}>{t("landOpenApp")}<Icon name="arrow" /></button>
+        {!isNativeApp() && <>
+          <hr />
+          <h3><Icon name="download" size={20} />{t("dlModels")}</h3>
+          <p>{t("dlModelsLead")}</p>
+          <a className="g-main g-dl" href={APK_URL} download><Icon name="download" />{t("dlButton")}</a>
+          <button type="button" className="g-demo" onClick={() => go("/download")}>{t("landSeeModels")}</button>
+        </>}
+      </div>
+    : <AuthCard onDone={enter} onGuest={enter} />;
 
   if (wide) {
     return (
@@ -250,8 +263,9 @@ export function Welcome({ onSeen }: { onSeen: () => void }) {
           <h1>{t("landTitle1")}<em>{t("landTitle2")}</em></h1>
           <svg className="g-swoosh" viewBox="0 0 120 14" aria-hidden><path d="M3 11c24-14 44-2 64-4s30-8 50-5c-22 2-30 9-52 9S30 5 3 11z" fill="#2fd8c8" /></svg>
           <p>{t("landBody")}</p>
-          <button type="button" className="g-main" onClick={() => go("/", { state: { gate: "auth" } })}>{t("landStart")}<Icon name="arrow" /></button>
-          <button type="button" className="g-demo" onClick={enter}>{t("landDemo")}</button>
+          {hasToken() ? <button type="button" className="g-main" onClick={enter}>{t("landOpenApp")}<Icon name="arrow" /></button> : <>
+            <button type="button" className="g-main" onClick={() => go("/", { state: { gate: "auth" } })}>{t("landStart")}<Icon name="arrow" /></button>
+            <button type="button" className="g-demo" onClick={enter}>{t("landDemo")}</button></>}
           <Features art={PHONE_ART} />
           <div className="g-scene">
             <img src="/gate-boat.webp" alt="" />

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { Icon, SeaFooter } from "./brand";
 import { useI18n, type Key } from "./i18n";
 import { hasToken } from "./api";
@@ -48,6 +48,7 @@ function FisherApp() {
   if (!checked) return <FirstCheck onDone={() => setChecked(true)} />;
   // the front page greets every new visit of someone not signed in; a stored token means signed in, even before the server answers.
   // Without a signal (at sea) it stays out of the way.
+  if (pathname === "/welcome") return <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
   if (!seen && !user && !hasToken() && pathname !== "/download" && navigator.onLine) {
     return <Welcome onSeen={() => { sessionStorage.setItem("mita.seen", "1"); setSeen(true); }} />;
   }
@@ -56,7 +57,7 @@ function FisherApp() {
   return (
     <div className={`app ${pathname === "/" ? "at-dash" : pathname === "/search" ? "at-home" : ""}`}>
       <div className="brandbar">
-        <div className="b-logo"><GateMark tone="dark" /><span>MITAUNGKOT{pathname === "/" && <small>{t("brandLine")}</small>}</span></div>
+        <Link to={isNativeApp() ? "/" : "/welcome"} className="b-logo" aria-label={t("landingLink")}><GateMark tone="dark" /><span>MITAUNGKOT{pathname === "/" && <small>{t("brandLine")}</small>}</span></Link>
         <div className="status">
           {!online && <span className="pill off"><Icon name="wifioff" size={14} />{t("offline")}</span>}
           {languages.length > 1 && (
