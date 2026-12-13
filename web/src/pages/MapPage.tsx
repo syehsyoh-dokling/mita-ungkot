@@ -8,11 +8,11 @@ import { useI18n } from "../i18n";
 import { coords, errorText, fishList, portName, when } from "../names";
 import { amount, clockAt, Departure, RouteState, SeaAlong } from "../PlanParts";
 import { storedLand, usePlanRoute } from "../planRoute";
-import { FishPoints } from "../PointLists";
+import { FishPoints, fishPlaces } from "../PointLists";
 import { useSession } from "../state";
 import { samePlace } from "../trip";
 import { Legend, RouteMap } from "../RouteMap";
-import type { Outcome } from "../types";
+import type { Evidence, Outcome } from "../types";
 import { DataLayers } from "./Data";
 
 export function MapPage() {
@@ -27,10 +27,10 @@ export function MapPage() {
   useEffect(() => { if (online && current.error instanceof ApiError && current.error.status === 0) current.retry(); }, [online]); // eslint-disable-line react-hooks/exhaustive-deps
   const [picked, setPicked] = useState(0);
   const [fishOpen, setFishOpen] = useState(false);
-  const [fish, setFish] = useState<{ outcome: Outcome | null; error: unknown; loading: boolean }>({ outcome: null, error: null, loading: false });
+  const [fish, setFish] = useState<{ evidence: Evidence | null; error: unknown; loading: boolean }>({ evidence: null, error: null, loading: false });
   const homeName = from ? portName(from, lang) : t(spot.fix && current.origin && samePlace(spot.fix, current.origin) ? "myPosition" : "departPoint");
   const origin = route?.origin ?? current.origin;
-  const land = spot.pack?.id === plan.pack ? spot.land : storedLand(plan.pack);
+  const land = !plan.points.length || spot.pack?.id === plan.pack ? spot.land : storedLand(plan.pack);
   const targets = plan.points;
   const chosen = Math.min(picked, Math.max(0, targets.length - 1));
   // the plan's date when one was picked, otherwise today
@@ -49,8 +49,9 @@ export function MapPage() {
   useEffect(() => {
     if (!fishOpen || !body) return;
     let live = true;
-    setFish({ outcome: null, error: null, loading: true });
-    api.advice(body).then((outcome) => live && setFish({ outcome, error: null, loading: false }), (error) => live && setFish({ outcome: null, error, loading: false }));
+    setFish({ evidence: null, error: null, loading: true });
+    // the engine numbers alone (about a second): every predicted place in the radius, each with its own trip check
+    api.evidence(body).then((evidence) => live && setFish({ evidence, error: null, loading: false }), (error) => live && setFish({ evidence: null, error, loading: false }));
     return () => { live = false; };
   }, [fishOpen, fishKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -74,13 +75,13 @@ export function MapPage() {
           )}
           {fish.loading && <div className="d-wait" role="status"><div className="spinner" /><b>{t("checking")}</b></div>}
           {!!fish.error && <div className="h-warn" role="alert">{errorText(fish.error, t)}</div>}
-          {fish.outcome && origin && (
+          {fish.evidence && origin && (
             <>
               <div className="h-card">
                 <RouteMap land={land} home={origin} homeLabel={homeName} routes={[]}
-                  points={fish.outcome.evidence.candidates.filter((c) => c.feasible).slice(0, 10).map((c, i) => ({ lat: c.lat, lon: c.lon, label: String(i + 1) }))} />
+                  points={fishPlaces(fish.evidence, origin).map((c, i) => ({ lat: c.lat, lon: c.lon, label: String(i + 1), done: !c.feasible }))} />
               </div>
-              <FishPoints outcome={fish.outcome} origin={origin} pack={fish.outcome.pack} />
+              <FishPoints early outcome={{ evidence: fish.evidence, status: "answered", answer: null } as unknown as Outcome} origin={origin} pack={spot.pack?.id ?? ""} />
             </>
           )}
         </div>

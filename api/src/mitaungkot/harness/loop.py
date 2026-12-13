@@ -15,7 +15,7 @@ from ..engine.pack import Pack
 from ..engines import crosscheck
 from ..i18n import Lang, check_text, text
 from .checks import verify
-from .models import Model
+from .models import Model, template_model
 
 
 @dataclass
@@ -75,6 +75,9 @@ def run(
             failures = [{"check": "model_error", "message": f"{type(exc).__name__}: {exc}"}]
             attempts.append({"attempt": number, "answer": None, "failures": failures})
             feedback = failures
+            # the hosted model is slow or down: word the same verified numbers with the fixed template at once
+            # rather than make a fisher wait through another full model timeout
+            model = template_model
             continue
         answer, failed = verify(raw, evidence)
         failures = [f.as_dict() for f in failed]

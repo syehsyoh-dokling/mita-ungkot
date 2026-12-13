@@ -137,7 +137,7 @@ class OpenAICompatModel:
     """Any OpenAI-compatible ``/chat/completions`` endpoint, behind the harness interface."""
 
     def __init__(
-        self, base_url: str, api_key: str, model: str, timeout: float = 75.0, client: httpx.Client | None = None,
+        self, base_url: str, api_key: str, model: str, timeout: float = 40.0, client: httpx.Client | None = None,
         extra_headers: dict[str, str] | None = None, fallbacks: tuple[str, ...] = (),
     ) -> None:
         self.endpoint = base_url.rstrip("/")

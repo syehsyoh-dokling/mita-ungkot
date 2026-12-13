@@ -25,6 +25,14 @@ function More({ shown, total, onMore }: { shown: number; total: number; onMore: 
   return <button type="button" className="h-more" onClick={onMore}>{t("seeMore", { n: total - shown })}<Icon name="chevron" size={16} /></button>;
 }
 
+/** One entry per place (zones of several species can share water: the best one is kept), nearest first. */
+export function fishPlaces(ev: Outcome["evidence"], origin: Position) {
+  const best = [...ev.candidates].sort((a, b) => Number(b.feasible) - Number(a.feasible) || b.habitat_score - a.habitat_score);
+  const unique: typeof best = [];
+  for (const c of best) if (!unique.some((u) => haversineKm(u.lat, u.lon, c.lat, c.lon) < 3)) unique.push(c);
+  return unique.map((c) => ({ ...c, km: haversineKm(origin.lat, origin.lon, c.lat, c.lon) })).sort((a, b) => a.km - b.km);
+}
+
 /** Every predicted fish place within the radius, nearest first: which fish, how well the water matches, and whether it can be taken today. */
 export function FishPoints({ outcome, origin, pack, early = false }: { outcome: Outcome; origin: Position; pack: string; early?: boolean }) {
   const { t, lang } = useI18n();
@@ -32,13 +40,7 @@ export function FishPoints({ outcome, origin, pack, early = false }: { outcome: 
   const ev = outcome.evidence;
   // early: the engine numbers are in, the worded advice is not yet; the trip check per point already is
   const open = early || (outcome.status === "answered" && outcome.answer?.decision === "go");
-  // zones of several species can share water: keep the best one per place
-  const best = [...ev.candidates].sort((a, b) => Number(b.feasible) - Number(a.feasible) || b.habitat_score - a.habitat_score);
-  const unique: typeof best = [];
-  for (const c of best) if (!unique.some((u) => haversineKm(u.lat, u.lon, c.lat, c.lon) < 3)) unique.push(c);
-  const list = unique
-    .map((c) => ({ ...c, km: haversineKm(origin.lat, origin.lon, c.lat, c.lon) }))
-    .sort((a, b) => a.km - b.km);
+  const list = fishPlaces(ev, origin);
   return (
     <div className="h-card h-list">
       <h2><Icon name="fish" />{t("fishPointsTitle", { n: list.length })}</h2>

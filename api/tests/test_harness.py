@@ -107,7 +107,9 @@ def test_crashing_model_is_a_failed_attempt_not_a_crash(pack):
         raise RuntimeError("boom")
 
     out = loop.run(REQ, pack, broken, now=AS_OF)
-    assert out.status == "refused" and out.attempts[0]["failures"][0]["check"] == "model_error"
+    assert out.attempts[0]["failures"][0]["check"] == "model_error"
+    # the fixed template words the same verified numbers instead of making the fisher wait for another try
+    assert len(out.attempts) == 2 and out.attempts[1]["failures"] == [] and out.status == "answered"
 
 
 def test_stale_sst_blocks_everything(pack):

@@ -131,7 +131,7 @@ export function Dashboard() {
                   <button type="button" onClick={sync} disabled={syncing} aria-busy={syncing}>{t(syncing ? "syncing" : "syncNow")}</button>
                 </>
               )}</dd></div>
-            <div><dt><Icon name="calendar" size={18} />{t("dayToday")}</dt>
+            <div><dt><Icon name="calendar" size={18} />{t("todayAdvice")}</dt>
               <dd>{today ? <button type="button" className={`d-verdict ${today.storm && today.verdict === "go" ? "unknown" : today.verdict}`} onClick={() => { setDate(today.date); scrollTo("advice"); }}>{t(today.storm && today.verdict === "go" ? "goStorm" : VERDICT[today.verdict])}</button> : week.loading ? t("checking") : "–"}</dd></div>
           </dl>
           {!fix && <button type="button" className="d-gps" onClick={() => spot.startGps(true)} disabled={gps === "wait"}><Icon name="gps" />{t(gps === "wait" ? "gpsWaiting" : "useGpsPhone")}</button>}

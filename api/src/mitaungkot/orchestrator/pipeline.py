@@ -127,6 +127,9 @@ def orchestrate(
         lambda o: (o.status, f"{len(o.attempts)} attempt(s)"),
     )
     used = "llm" if model is not template_model else "template"
+    # after a model error the loop words the answer with the template: say so
+    if used == "llm" and any(f["check"] == "model_error" for a in outcome.attempts for f in a["failures"]):
+        used = "template_fallback"
     if outcome.status == "refused" and model is not template_model:
         fallback = trace.step(
             "template_fallback", "template model + harness checks",
