@@ -7,7 +7,17 @@ from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, LargeBinary, String, create_engine, event
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    TypeDecorator,
+    create_engine,
+    event,
+)
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
 
@@ -26,6 +36,21 @@ class Base(DeclarativeBase):
     pass
 
 
+class UtcDateTime(TypeDecorator):
+    """A timestamp kept in UTC. SQLite drops the offset, so without this a browser reads UTC as local time."""
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        return value.astimezone(UTC) if value is not None and value.tzinfo else value
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
 class User(Base):
     __tablename__ = "users"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: _id("usr"))
@@ -35,7 +60,7 @@ class User(Base):
     # "root" (platform owner), "superadmin" (one country), "enduser" (fisher, the Android app)
     role: Mapped[str] = mapped_column(String(12), default="enduser", server_default="enduser", index=True)
     country: Mapped[str | None] = mapped_column(String(2), nullable=True, index=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now)
     missions: Mapped[list[Mission]] = relationship(back_populates="owner", cascade="all, delete-orphan")
     trips: Mapped[list[TripLog]] = relationship(back_populates="owner", cascade="all, delete-orphan")
 
@@ -48,7 +73,7 @@ class Country(Base):
     name: Mapped[str] = mapped_column(String(80))
     languages: Mapped[list[str]] = mapped_column(JSON)
     default_lang: Mapped[str] = mapped_column(String(8))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now)
 
 
 class AppSetting(Base):
@@ -57,7 +82,7 @@ class AppSetting(Base):
     __tablename__ = "app_settings"
     key: Mapped[str] = mapped_column(String(48), primary_key=True)
     value: Mapped[dict[str, Any]] = mapped_column(JSON)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now, onupdate=_now)
     updated_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
@@ -72,8 +97,8 @@ class Mission(Base):
     request: Mapped[dict[str, Any]] = mapped_column(JSON)
     outcome: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     package_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now, onupdate=_now)
     owner: Mapped[User] = relationship(back_populates="missions")
 
 
@@ -86,8 +111,8 @@ class TripLog(Base):
     mission_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     kind: Mapped[str] = mapped_column(String(24))
     payload: Mapped[dict[str, Any]] = mapped_column(JSON)
-    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    synced_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    recorded_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    synced_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now)
     owner: Mapped[User] = relationship(back_populates="trips")
 
 
@@ -103,13 +128,13 @@ class MarineSnapshot(Base):
     sha256: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int] = mapped_column(Integer)
     payload: Mapped[Any] = mapped_column(JSON)
-    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    fetched_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now, index=True)
 
 
 class Activity(Base):
     __tablename__ = "activity"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now, index=True)
     user_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
     action: Mapped[str] = mapped_column(String(48))
     detail: Mapped[str] = mapped_column(String(300), default="")
@@ -194,9 +219,9 @@ class ApiKey(Base):
     key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     rate_per_min: Mapped[int] = mapped_column(Integer, default=120)
     created_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
-    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now)
+    last_used_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
     calls: Mapped[int] = mapped_column(Integer, default=0)
 
 
@@ -209,7 +234,7 @@ class AdviceArchive(Base):
 
     __tablename__ = "advice_archive"
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: _id("adv"))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now, index=True)
     source: Mapped[str] = mapped_column(String(12), index=True)  # web, api, mcp, mission
     user_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     country: Mapped[str | None] = mapped_column(String(2), nullable=True, index=True)
@@ -237,7 +262,7 @@ class ContextNote(Base):
     mission_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
     text: Mapped[str] = mapped_column(String(2000))
     tags: Mapped[list[str]] = mapped_column(JSON, default=list)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=_now)
 
 
 class BaselineMeta(Base):

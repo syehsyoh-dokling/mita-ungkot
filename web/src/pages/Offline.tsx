@@ -72,6 +72,8 @@ export function Offline() {
     }
   };
 
+  const points = mission?.outcome?.evidence.candidates.find((c) => c.id === mission.outcome?.evidence.recommended_id)?.route?.waypoints.length ?? 0;
+
   const parts = useMemo(() => pkg && ([
     { icon: "map", label: t("incMap"), size: kb(pkg.basemap) },
     { icon: "layers", label: t("incHabitat"), size: kb(pkg.outcome.evidence.candidates) },
@@ -89,7 +91,7 @@ export function Offline() {
       <Screen title={t("prepTitle")} lead={t("prepLead")} back={() => go("/missions")}>
         <div className="card tint item" style={{ borderBottom: 0 }}>
           <IconTile name="fish" tone="navy" />
-          <div className="grow"><b>{mission ? missionName(mission.name, t) : "…"}</b><span className="muted small">{t("waypointsLabel", { n: mission?.outcome?.evidence.candidates.find((c) => c.id === mission.outcome?.evidence.recommended_id)?.route?.waypoints.length ?? 0 })}</span></div>
+          <div className="grow"><b>{mission ? missionName(mission.name, t) : "…"}</b>{points > 0 && <span className="muted small">{t("waypointsLabel", { n: points })}</span>}</div>
         </div>
         <div className="card">
           <h3>{t("includedData")}</h3>

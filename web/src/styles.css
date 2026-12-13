@@ -49,6 +49,7 @@ input, select, textarea { width: 100%; min-height: 48px; padding: 10px 12px; bor
 textarea { min-height: 84px; resize: vertical; } input:focus, select:focus, textarea:focus { outline: 3px solid rgba(25, 195, 177, .35); border-color: var(--teal); }
 fieldset { border: 1.5px solid var(--line); border-radius: 14px; padding: 10px; margin: 0; } legend { font-size: .85rem; color: var(--navy); font-weight: 600; padding: 0 4px; }
 .field { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--line); border-radius: 14px; background: #f7fcfe; padding: 0 12px; min-height: 52px; color: var(--navy); }
+input::-ms-reveal, input::-ms-clear { display: none; }
 .field input, .field select { border: 0; background: transparent; min-height: 48px; padding: 0; outline: none; }
 .field:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(25, 195, 177, .25); } .field .icon { flex: none; color: var(--navy-2); }
 .field button { background: none; border: 0; color: var(--muted); min-height: 36px; padding: 0 4px; }
