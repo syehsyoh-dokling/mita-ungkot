@@ -23,7 +23,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -32,7 +32,7 @@
         "lon": 169
       },
       "valid_fraction": {
-        "chlor_a": 0.4497
+        "chlor_a": 0.0664
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -48,11 +48,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 106059,
-          "sha256": "ba48cbcc77e0c46735351e2bf3871bf805c94ab39eb35608c1125d3cf9a88090"
+          "bytes": 73072,
+          "sha256": "45bf7d8aa57a4ee075f541d0720929fe1706d46aae086f15af372760a7b9f9a5"
         }
       ],
-      "fetched_at": "2026-12-13T03:11:29Z"
+      "fetched_at": "2026-12-13T04:02:02Z"
     },
     "sst": {
       "variables": {
@@ -244,7 +244,7 @@
           "sha256": "2212765f31d4c39e22fd965a610c85c267191efe8628104f7306f2dd3149aa7c"
         }
       ],
-      "fetched_at": "2026-12-13T03:11:26Z"
+      "fetched_at": "2026-12-13T04:02:00Z"
     },
     "fishing_effort": {
       "status": "skipped",
@@ -273,8 +273,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -316,6 +316,41 @@
         }
       ],
       "fetched_at": "2026-12-12T01:25:15Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 133,
+        "lon": 169
+      },
+      "valid_fraction": {
+        "chlor_a": 0.7364
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(2.0):1:(7.5)][(92.0):1:(99.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 132806,
+          "sha256": "e4518589ae50a95b0b277b4ca0135696f05dc0a9331baf56679e64fca6f87cdc"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:16Z"
     }
   },
   "schema_version": 1,
@@ -332,20 +367,337 @@
     "timezone": "Asia/Jakarta",
     "ports": [
       {
-        "id": "lampulo",
-        "name": "PPS Lampulo, Banda Aceh",
-        "lat": 5.578,
-        "lon": 95.323,
-        "position": "approximate"
+        "id": "kkp-571.11.01",
+        "name": "PP. Ie Meulee",
+        "lat": 5.89589,
+        "lon": 95.33612,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Sabang",
+        "source": "KKP PIPP 571.11.01"
       },
       {
-        "id": "meulaboh",
-        "name": "PPI Meulaboh",
-        "lat": 4.135,
-        "lon": 96.125,
-        "position": "approximate"
+        "id": "kkp-572.11.15",
+        "name": "PP. Keuneukai",
+        "lat": 5.77665,
+        "lon": 95.31281,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Sabang",
+        "source": "KKP PIPP 572.11.15"
+      },
+      {
+        "id": "kkp-572.11.16",
+        "name": "CP. Pulo Aceh",
+        "lat": 5.66623,
+        "lon": 95.08403,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Aceh Besar",
+        "source": "KKP PIPP 572.11.16"
+      },
+      {
+        "id": "kkp-571.11.02",
+        "name": "PP. Lambada",
+        "lat": 5.61173,
+        "lon": 95.39054,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Aceh Besar",
+        "source": "KKP PIPP 571.11.02"
+      },
+      {
+        "id": "kkp-572.11.17",
+        "name": "PPS. Lampulo",
+        "lat": 5.58528,
+        "lon": 95.31832,
+        "position": "official",
+        "kind": "PPS",
+        "kind_name": "Pelabuhan Perikanan Samudera",
+        "district": "Kota Banda Aceh",
+        "source": "KKP PIPP 572.11.17"
+      },
+      {
+        "id": "kkp-571.11.04",
+        "name": "PP. Kuala Peukan Baro",
+        "lat": 5.40591,
+        "lon": 95.93541,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pidie",
+        "source": "KKP PIPP 571.11.04"
+      },
+      {
+        "id": "kkp-571.11.03",
+        "name": "PP. Kuala Tari",
+        "lat": 5.29466,
+        "lon": 96.0749,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pidie",
+        "source": "KKP PIPP 571.11.03"
+      },
+      {
+        "id": "kkp-571.11.06",
+        "name": "PP. Pante Raja",
+        "lat": 5.2745,
+        "lon": 96.14258,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pidie Jaya",
+        "source": "KKP PIPP 571.11.06"
+      },
+      {
+        "id": "kkp-571.11.05",
+        "name": "PP. Meureudu",
+        "lat": 5.2572,
+        "lon": 96.25544,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pidie Jaya",
+        "source": "KKP PIPP 571.11.05"
+      },
+      {
+        "id": "kkp-571.11.10",
+        "name": "PP. Krueng Mane",
+        "lat": 5.25007,
+        "lon": 96.90968,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Aceh Utara",
+        "source": "KKP PIPP 571.11.10"
+      },
+      {
+        "id": "kkp-571.11.09",
+        "name": "PP. Ujung Blang",
+        "lat": 5.21351,
+        "lon": 97.11569,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Lhoksumawe",
+        "source": "KKP PIPP 571.11.09"
+      },
+      {
+        "id": "kkp-571.11.07",
+        "name": "PPI. Peudada",
+        "lat": 5.20342,
+        "lon": 96.58482,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Bireuen",
+        "source": "KKP PIPP 571.11.07"
+      },
+      {
+        "id": "kkp-571.11.11",
+        "name": "PP. Kuala Cangkoy",
+        "lat": 5.17907,
+        "lon": 97.30559,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Aceh Utara",
+        "source": "KKP PIPP 571.11.11"
+      },
+      {
+        "id": "kkp-571.11.08",
+        "name": "PPI. Pusong",
+        "lat": 5.16719,
+        "lon": 97.14753,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kota Lhokseumawe",
+        "source": "KKP PIPP 571.11.08"
+      },
+      {
+        "id": "kkp-571.11.12",
+        "name": "PP. Seuneubok Baroh",
+        "lat": 4.99424,
+        "lon": 97.73458,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Aceh Timur",
+        "source": "KKP PIPP 571.11.12"
+      },
+      {
+        "id": "kkp-571.11.13",
+        "name": "PPN. Idi",
+        "lat": 4.95947,
+        "lon": 97.77332,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kab. Aceh Timur",
+        "source": "KKP PIPP 571.11.13"
+      },
+      {
+        "id": "kkp-572.11.27",
+        "name": "CP. Rigah",
+        "lat": 4.6828,
+        "lon": 95.5561,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Aceh Jaya",
+        "source": "KKP PIPP 572.11.27"
+      },
+      {
+        "id": "kkp-571.11.14",
+        "name": "PP. Kuala Langsa",
+        "lat": 4.52381,
+        "lon": 98.02073,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Langsa",
+        "source": "KKP PIPP 571.11.14"
+      },
+      {
+        "id": "kkp-572.11.19",
+        "name": "PPI. Ujong Baroeh",
+        "lat": 4.14157,
+        "lon": 96.13168,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Aceh barat",
+        "source": "KKP PIPP 572.11.19"
+      },
+      {
+        "id": "kkp-571.12.01",
+        "name": "CP. Pangkalan Susu",
+        "lat": 4.12444,
+        "lon": 98.21289,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Langkat",
+        "source": "KKP PIPP 571.12.01"
+      },
+      {
+        "id": "kkp-572.11.20",
+        "name": "PP. Kuala Tuha",
+        "lat": 4.05789,
+        "lon": 96.24012,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Nagan Raya",
+        "source": "KKP PIPP 572.11.20"
+      },
+      {
+        "id": "kkp-571.12.03",
+        "name": "PPS. Belawan",
+        "lat": 3.78436,
+        "lon": 98.71218,
+        "position": "official",
+        "kind": "PPS",
+        "kind_name": "Pelabuhan Perikanan Samudera",
+        "district": "Kota Medan",
+        "source": "KKP PIPP 571.12.03"
+      },
+      {
+        "id": "kkp-572.11.21",
+        "name": "PPI. Ujung Serangga",
+        "lat": 3.71799,
+        "lon": 96.81235,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Aceh Barat Daya",
+        "source": "KKP PIPP 572.11.21"
+      },
+      {
+        "id": "kkp-571.12.04",
+        "name": "PP. Pantai Labu",
+        "lat": 3.669,
+        "lon": 98.90334,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Deli Serdang",
+        "source": "KKP PIPP 571.12.04"
+      },
+      {
+        "id": "kkp-572.11.24",
+        "name": "PPP. Labuhanhaji",
+        "lat": 3.54835,
+        "lon": 96.99906,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Aceh Selatan",
+        "source": "KKP PIPP 572.11.24"
+      },
+      {
+        "id": "kkp-572.11.22",
+        "name": "PP. Keude Meukek",
+        "lat": 3.45519,
+        "lon": 97.05148,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Aceh Selatan",
+        "source": "KKP PIPP 572.11.22"
+      },
+      {
+        "id": "kkp-572.11.25",
+        "name": "PP. Sawang Ba'u",
+        "lat": 3.40464,
+        "lon": 97.08094,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Aceh Selatan",
+        "source": "KKP PIPP 572.11.25"
+      },
+      {
+        "id": "kkp-572.11.23",
+        "name": "PP. Lhok Bengkuang",
+        "lat": 3.25534,
+        "lon": 97.19668,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Aceh Selatan",
+        "source": "KKP PIPP 572.11.23"
+      },
+      {
+        "id": "kkp-572.11.26",
+        "name": "PP. Teluk Sinabang (Lugu)",
+        "lat": 2.50022,
+        "lon": 96.36436,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Simeulue",
+        "source": "KKP PIPP 572.11.26"
+      },
+      {
+        "id": "kkp-572.11.18",
+        "name": "PP. Anak Laut",
+        "lat": 2.27137,
+        "lon": 97.86719,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Aceh Singkil",
+        "source": "KKP PIPP 572.11.18"
       }
-    ]
+    ],
+    "ports_source": "KKP, Pusat Informasi Pelabuhan Perikanan (pipp.kkp.go.id)"
   },
-  "built_at": "2026-12-13T03:11:29Z"
+  "built_at": "2026-12-13T04:17:16Z"
 }

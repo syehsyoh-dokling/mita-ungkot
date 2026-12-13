@@ -13,15 +13,350 @@
     "timezone": "Asia/Makassar",
     "ports": [
       {
-        "id": "bitung",
-        "name": "Bitung",
-        "lat": 1.44,
-        "lon": 125.19,
-        "position": "approximate"
+        "id": "kkp-716.71.14",
+        "name": "PP. Salibabu",
+        "lat": 3.87282,
+        "lon": 126.68617,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Kepulauan Talaud",
+        "source": "KKP PIPP 716.71.14"
+      },
+      {
+        "id": "kkp-716.71.13",
+        "name": "PP. Dagho",
+        "lat": 3.43822,
+        "lon": 125.56448,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Kepulauan Sangihe",
+        "source": "KKP PIPP 716.71.13"
+      },
+      {
+        "id": "kkp-716.71.12",
+        "name": "PP. Ulu",
+        "lat": 2.72961,
+        "lon": 125.40903,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Kepulauan Ulu Siau",
+        "source": "KKP PIPP 716.71.12"
+      },
+      {
+        "id": "kkp-716.71.09",
+        "name": "PP. Likupang",
+        "lat": 1.67419,
+        "lon": 125.0597,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Minahasa Utara",
+        "source": "KKP PIPP 716.71.09"
+      },
+      {
+        "id": "kkp-716.71.08",
+        "name": "PPP. Tumumpa",
+        "lat": 1.52291,
+        "lon": 124.84172,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kota Manado",
+        "source": "KKP PIPP 716.71.08"
+      },
+      {
+        "id": "kkp-715.71.01",
+        "name": "PPS. Bitung",
+        "lat": 1.44576,
+        "lon": 125.20672,
+        "position": "official",
+        "kind": "PPS",
+        "kind_name": "Pelabuhan Perikanan Samudera",
+        "district": "Kota Bitung",
+        "source": "KKP PIPP 715.71.01"
+      },
+      {
+        "id": "kkp-715.71.05",
+        "name": "PP. Kema",
+        "lat": 1.35743,
+        "lon": 125.07662,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Minahasa Utara",
+        "source": "KKP PIPP 715.71.05"
+      },
+      {
+        "id": "kkp-421.71.01",
+        "name": "PP. Tondano",
+        "lat": 1.23281,
+        "lon": 124.86576,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Minahasa",
+        "source": "KKP PIPP 421.71.01"
+      },
+      {
+        "id": "kkp-716.71.10",
+        "name": "PP. Amurang",
+        "lat": 1.20234,
+        "lon": 124.5494,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Minahasa Selatan",
+        "source": "KKP PIPP 716.71.10"
+      },
+      {
+        "id": "kkp-715.71.02",
+        "name": "PP. Atep Oki",
+        "lat": 1.15093,
+        "lon": 125.02343,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Minahasa",
+        "source": "KKP PIPP 715.71.02"
+      },
+      {
+        "id": "kkp-715.82.07",
+        "name": "CP. Tahane",
+        "lat": 1.14274,
+        "lon": 127.82384,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Halmahera Utara",
+        "source": "KKP PIPP 715.82.07"
+      },
+      {
+        "id": "kkp-715.82.08",
+        "name": "PP. Tuada",
+        "lat": 1.0501,
+        "lon": 127.49826,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Halmahera Barat",
+        "source": "KKP PIPP 715.82.08"
+      },
+      {
+        "id": "kkp-715.82.10",
+        "name": "CP. Fayaul",
+        "lat": 1.0461,
+        "lon": 127.96494,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Halmahera Timur",
+        "source": "KKP PIPP 715.82.10"
+      },
+      {
+        "id": "kkp-715.71.06",
+        "name": "PP. Belang",
+        "lat": 0.94033,
+        "lon": 124.78576,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Minahasa Tenggara",
+        "source": "KKP PIPP 715.71.06"
+      },
+      {
+        "id": "kkp-716.75.10",
+        "name": "PPI. Gentuma",
+        "lat": 0.93236,
+        "lon": 123.03743,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Gorontalo Utara",
+        "source": "KKP PIPP 716.75.10"
+      },
+      {
+        "id": "kkp-716.71.07",
+        "name": "PP. Tanjung Sidupa",
+        "lat": 0.9305,
+        "lon": 123.18378,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Bolaang Mongondow Utara",
+        "source": "KKP PIPP 716.71.07"
+      },
+      {
+        "id": "kkp-716.71.11",
+        "name": "CP. Sauk",
+        "lat": 0.83828,
+        "lon": 123.94535,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Bolaang Mongondow",
+        "source": "KKP PIPP 716.71.11"
+      },
+      {
+        "id": "kkp-715.82.12",
+        "name": "PP. Dufa-Dufa",
+        "lat": 0.81406,
+        "lon": 127.38896,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Ternate",
+        "source": "KKP PIPP 715.82.12"
+      },
+      {
+        "id": "kkp-715.82.11",
+        "name": "PPN. Ternate",
+        "lat": 0.76757,
+        "lon": 127.37694,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kota Ternate",
+        "source": "KKP PIPP 715.82.11"
+      },
+      {
+        "id": "kkp-715.82.13",
+        "name": "PP. Goto",
+        "lat": 0.68535,
+        "lon": 127.45462,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Tidore Kepulauan",
+        "source": "KKP PIPP 715.82.13"
+      },
+      {
+        "id": "kkp-715.71.04",
+        "name": "CP. Jiko",
+        "lat": 0.62592,
+        "lon": 124.54386,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Bolaang Mongondow Timur",
+        "source": "KKP PIPP 715.71.04"
+      },
+      {
+        "id": "kkp-715.75.04",
+        "name": "PPI. Tenda",
+        "lat": 0.51057,
+        "lon": 123.05963,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kota Gorontalo",
+        "source": "KKP PIPP 715.75.04"
+      },
+      {
+        "id": "kkp-715.75.01",
+        "name": "PP. Inengo",
+        "lat": 0.46926,
+        "lon": 123.10497,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Bone Bolango",
+        "source": "KKP PIPP 715.75.01"
+      },
+      {
+        "id": "kkp-715.75.02",
+        "name": "PP. Tongo",
+        "lat": 0.36282,
+        "lon": 123.22238,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Bone Bolango",
+        "source": "KKP PIPP 715.75.02"
+      },
+      {
+        "id": "kkp-715.71.03",
+        "name": "PP. Dodepo",
+        "lat": 0.3501,
+        "lon": 123.9181,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Bolaang Mongondow Selatan",
+        "source": "KKP PIPP 715.71.03"
+      },
+      {
+        "id": "kkp-715.75.03",
+        "name": "CP. Molamahu",
+        "lat": 0.32701,
+        "lon": 123.44329,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Bone Bolango",
+        "source": "KKP PIPP 715.75.03"
+      },
+      {
+        "id": "kkp-715.82.16",
+        "name": "CP. Loleo",
+        "lat": 0.24431,
+        "lon": 127.9182,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Halmahera Tengah",
+        "source": "KKP PIPP 715.82.16"
+      },
+      {
+        "id": "kkp-715.82.18",
+        "name": "PP. Sayoang",
+        "lat": -0.62024,
+        "lon": 127.6004,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Halmahera Selatan",
+        "source": "KKP PIPP 715.82.18"
+      },
+      {
+        "id": "kkp-715.82.17",
+        "name": "PPP. Bacan",
+        "lat": -0.69219,
+        "lon": 127.4583,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Halmahera Selatan",
+        "source": "KKP PIPP 715.82.17"
+      },
+      {
+        "id": "kkp-714.72.26",
+        "name": "CP. Balantak",
+        "lat": -0.87856,
+        "lon": 123.40226,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Banggai",
+        "source": "KKP PIPP 714.72.26"
+      },
+      {
+        "id": "kkp-715.72.27",
+        "name": "PP. Bonebakal",
+        "lat": -0.91202,
+        "lon": 123.13936,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Banggai",
+        "source": "KKP PIPP 715.72.27"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "KKP, Pusat Informasi Pelabuhan Perikanan (pipp.kkp.go.id)"
   },
   "layers": {
     "reference": {
@@ -41,8 +376,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -142,7 +477,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -151,7 +486,7 @@
         "lon": 121
       },
       "valid_fraction": {
-        "chlor_a": 0.5924
+        "chlor_a": 0.0983
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -167,11 +502,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 96237,
-          "sha256": "2fd22c9429ace8a879bcac517044e8d4dd33e251cb93dc3094ffb02018fdf357"
+          "bytes": 72570,
+          "sha256": "8a5c11d1d8c4c8f6345d7ee0c6d72383305369b6aeb869f65ce48e6364b0e78a"
         }
       ],
-      "fetched_at": "2026-12-13T03:11:48Z"
+      "fetched_at": "2026-12-13T04:02:17Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -296,8 +631,43 @@
           "sha256": "2d7b4814667a518b4039f255f7beffd77b5adadb172b9568c12056a6c7d340e5"
         }
       ],
-      "fetched_at": "2026-12-13T03:11:46Z"
+      "fetched_at": "2026-12-13T04:02:16Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 133,
+        "lon": 121
+      },
+      "valid_fraction": {
+        "chlor_a": 0.5327
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(-1.0):1:(4.5)][(123.0):1:(128.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 78085,
+          "sha256": "65f40bededad21d56b1304ef470a8837393918ee82f98daa33b15d0843f6793a"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:23Z"
     }
   },
-  "built_at": "2026-12-13T03:11:48Z"
+  "built_at": "2026-12-13T04:17:23Z"
 }

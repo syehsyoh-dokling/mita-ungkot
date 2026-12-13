@@ -22,12 +22,13 @@ def _grid(variables: dict[str, str], with_time: bool) -> xr.Dataset:
     return xr.Dataset({v: (dims, np.full(shape, val, dtype="float32")) for v, val in variables.items()}, coords=coords)
 
 
-def test_normalise_renames_axes_and_fills_gaps():
+def test_normalise_renames_axes_and_keeps_cloud_gaps():
     ds = _grid({"chlorophyll": 0.4}, True)
     ds["chlorophyll"][0, 0, 0] = np.nan
     out = erddap._normalise(erddap.SPECS["chlorophyll"], ds)
     assert set(out.dims) == {"time", "lat", "lon"}
-    assert "chlor_a" in out and bool(np.isfinite(out["chlor_a"]).all())
+    # a cloud gap stays a gap: the engine marks it as borrowed instead of treating a filled value as observed
+    assert "chlor_a" in out and int(np.isnan(out["chlor_a"]).sum()) == 1
     assert out.attrs["convention"] == erddap.CONVENTION
 
 

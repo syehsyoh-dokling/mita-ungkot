@@ -18,10 +18,19 @@
         "lat": 20.89,
         "lon": 70.37,
         "position": "approximate"
+      },
+      {
+        "id": "osm-n11738705451",
+        "name": "Tuna Fishing Harbour",
+        "lat": 22.96852,
+        "lon": 70.10377,
+        "position": "mapped",
+        "source": "OpenStreetMap node/11738705451"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +50,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -147,7 +156,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -156,7 +165,7 @@
         "lon": 121
       },
       "valid_fraction": {
-        "chlor_a": 0.0163
+        "chlor_a": 0.002
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -172,11 +181,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 25410,
-          "sha256": "d73458e393af11da83156f3f65d54c8d955b71d8cc4648ef979d01c8f2fe8aac"
+          "bytes": 24076,
+          "sha256": "60ba1a7e578db849491f5824d630aab63aeb258b167d52b995b0ee29d12f6b64"
         }
       ],
-      "fetched_at": "2026-12-13T03:13:22Z"
+      "fetched_at": "2026-12-13T04:03:08Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -301,8 +310,43 @@
           "sha256": "1eac150256a61ab96216cb3a63d9226de7893384b4f82eb29593fa4f5e4b6de4"
         }
       ],
-      "fetched_at": "2026-12-13T03:13:17Z"
+      "fetched_at": "2026-12-13T04:03:06Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 97,
+        "lon": 121
+      },
+      "valid_fraction": {
+        "chlor_a": 0.2147
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(19.0):1:(23.0)][(68.0):1:(73.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 41283,
+          "sha256": "6bd673a1bd17b11333f205053dd70770deb874dc47d9ac4a9fea8bf8c2a9d3f1"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:36Z"
     }
   },
-  "built_at": "2026-12-13T03:13:22Z"
+  "built_at": "2026-12-13T04:17:36Z"
 }

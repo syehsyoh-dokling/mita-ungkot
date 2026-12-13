@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_api_key: str = ""
     llm_model: str = ""
+    llm_fallback_models: str = "nvidia/nemotron-3-ultra-550b-a55b"  # comma separated
 
     bmkg_origin: str = "https://dataweb.bmkg.go.id/maritim/fisp/"
     bmkg_sync_interval_sec: int = 0  # 0 disables the background refresh

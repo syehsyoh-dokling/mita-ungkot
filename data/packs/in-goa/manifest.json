@@ -18,10 +18,19 @@
         "lat": 15.505,
         "lon": 73.79,
         "position": "approximate"
+      },
+      {
+        "id": "osm-w173008361",
+        "name": "Malpe Port",
+        "lat": 13.34758,
+        "lon": 74.69945,
+        "position": "mapped",
+        "source": "OpenStreetMap way/173008361"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +50,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -147,7 +156,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -156,7 +165,7 @@
         "lon": 109
       },
       "valid_fraction": {
-        "chlor_a": 0.3102
+        "chlor_a": 0.0388
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -172,11 +181,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 41343,
-          "sha256": "92f1315b028d271a2cf29313f48572cac92e74f260d6399fc9b00782e62697a8"
+          "bytes": 36470,
+          "sha256": "724cfa2f973d8ac7ab1c9555d3dab5ec7ba741da912eb4256eee74e2bf8ba4c8"
         }
       ],
-      "fetched_at": "2026-12-13T03:13:06Z"
+      "fetched_at": "2026-12-13T04:03:01Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -301,8 +310,43 @@
           "sha256": "c5ead07cf4bbb1b313564e2de6c3bded5e9b0a37b5fa5c08cb0d46209bdf2465"
         }
       ],
-      "fetched_at": "2026-12-13T03:13:03Z"
+      "fetched_at": "2026-12-13T04:03:00Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 109,
+        "lon": 109
+      },
+      "valid_fraction": {
+        "chlor_a": 0.1733
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(13.0):1:(17.5)][(71.5):1:(76.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 38497,
+          "sha256": "6693d9ef24acc96e4a5f6fbe10c8c968f87962a330f8cc5c97ccc24207cf542f"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:33Z"
     }
   },
-  "built_at": "2026-12-13T03:13:06Z"
+  "built_at": "2026-12-13T04:17:33Z"
 }

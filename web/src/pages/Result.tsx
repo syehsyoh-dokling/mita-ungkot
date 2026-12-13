@@ -36,7 +36,7 @@ export function Result({ outcome, request, places, visit, radiusKm, onOtherTime,
   const noData = !ev.candidates.length && causes.some((c) => ["region_too_small", "layer_missing", "data_stale", "origin_outside_region"].includes(c));
   const kind = outcome.status === "refused" ? "refused" : ans?.decision === "go" ? "go" : noData ? "refused" : "nogo";
   const { steps, caveats } = wording(outcome, request.lang, lang, t);
-  const n = (v: number) => num(v, lang);
+  const n = (v: number | null | undefined) => (v == null ? "–" : num(v, lang));
 
   const reason = kind === "go" ? t("goReason") : causes.length ? code(t, "why", causes[0]) : t(kind === "refused" ? "refusedReason" : "sumOther");
   const summary = kind === "go"
@@ -130,9 +130,9 @@ export function Result({ outcome, request, places, visit, radiusKm, onOtherTime,
               </dl>
               <h3>{t("whyPoint")}</h3>
               <dl className="facts">
-                <div><dt>{t("pointAt")}</dt><dd>{rec.lat.toFixed(4)}, {rec.lon.toFixed(4)}</dd></div>
-                <div><dt>{t("chlA")}</dt><dd>{n(rec.drivers.chl_mg_m3)} mg/m³</dd></div>
-                <div><dt>{t("chlEdge")}</dt><dd>{n(rec.drivers.chl_front_distance_km)} km</dd></div>
+                <div><dt>{t("pointAt")}</dt><dd>{rec.lat.toFixed(3)}, {rec.lon.toFixed(3)} · ± {n(rec.drivers.area_radius_km ?? 4)} km</dd></div>
+                <div><dt>{t("chlA")}</dt><dd>{n(rec.drivers.chl_mg_m3)} mg/m³{rec.drivers.chl_borrowed ? ` · ${t("chlBorrowed")}` : ""}</dd></div>
+                <div><dt>{t("chlEdge")}</dt><dd>{rec.drivers.chl_front_distance_km == null ? t("chlCloud") : `${n(rec.drivers.chl_front_distance_km)} km`}</dd></div>
                 <div><dt>{t("seaTemp")}</dt><dd>{n(rec.drivers.sst_c)} °C</dd></div>
                 <div><dt>{t("tempEdge")}</dt><dd>{n(rec.drivers.front_distance_km)} km</dd></div>
                 <div><dt>{t("waterDepth")}</dt><dd>{n(rec.drivers.depth_m)} m</dd></div>

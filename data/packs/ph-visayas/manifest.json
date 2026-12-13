@@ -18,10 +18,675 @@
         "lat": 10.25,
         "lon": 123.95,
         "position": "approximate"
+      },
+      {
+        "id": "osm-w343218700",
+        "name": "Magallanes Fish Landing Port",
+        "lat": 12.82943,
+        "lon": 123.8313,
+        "position": "mapped",
+        "source": "OpenStreetMap way/343218700"
+      },
+      {
+        "id": "osm-r14008855",
+        "name": "Calatrava Municipal Fish Port",
+        "lat": 12.62108,
+        "lon": 122.06808,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/14008855"
+      },
+      {
+        "id": "osm-w641438531",
+        "name": "Lavezares Fish Port",
+        "lat": 12.53535,
+        "lon": 124.33018,
+        "position": "mapped",
+        "source": "OpenStreetMap way/641438531"
+      },
+      {
+        "id": "osm-r13929387",
+        "name": "San Jose Fish Port",
+        "lat": 12.32996,
+        "lon": 121.08938,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13929387"
+      },
+      {
+        "id": "osm-n4689918589",
+        "name": "Lapinig Pantalan",
+        "lat": 12.31588,
+        "lon": 125.30751,
+        "position": "mapped",
+        "source": "OpenStreetMap node/4689918589"
+      },
+      {
+        "id": "osm-n6185350049",
+        "name": "Pantalan",
+        "lat": 12.08168,
+        "lon": 124.22432,
+        "position": "mapped",
+        "source": "OpenStreetMap node/6185350049"
+      },
+      {
+        "id": "osm-r3322017",
+        "name": "Pantalan Island",
+        "lat": 12.08126,
+        "lon": 124.23229,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/3322017"
+      },
+      {
+        "id": "osm-r13912950",
+        "name": "Calbayog Fish Port",
+        "lat": 12.06552,
+        "lon": 124.59211,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13912950"
+      },
+      {
+        "id": "osm-w246501179",
+        "name": "Tagapul-an Fish Port",
+        "lat": 12.04921,
+        "lon": 124.15784,
+        "position": "mapped",
+        "source": "OpenStreetMap way/246501179"
+      },
+      {
+        "id": "osm-w311488630",
+        "name": "Zummaraga Fish Landing",
+        "lat": 11.6385,
+        "lon": 124.83965,
+        "position": "mapped",
+        "source": "OpenStreetMap way/311488630"
+      },
+      {
+        "id": "osm-n3152381616",
+        "name": "Fishing harbor",
+        "lat": 11.62919,
+        "lon": 125.01752,
+        "position": "mapped",
+        "source": "OpenStreetMap node/3152381616"
+      },
+      {
+        "id": "osm-n2543099778",
+        "name": "Sabang Fish Port",
+        "lat": 11.6242,
+        "lon": 125.44216,
+        "position": "mapped",
+        "source": "OpenStreetMap node/2543099778"
+      },
+      {
+        "id": "osm-r13957115",
+        "name": "Libas Fishing Port",
+        "lat": 11.59594,
+        "lon": 122.72207,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13957115"
+      },
+      {
+        "id": "osm-w151568825",
+        "name": "Bancal Fishing Port",
+        "lat": 11.5572,
+        "lon": 123.16063,
+        "position": "mapped",
+        "source": "OpenStreetMap way/151568825"
+      },
+      {
+        "id": "osm-r14058365",
+        "name": "Ivisan Municipal Fish Port",
+        "lat": 11.54737,
+        "lon": 122.63629,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/14058365"
+      },
+      {
+        "id": "osm-n5447955909",
+        "name": "Pantalan",
+        "lat": 11.49997,
+        "lon": 123.16532,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5447955909"
+      },
+      {
+        "id": "osm-w470454821",
+        "name": "fishing port",
+        "lat": 11.4888,
+        "lon": 122.99571,
+        "position": "mapped",
+        "source": "OpenStreetMap way/470454821"
+      },
+      {
+        "id": "osm-n2527037864",
+        "name": "Pantalan",
+        "lat": 11.4373,
+        "lon": 122.9138,
+        "position": "mapped",
+        "source": "OpenStreetMap node/2527037864"
+      },
+      {
+        "id": "osm-r3646512",
+        "name": "Pantalan",
+        "lat": 11.43269,
+        "lon": 122.91409,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/3646512"
+      },
+      {
+        "id": "osm-n9311471712",
+        "name": "Pantalan Cabugcabug",
+        "lat": 11.43187,
+        "lon": 122.91913,
+        "position": "mapped",
+        "source": "OpenStreetMap node/9311471712"
+      },
+      {
+        "id": "osm-n11268553430",
+        "name": "Pantalan",
+        "lat": 11.32918,
+        "lon": 124.11422,
+        "position": "mapped",
+        "source": "OpenStreetMap node/11268553430"
+      },
+      {
+        "id": "osm-w165956559",
+        "name": "Pantalan Road",
+        "lat": 11.30297,
+        "lon": 124.37309,
+        "position": "mapped",
+        "source": "OpenStreetMap way/165956559"
+      },
+      {
+        "id": "osm-w532615637",
+        "name": "Fish Port",
+        "lat": 11.30268,
+        "lon": 124.68954,
+        "position": "mapped",
+        "source": "OpenStreetMap way/532615637"
+      },
+      {
+        "id": "osm-w288424575",
+        "name": "Pantalan Port Area",
+        "lat": 11.29917,
+        "lon": 124.36981,
+        "position": "mapped",
+        "source": "OpenStreetMap way/288424575"
+      },
+      {
+        "id": "osm-n2528091968",
+        "name": "Pantalan",
+        "lat": 11.28361,
+        "lon": 123.09834,
+        "position": "mapped",
+        "source": "OpenStreetMap node/2528091968"
+      },
+      {
+        "id": "osm-w821745120",
+        "name": "Tacloban City Fish Port",
+        "lat": 11.24711,
+        "lon": 124.99719,
+        "position": "mapped",
+        "source": "OpenStreetMap way/821745120"
+      },
+      {
+        "id": "osm-n2810321154",
+        "name": "Pantalan han Gen. McArthur",
+        "lat": 11.24692,
+        "lon": 125.543,
+        "position": "mapped",
+        "source": "OpenStreetMap node/2810321154"
+      },
+      {
+        "id": "osm-n2536010037",
+        "name": "Pantalan Han Matarinao",
+        "lat": 11.22951,
+        "lon": 125.59193,
+        "position": "mapped",
+        "source": "OpenStreetMap node/2536010037"
+      },
+      {
+        "id": "osm-n3116269673",
+        "name": "Concepcion Fishing Port",
+        "lat": 11.21645,
+        "lon": 123.11068,
+        "position": "mapped",
+        "source": "OpenStreetMap node/3116269673"
+      },
+      {
+        "id": "osm-n5489995106",
+        "name": "Pantalan Navarro",
+        "lat": 11.18373,
+        "lon": 123.05371,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5489995106"
+      },
+      {
+        "id": "osm-n3932208793",
+        "name": "Pantalan Nabaye Barangay Hall",
+        "lat": 11.16923,
+        "lon": 123.02686,
+        "position": "mapped",
+        "source": "OpenStreetMap node/3932208793"
+      },
+      {
+        "id": "osm-n9567371051",
+        "name": "Pantalan",
+        "lat": 11.16462,
+        "lon": 123.80545,
+        "position": "mapped",
+        "source": "OpenStreetMap node/9567371051"
+      },
+      {
+        "id": "osm-r22179651",
+        "name": "Lawa-an Municipal Fishing Port",
+        "lat": 11.13813,
+        "lon": 125.29944,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/22179651"
+      },
+      {
+        "id": "osm-w1156209379",
+        "name": "Fish port",
+        "lat": 11.12449,
+        "lon": 125.51855,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1156209379"
+      },
+      {
+        "id": "osm-w1330852599",
+        "name": "Pantalan Pier",
+        "lat": 11.10587,
+        "lon": 125.3897,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1330852599"
+      },
+      {
+        "id": "osm-w241414536",
+        "name": "San Remigio Fish Port",
+        "lat": 11.09213,
+        "lon": 123.94641,
+        "position": "mapped",
+        "source": "OpenStreetMap way/241414536"
+      },
+      {
+        "id": "osm-w902571669",
+        "name": "Bogo City Pantalan",
+        "lat": 11.05565,
+        "lon": 124.00239,
+        "position": "mapped",
+        "source": "OpenStreetMap way/902571669"
+      },
+      {
+        "id": "osm-w245429651",
+        "name": "Community Fish Landing Center",
+        "lat": 11.02916,
+        "lon": 125.7189,
+        "position": "mapped",
+        "source": "OpenStreetMap way/245429651"
+      },
+      {
+        "id": "osm-n5891850886",
+        "name": "Community Fish Landing Center",
+        "lat": 11.00225,
+        "lon": 123.20075,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5891850886"
+      },
+      {
+        "id": "osm-n5446913606",
+        "name": "Pantalan",
+        "lat": 10.96924,
+        "lon": 122.75691,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5446913606"
+      },
+      {
+        "id": "osm-r18570540",
+        "name": "Vito Fish Port",
+        "lat": 10.9064,
+        "lon": 123.51459,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/18570540"
+      },
+      {
+        "id": "osm-n9779298795",
+        "name": "Tarok Fish Port",
+        "lat": 10.90435,
+        "lon": 124.70282,
+        "position": "mapped",
+        "source": "OpenStreetMap node/9779298795"
+      },
+      {
+        "id": "osm-w1546490419",
+        "name": "Sogod Fish Port",
+        "lat": 10.77137,
+        "lon": 124.01461,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1546490419"
+      },
+      {
+        "id": "osm-w308844063",
+        "name": "San Jose Fish Port",
+        "lat": 10.74031,
+        "lon": 121.94155,
+        "position": "mapped",
+        "source": "OpenStreetMap way/308844063"
+      },
+      {
+        "id": "osm-n10167882718",
+        "name": "Pantalan",
+        "lat": 10.73024,
+        "lon": 123.82394,
+        "position": "mapped",
+        "source": "OpenStreetMap node/10167882718"
+      },
+      {
+        "id": "osm-n2605835253",
+        "name": "Iloilo Fish Port Complex Slipway",
+        "lat": 10.68981,
+        "lon": 122.56026,
+        "position": "mapped",
+        "source": "OpenStreetMap node/2605835253"
+      },
+      {
+        "id": "osm-w247079588",
+        "name": "Iloilo Fish Port Complex Admin Building",
+        "lat": 10.68923,
+        "lon": 122.55572,
+        "position": "mapped",
+        "source": "OpenStreetMap way/247079588"
+      },
+      {
+        "id": "osm-n5577473127",
+        "name": "No Fish Port",
+        "lat": 10.65817,
+        "lon": 122.3235,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5577473127"
+      },
+      {
+        "id": "osm-w1384011305",
+        "name": "San Joaquin Community Fish Landing Center",
+        "lat": 10.5856,
+        "lon": 122.13592,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1384011305"
+      },
+      {
+        "id": "osm-w957126142",
+        "name": "Danao City Fish Port",
+        "lat": 10.51794,
+        "lon": 124.02899,
+        "position": "mapped",
+        "source": "OpenStreetMap way/957126142"
+      },
+      {
+        "id": "osm-n5463856928",
+        "name": "Tobias Fornier Fish Landing Center",
+        "lat": 10.48733,
+        "lon": 121.92261,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5463856928"
+      },
+      {
+        "id": "osm-w1237205310",
+        "name": "Community Fish Landing Center",
+        "lat": 10.48152,
+        "lon": 123.42326,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1237205310"
+      },
+      {
+        "id": "osm-w628938107",
+        "name": "Suba Fish Port",
+        "lat": 10.28964,
+        "lon": 123.89179,
+        "position": "mapped",
+        "source": "OpenStreetMap way/628938107"
+      },
+      {
+        "id": "osm-w952167928",
+        "name": "Fish Landing Port",
+        "lat": 10.26171,
+        "lon": 125.17272,
+        "position": "mapped",
+        "source": "OpenStreetMap way/952167928"
+      },
+      {
+        "id": "osm-w312369485",
+        "name": "Malitbog Fish Port",
+        "lat": 10.1618,
+        "lon": 125.00175,
+        "position": "mapped",
+        "source": "OpenStreetMap way/312369485"
+      },
+      {
+        "id": "osm-n8435299764",
+        "name": "Isawan Sa Pantalan",
+        "lat": 10.15964,
+        "lon": 123.7099,
+        "position": "mapped",
+        "source": "OpenStreetMap node/8435299764"
+      },
+      {
+        "id": "osm-r14000137",
+        "name": "Aguisan Fish Port",
+        "lat": 10.15957,
+        "lon": 122.85789,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/14000137"
+      },
+      {
+        "id": "osm-r13831898",
+        "name": "Pantalan",
+        "lat": 10.15657,
+        "lon": 125.11901,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13831898"
+      },
+      {
+        "id": "osm-w125840883",
+        "name": "Macrohon Fish Port",
+        "lat": 10.10723,
+        "lon": 124.89945,
+        "position": "mapped",
+        "source": "OpenStreetMap way/125840883"
+      },
+      {
+        "id": "osm-w481333492",
+        "name": "Cambuhat Fish Port",
+        "lat": 10.05753,
+        "lon": 124.10334,
+        "position": "mapped",
+        "source": "OpenStreetMap way/481333492"
+      },
+      {
+        "id": "osm-w1041609524",
+        "name": "Talo-ot Fish Landing Center",
+        "lat": 9.95272,
+        "lon": 123.61873,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1041609524"
+      },
+      {
+        "id": "osm-n7795928485",
+        "name": "MABINI Fish Port",
+        "lat": 9.91976,
+        "lon": 124.56048,
+        "position": "mapped",
+        "source": "OpenStreetMap node/7795928485"
+      },
+      {
+        "id": "osm-w653921645",
+        "name": "Lungsoddaan Fish Port",
+        "lat": 9.91954,
+        "lon": 124.5499,
+        "position": "mapped",
+        "source": "OpenStreetMap way/653921645"
+      },
+      {
+        "id": "osm-r13316303",
+        "name": "Cogtong Fish Port",
+        "lat": 9.84089,
+        "lon": 124.52965,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13316303"
+      },
+      {
+        "id": "osm-n1758067925",
+        "name": "Tulay Fish Port",
+        "lat": 9.80114,
+        "lon": 123.7894,
+        "position": "mapped",
+        "source": "OpenStreetMap node/1758067925"
+      },
+      {
+        "id": "osm-r13972669",
+        "name": "Guindulman Municipal Fish Port",
+        "lat": 9.761,
+        "lon": 124.48844,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13972669"
+      },
+      {
+        "id": "osm-w1324928888",
+        "name": "Manga Fish Port",
+        "lat": 9.69981,
+        "lon": 123.85554,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1324928888"
+      },
+      {
+        "id": "osm-n2934176420",
+        "name": "Pantalan Travel Services",
+        "lat": 9.649,
+        "lon": 123.8506,
+        "position": "mapped",
+        "source": "OpenStreetMap node/2934176420"
+      },
+      {
+        "id": "osm-r13308387",
+        "name": "Loay Fish Port",
+        "lat": 9.60066,
+        "lon": 124.00936,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13308387"
+      },
+      {
+        "id": "osm-n6241139208",
+        "name": "Community Fish Landing",
+        "lat": 9.53438,
+        "lon": 125.52158,
+        "position": "mapped",
+        "source": "OpenStreetMap node/6241139208"
+      },
+      {
+        "id": "osm-n8064751472",
+        "name": "Fish Landing",
+        "lat": 9.27522,
+        "lon": 123.64839,
+        "position": "mapped",
+        "source": "OpenStreetMap node/8064751472"
+      },
+      {
+        "id": "osm-n5630477925",
+        "name": "Fish Port",
+        "lat": 9.1676,
+        "lon": 124.6372,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5630477925"
+      },
+      {
+        "id": "osm-w644294827",
+        "name": "Salay Fish Landing",
+        "lat": 8.86473,
+        "lon": 124.78759,
+        "position": "mapped",
+        "source": "OpenStreetMap way/644294827"
+      },
+      {
+        "id": "osm-w440287368",
+        "name": "Pahayahay sa Pantalan",
+        "lat": 8.82992,
+        "lon": 125.09856,
+        "position": "mapped",
+        "source": "OpenStreetMap way/440287368"
+      },
+      {
+        "id": "osm-n5742383021",
+        "name": "Dapitan City Fish Port",
+        "lat": 8.66216,
+        "lon": 123.42145,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5742383021"
+      },
+      {
+        "id": "osm-n13188048293",
+        "name": "Pantalan",
+        "lat": 8.63543,
+        "lon": 123.38182,
+        "position": "mapped",
+        "source": "OpenStreetMap node/13188048293"
+      },
+      {
+        "id": "osm-w1041629477",
+        "name": "Community Fish Landing Center",
+        "lat": 8.60592,
+        "lon": 123.72456,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1041629477"
+      },
+      {
+        "id": "osm-w1094664194",
+        "name": "Prosperidad Fish Landing",
+        "lat": 8.59785,
+        "lon": 125.91031,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1094664194"
+      },
+      {
+        "id": "osm-r13745331",
+        "name": "Opol Municipal Fish Port",
+        "lat": 8.52747,
+        "lon": 124.57239,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/13745331"
+      },
+      {
+        "id": "osm-w1531395571",
+        "name": "Kan-anan sa Pantalan",
+        "lat": 8.5112,
+        "lon": 123.26957,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1531395571"
+      },
+      {
+        "id": "osm-n4064659977",
+        "name": "San Francisco Fish Landing",
+        "lat": 8.51018,
+        "lon": 125.97913,
+        "position": "mapped",
+        "source": "OpenStreetMap node/4064659977"
+      },
+      {
+        "id": "osm-w614365417",
+        "name": "Oroquieta Fish Port",
+        "lat": 8.4946,
+        "lon": 123.79882,
+        "position": "mapped",
+        "source": "OpenStreetMap way/614365417"
+      },
+      {
+        "id": "osm-w1442252823",
+        "name": "Sinonoc Fish Port",
+        "lat": 8.30841,
+        "lon": 123.84903,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1442252823"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +706,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -142,7 +807,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -151,7 +816,7 @@
         "lon": 121
       },
       "valid_fraction": {
-        "chlor_a": 0.5822
+        "chlor_a": 0.0917
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -167,11 +832,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 85435,
-          "sha256": "3fd9eaebc146b3d6e809857dd882ff5a681063ff639ab03351319e1993cb3667"
+          "bytes": 66269,
+          "sha256": "d9e4447c2fde9a4c07445df05001e77b002b4b397905ca21e13f87040ce7303d"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:35Z"
+      "fetched_at": "2026-12-13T04:04:16Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -296,8 +961,43 @@
           "sha256": "803a1cbb186e5d79feec7f6aef6d1ef03fb23dfd01daaee56c1e1b0843aa1814"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:33Z"
+      "fetched_at": "2026-12-13T04:04:14Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 121,
+        "lon": 121
+      },
+      "valid_fraction": {
+        "chlor_a": 0.6635
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(8.0):1:(13.0)][(121.0):1:(126.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 91702,
+          "sha256": "d62cb9179a054bfbf437ef24ddac5d9a83d782b8fd791fd8e1618d194918bab2"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:18:01Z"
     }
   },
-  "built_at": "2026-12-13T03:14:35Z"
+  "built_at": "2026-12-13T04:18:01Z"
 }

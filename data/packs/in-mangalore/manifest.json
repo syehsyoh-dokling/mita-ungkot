@@ -13,15 +13,105 @@
     "timezone": "Asia/Kolkata",
     "ports": [
       {
-        "id": "mangalore",
-        "name": "Mangalore Fishing Harbour",
-        "lat": 12.85,
-        "lon": 74.82,
-        "position": "approximate"
+        "id": "osm-w173008361",
+        "name": "Malpe Port",
+        "lat": 13.34758,
+        "lon": 74.69945,
+        "position": "mapped",
+        "source": "OpenStreetMap way/173008361"
+      },
+      {
+        "id": "osm-w156026274",
+        "name": "Mangalore Fishing Port",
+        "lat": 12.85981,
+        "lon": 74.83257,
+        "position": "mapped",
+        "source": "OpenStreetMap way/156026274"
+      },
+      {
+        "id": "osm-w802021312",
+        "name": "Ajanur Fishing Harbour",
+        "lat": 12.3362,
+        "lon": 75.06524,
+        "position": "mapped",
+        "source": "OpenStreetMap way/802021312"
+      },
+      {
+        "id": "osm-n7448381146",
+        "name": "Ayikkara Fishing Harbour",
+        "lat": 11.85665,
+        "lon": 75.37551,
+        "position": "mapped",
+        "source": "OpenStreetMap node/7448381146"
+      },
+      {
+        "id": "osm-w1270376059",
+        "name": "Thalai Fishing Harbor",
+        "lat": 11.73199,
+        "lon": 75.50697,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1270376059"
+      },
+      {
+        "id": "osm-w484321290",
+        "name": "Fishing Harbour Lane",
+        "lat": 11.6981,
+        "lon": 75.5278,
+        "position": "mapped",
+        "source": "OpenStreetMap way/484321290"
+      },
+      {
+        "id": "osm-w484321294",
+        "name": "Fishing Harbour Lane",
+        "lat": 11.69587,
+        "lon": 75.53208,
+        "position": "mapped",
+        "source": "OpenStreetMap way/484321294"
+      },
+      {
+        "id": "osm-r6033291",
+        "name": "Puthiyappa Fishing Harbour",
+        "lat": 11.31908,
+        "lon": 75.7454,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/6033291"
+      },
+      {
+        "id": "osm-n10994982184",
+        "name": "Vellayil Fishing Harbour",
+        "lat": 11.26445,
+        "lon": 75.76395,
+        "position": "mapped",
+        "source": "OpenStreetMap node/10994982184"
+      },
+      {
+        "id": "osm-w843756797",
+        "name": "Pantalancheri Kulam",
+        "lat": 11.23382,
+        "lon": 76.07202,
+        "position": "mapped",
+        "source": "OpenStreetMap way/843756797"
+      },
+      {
+        "id": "osm-w836734865",
+        "name": "Pantalancheri Velu-Kulam",
+        "lat": 11.21937,
+        "lon": 76.07058,
+        "position": "mapped",
+        "source": "OpenStreetMap way/836734865"
+      },
+      {
+        "id": "osm-n4570924490",
+        "name": "Tanur Fishing Harbor",
+        "lat": 10.97697,
+        "lon": 75.86802,
+        "position": "mapped",
+        "source": "OpenStreetMap node/4570924490"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +131,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -147,7 +237,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -156,7 +246,7 @@
         "lon": 97
       },
       "valid_fraction": {
-        "chlor_a": 0.507
+        "chlor_a": 0.0638
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -172,11 +262,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 46549,
-          "sha256": "008cb052c5463feeb9eb8fc1a339ca16e37ddfc66f08405caaf87c3b70cee1cc"
+          "bytes": 41084,
+          "sha256": "816488a7a8d745380038cbef1fca55050b9add8670430548b6c81268d86c41a0"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:04Z"
+      "fetched_at": "2026-12-13T04:03:30Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -301,8 +391,43 @@
           "sha256": "209f789a3767f0d2a5c919eb24c22d0061cb4a78510f64faec7252f11d7f8ad1"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:02Z"
+      "fetched_at": "2026-12-13T04:03:28Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 102,
+        "lon": 97
+      },
+      "valid_fraction": {
+        "chlor_a": 0.2192
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(10.8):1:(15.0)][(72.5):1:(76.5)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 40603,
+          "sha256": "265308a616b70c2aae91dcd7279d2ff6b61989a57a51bb642650a1fbacb07b86"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:45Z"
     }
   },
-  "built_at": "2026-12-13T03:14:04Z"
+  "built_at": "2026-12-13T04:17:45Z"
 }

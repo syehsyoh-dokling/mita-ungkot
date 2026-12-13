@@ -13,15 +13,49 @@
     "timezone": "Asia/Kolkata",
     "ports": [
       {
-        "id": "kasimedu",
-        "name": "Kasimedu Fishing Harbour, Chennai",
-        "lat": 13.125,
-        "lon": 80.298,
-        "position": "approximate"
+        "id": "osm-w1395430771",
+        "name": "Tiruvottiyur Tuna Fishing Harbour Access Road",
+        "lat": 13.16604,
+        "lon": 80.30876,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1395430771"
+      },
+      {
+        "id": "osm-r2889839",
+        "name": "Kasimedu Fishing Harbour",
+        "lat": 13.12832,
+        "lon": 80.3004,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/2889839"
+      },
+      {
+        "id": "osm-n7083947986",
+        "name": "Kasimedu Fishing Harbour",
+        "lat": 13.11198,
+        "lon": 80.30253,
+        "position": "mapped",
+        "source": "OpenStreetMap node/7083947986"
+      },
+      {
+        "id": "osm-w668058867",
+        "name": "Puducherry Fishing Harbour",
+        "lat": 11.90922,
+        "lon": 79.82353,
+        "position": "mapped",
+        "source": "OpenStreetMap way/668058867"
+      },
+      {
+        "id": "osm-w645402164",
+        "name": "Fishing Harbour Road",
+        "lat": 10.91024,
+        "lon": 79.84405,
+        "position": "mapped",
+        "source": "OpenStreetMap way/645402164"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +75,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -147,7 +181,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -156,7 +190,7 @@
         "lon": 109
       },
       "valid_fraction": {
-        "chlor_a": 0.0271
+        "chlor_a": 0.0034
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -172,11 +206,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 28196,
-          "sha256": "bb68f7d10e62b2befd9908a1799173b81ba48559b241d1028ba3b78b64769c45"
+          "bytes": 25335,
+          "sha256": "c25ed01135c9071044113ab0c880c73aef9b416b7e968db1fb45dc57b9a5da43"
         }
       ],
-      "fetched_at": "2026-12-13T03:12:53Z"
+      "fetched_at": "2026-12-13T04:02:46Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -301,8 +335,43 @@
           "sha256": "5d1c790ba1ea2e923c5d07d48526def32ca0f4aaf1f9d0972c06ab7476366a99"
         }
       ],
-      "fetched_at": "2026-12-13T03:12:49Z"
+      "fetched_at": "2026-12-13T04:02:41Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 109,
+        "lon": 109
+      },
+      "valid_fraction": {
+        "chlor_a": 0.757
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(10.5):1:(15.0)][(79.5):1:(84.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 84509,
+          "sha256": "7a7812e3de7a89ada33516366a2f266b2cb4c31d08bfae7e6f15bea615f7c746"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:29Z"
     }
   },
-  "built_at": "2026-12-13T03:12:53Z"
+  "built_at": "2026-12-13T04:17:29Z"
 }

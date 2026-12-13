@@ -13,15 +13,217 @@
     "timezone": "Asia/Ho_Chi_Minh",
     "ports": [
       {
-        "id": "nha-trang",
-        "name": "Nha Trang",
-        "lat": 12.25,
-        "lon": 109.2,
-        "position": "approximate"
+        "id": "osm-n12128947555",
+        "name": "Cảng cá Vũng Chao",
+        "lat": 13.44624,
+        "lon": 109.29033,
+        "position": "mapped",
+        "source": "OpenStreetMap node/12128947555"
+      },
+      {
+        "id": "osm-w1309995039",
+        "name": "Cảng cá Vạn Phước",
+        "lat": 13.43992,
+        "lon": 109.22397,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1309995039"
+      },
+      {
+        "id": "osm-n5918928197",
+        "name": "Fishing Port",
+        "lat": 13.07603,
+        "lon": 109.33388,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5918928197"
+      },
+      {
+        "id": "osm-n5225841522",
+        "name": "Cảng cá Vĩnh Lương",
+        "lat": 12.33558,
+        "lon": 109.20396,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5225841522"
+      },
+      {
+        "id": "osm-w375214702",
+        "name": "Bến Cát",
+        "lat": 12.26195,
+        "lon": 109.07659,
+        "position": "mapped",
+        "source": "OpenStreetMap way/375214702"
+      },
+      {
+        "id": "osm-w126339532",
+        "name": "Đường Bến Cá",
+        "lat": 12.25269,
+        "lon": 109.18393,
+        "position": "mapped",
+        "source": "OpenStreetMap way/126339532"
+      },
+      {
+        "id": "osm-w1424159718",
+        "name": "Cảng cá Ninh Chử",
+        "lat": 11.59231,
+        "lon": 109.0484,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1424159718"
+      },
+      {
+        "id": "osm-w1532271398",
+        "name": "Cảng cá Cà Ná",
+        "lat": 11.34553,
+        "lon": 108.88591,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1532271398"
+      },
+      {
+        "id": "osm-w1532271397",
+        "name": "Cảng cá Cà Ná",
+        "lat": 11.34029,
+        "lon": 108.88378,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1532271397"
+      },
+      {
+        "id": "osm-w1593186008",
+        "name": "Đường cảng cá",
+        "lat": 11.22284,
+        "lon": 108.73895,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1593186008"
+      },
+      {
+        "id": "osm-w1455919740",
+        "name": "Cảng cá Phan Thiết",
+        "lat": 10.9218,
+        "lon": 108.10301,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1455919740"
+      },
+      {
+        "id": "osm-w321991606",
+        "name": "Cảng cá La Gi",
+        "lat": 10.65309,
+        "lon": 107.7742,
+        "position": "mapped",
+        "source": "OpenStreetMap way/321991606"
+      },
+      {
+        "id": "osm-w1286068159",
+        "name": "Đường liên cảng Cái Mép - Thị Vải",
+        "lat": 10.5638,
+        "lon": 107.05898,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1286068159"
+      },
+      {
+        "id": "osm-w147051032",
+        "name": "Đường liên cảng Cái Mép - Thị Vải",
+        "lat": 10.53968,
+        "lon": 107.03622,
+        "position": "mapped",
+        "source": "OpenStreetMap way/147051032"
+      },
+      {
+        "id": "osm-w1057174115",
+        "name": "Đường liên cảng Cái Mép - Thị Vải",
+        "lat": 10.53383,
+        "lon": 107.0312,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1057174115"
+      },
+      {
+        "id": "osm-w1582676010",
+        "name": "Đường liên cảng Cái Mép - Thị Vải",
+        "lat": 10.52695,
+        "lon": 107.02933,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1582676010"
+      },
+      {
+        "id": "osm-w1591848913",
+        "name": "Đường liên cảng Cái Mép - Thị Vải",
+        "lat": 10.51797,
+        "lon": 107.02339,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1591848913"
+      },
+      {
+        "id": "osm-w544398710",
+        "name": "Cảng Cái Mép",
+        "lat": 10.50896,
+        "lon": 107.01339,
+        "position": "mapped",
+        "source": "OpenStreetMap way/544398710"
+      },
+      {
+        "id": "osm-w259875667",
+        "name": "Đường liên cảng Cái Mép - Thị Vải",
+        "lat": 10.50583,
+        "lon": 107.01672,
+        "position": "mapped",
+        "source": "OpenStreetMap way/259875667"
+      },
+      {
+        "id": "osm-w595814994",
+        "name": "Đường liên cảng Cái Mép - Thị Vải",
+        "lat": 10.49295,
+        "lon": 107.01051,
+        "position": "mapped",
+        "source": "OpenStreetMap way/595814994"
+      },
+      {
+        "id": "osm-n6924691213",
+        "name": "Bến Cát",
+        "lat": 10.47147,
+        "lon": 107.37131,
+        "position": "mapped",
+        "source": "OpenStreetMap node/6924691213"
+      },
+      {
+        "id": "osm-w738707402",
+        "name": "Cảng cá Lộc An",
+        "lat": 10.46278,
+        "lon": 107.34873,
+        "position": "mapped",
+        "source": "OpenStreetMap way/738707402"
+      },
+      {
+        "id": "osm-n8997664220",
+        "name": "Hung Thai seafood port",
+        "lat": 10.42076,
+        "lon": 107.21211,
+        "position": "mapped",
+        "source": "OpenStreetMap node/8997664220"
+      },
+      {
+        "id": "osm-n13755350846",
+        "name": "Cảng Cát Lở",
+        "lat": 10.40834,
+        "lon": 107.13179,
+        "position": "mapped",
+        "source": "OpenStreetMap node/13755350846"
+      },
+      {
+        "id": "osm-w792920132",
+        "name": "Phuoc Hiep Fishing Port",
+        "lat": 10.40266,
+        "lon": 107.17953,
+        "position": "mapped",
+        "source": "OpenStreetMap way/792920132"
+      },
+      {
+        "id": "osm-w788793712",
+        "name": "Cảng cá phường 5",
+        "lat": 10.37509,
+        "lon": 107.07214,
+        "position": "mapped",
+        "source": "OpenStreetMap way/788793712"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +243,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -142,7 +344,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -151,7 +353,7 @@
         "lon": 121
       },
       "valid_fraction": {
-        "chlor_a": 0.1425
+        "chlor_a": 0.0178
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -167,11 +369,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 41674,
-          "sha256": "4a2296e989a1b2b3354d54cd4e32304dacfb7829041cb2d064b4dd74d9083493"
+          "bytes": 34297,
+          "sha256": "0199037655e3cf6ab7a30101679e63a93eb399c496aa7bbd6ebddc0a5038dec9"
         }
       ],
-      "fetched_at": "2026-12-13T03:15:14Z"
+      "fetched_at": "2026-12-13T04:04:35Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -296,8 +498,43 @@
           "sha256": "5140f8877f86d0ca2cc7a41696f8dcbb414470a7192f8af9d4fc7adced731aab"
         }
       ],
-      "fetched_at": "2026-12-13T03:15:13Z"
+      "fetched_at": "2026-12-13T04:04:33Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 133,
+        "lon": 121
+      },
+      "valid_fraction": {
+        "chlor_a": 0.6774
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(9.0):1:(14.5)][(107.0):1:(112.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 95576,
+          "sha256": "e32067de9ec945da56dc51bb71b8bd6ec2067a0a21ac9e67afe78da092dc59f4"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:19:12Z"
     }
   },
-  "built_at": "2026-12-13T03:15:14Z"
+  "built_at": "2026-12-13T04:19:12Z"
 }

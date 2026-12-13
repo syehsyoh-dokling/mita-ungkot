@@ -58,10 +58,10 @@
         1.486
       ],
       "depth_m": [
-        7.0,
-        46.0,
-        6000.0,
-        11000.0
+        100,
+        200,
+        6000,
+        11000
       ],
       "front_affinity": 0.6,
       "gears": [
@@ -225,41 +225,6 @@
         "decision": "kept starter: no reliable gain on held-out blocks",
         "n_train": 273,
         "n_test": 43
-      }
-    },
-    {
-      "id": "lemuru",
-      "name_id": "Lemuru",
-      "name_en": "Bali sardinella",
-      "scientific": "Sardinella lemuru",
-      "sst_c": [
-        23.0,
-        25.0,
-        28.0,
-        29.5
-      ],
-      "chl_mg_m3": [
-        0.3,
-        0.6,
-        4.0,
-        10.0
-      ],
-      "depth_m": [
-        10,
-        20,
-        100,
-        200
-      ],
-      "front_affinity": 0.5,
-      "gears": [
-        "pukat_cincin",
-        "bagan"
-      ],
-      "calibration": {
-        "label": "insufficient",
-        "decision": "too few independent records (need 60 train, 30 test)",
-        "n_train": 4,
-        "n_test": 1
       }
     }
   ]

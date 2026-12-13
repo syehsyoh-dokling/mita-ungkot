@@ -68,7 +68,8 @@ def language_model(settings: SettingsDep, session: SessionDep) -> Model:
         if chosen is not None:
             return chosen
     if settings.llm_enabled:
-        return OpenAICompatModel(settings.llm_base_url, settings.llm_api_key, settings.llm_model)
+        return OpenAICompatModel(settings.llm_base_url, settings.llm_api_key, settings.llm_model,
+                                 fallbacks=tuple(m.strip() for m in settings.llm_fallback_models.split(",")))
     return template_model
 
 

@@ -106,5 +106,6 @@ class Pack:
             "timezone": self.region.get("timezone", "UTC"),
             "built_at": self.manifest.get("built_at"),
             "ports": self.region.get("ports", []),
+            "ports_source": self.region.get("ports_source"),
             "layers": layers,
         }

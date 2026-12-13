@@ -18,10 +18,27 @@
         "lat": 17.695,
         "lon": 83.302,
         "position": "approximate"
+      },
+      {
+        "id": "osm-w1201702920",
+        "name": "Bhavanapadu Fishing Harbour",
+        "lat": 18.56256,
+        "lon": 84.34956,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1201702920"
+      },
+      {
+        "id": "osm-n4115260192",
+        "name": "Fishing Harbour",
+        "lat": 16.98429,
+        "lon": 82.28513,
+        "position": "mapped",
+        "source": "OpenStreetMap node/4115260192"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +58,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -266,13 +283,13 @@
           "sha256": "a66a9fbb3ba5ca2ca541086ce53d6d67f045bed1c2bc9fba65bfe06eeb19d51a"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:16Z"
+      "fetched_at": "2026-12-13T04:19:01Z"
     },
     "chlorophyll": {
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -281,7 +298,7 @@
         "lon": 109
       },
       "valid_fraction": {
-        "chlor_a": 0.2392
+        "chlor_a": 0.0083
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-11-10T12:00:00Z",
@@ -297,12 +314,47 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 61902,
-          "sha256": "1572e6cb440d189a56224fda6b224341386a9fd1d14e2ff17f5edf4bebba0c75"
+          "bytes": 37146,
+          "sha256": "5e974f37c209929ff935d241b6d7c1842a6e4c0b5e55368a942bbe50af5a8e97"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:18Z"
+      "fetched_at": "2026-12-13T04:19:07Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 97,
+        "lon": 109
+      },
+      "valid_fraction": {
+        "chlor_a": 0.2588
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(15.5):1:(19.5)][(82.0):1:(86.5)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 43812,
+          "sha256": "89c7e07032abf526b36e64430b44b6cca85761b78de738376c38afbdd5a3cc32"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:52Z"
     }
   },
-  "built_at": "2026-12-13T03:14:18Z"
+  "built_at": "2026-12-13T04:19:07Z"
 }

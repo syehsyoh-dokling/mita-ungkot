@@ -34,6 +34,15 @@ def _fetched_at(pack_dir: Path) -> str:
         return ""
 
 
+def _static(pack_dir: Path) -> str:
+    """The parts the server never refreshes itself: the region (ports included) and the reference tables."""
+    try:
+        manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+        return json.dumps([manifest.get("region"), manifest["layers"].get("reference", {}).get("files")], sort_keys=True)
+    except (OSError, KeyError, ValueError):
+        return ""
+
+
 def seed_packs(settings: Settings | None = None) -> list[str]:
     """Copy bundled packs into the writable packs dir when it does not have them yet."""
     settings = settings or get_settings()
@@ -46,7 +55,7 @@ def seed_packs(settings: Settings | None = None) -> list[str]:
         if not (src / "manifest.json").is_file():
             continue
         dest = target / src.name
-        if (dest / "manifest.json").is_file() and _fetched_at(src) <= _fetched_at(dest):
+        if (dest / "manifest.json").is_file() and _fetched_at(src) <= _fetched_at(dest) and _static(src) == _static(dest):
             continue
         shutil.copytree(src, dest, dirs_exist_ok=True)
         copied.append(src.name)

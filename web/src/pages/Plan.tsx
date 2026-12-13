@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../api";
-import { AddPoint } from "../AddPoint";
 import { BoatForm } from "../BoatForm";
 import { FuelCard } from "../FuelCard";
 import { dateOf, departureFields, openHours } from "../departure";
@@ -11,9 +10,10 @@ import { HomeMap, type Pin } from "../HomeMap";
 import { useI18n } from "../i18n";
 import { coords, errorText, fishList, fishName, locale, portName, regionName, vesselName } from "../names";
 import { usePlace } from "../place";
+import { FishPoints, RiskPoints } from "../PointLists";
 import { contains } from "../region";
 import { useSession } from "../state";
-import { places, samePlace, trip, type Choice } from "../trip";
+import { trip, type Choice } from "../trip";
 import type { AdviceBody, Lang, Outcome, Position } from "../types";
 import { useBoat } from "../useBoat";
 import { Result } from "./Result";
@@ -60,6 +60,8 @@ export function Plan() {
   const [form, setForm] = useState({ ...trip });
   const [busy, setBusy] = useState(pending !== null);
   const [error, setError] = useState<unknown>(null);
+  const [allPorts, setAllPorts] = useState(false);
+  const [portsShown, setPortsShown] = useState(10);
   const { choice, species, day, date, time, hours, radius, stops } = form;
   const spot = usePlace(radius);
   const { packs, here, pack, ref, land, loadError, fix, region, manual, gps, startGps, ports, ranked, near, listed, showPorts, outside } = spot;
@@ -217,12 +219,20 @@ export function Plan() {
             <h2 aria-hidden><Icon name="port" />{t("nearTpi", { r: radius })}</h2>
             {fix && !near.length && ranked.length > 0 && <p className="h-warn">{t("noTpiInRadius", { r: radius })}</p>}
             {!showPorts && <p className="h-hint" role="status">{t(gps === "wait" ? "gpsWaiting" : "tpiNeedGps")}</p>}
-            {showPorts && listed.map((p) => (
+            {showPorts && (choice?.kind === "port" && !allPorts ? listed.filter((p) => p.id === choice.id) : listed.slice(0, portsShown)).map((p) => (
               <label key={p.id} className={choice?.kind === "port" && choice.id === p.id ? "on" : ""}>
-                <input type="radio" name="tpi" checked={choice?.kind === "port" && choice.id === p.id} onChange={() => search({ kind: "port", id: p.id })} />
-                <b>{portName(p, lang)}</b>{p.km !== null && <span aria-live="polite">• {kilometres(p.km, lang)}</span>}
+                <input type="radio" name="tpi" checked={choice?.kind === "port" && choice.id === p.id} onChange={() => { setAllPorts(false); search({ kind: "port", id: p.id }); }} />
+                <span className="h-port"><b>{portName(p, lang)}</b>{p.kind_name && <small>{p.kind_name}{p.district ? ` · ${p.district}` : ""}</small>}</span>
+                {p.km !== null && <span aria-live="polite">• {kilometres(p.km, lang)}</span>}
               </label>
             ))}
+            {showPorts && choice?.kind === "port" && !allPorts && listed.length > 1 && (
+              <button type="button" className="h-more" onClick={() => setAllPorts(true)}>{t("changeTpi", { n: listed.length - 1 })}<Icon name="chevron" size={16} /></button>
+            )}
+            {showPorts && (choice?.kind !== "port" || allPorts) && listed.length > portsShown && (
+              <button type="button" className="h-more" onClick={() => setPortsShown((n) => n + 10)}>{t("seeMore", { n: listed.length - portsShown })}<Icon name="chevron" size={16} /></button>
+            )}
+            {showPorts && pack?.ports_source && <p className="h-hint">{t("portsSource", { s: pack.ports_source })}</p>}
             {loadError && (
               <div className="h-warn">{t("noteApi")} <button type="button" onClick={spot.retry}>{t("retry")}</button></div>
             )}
@@ -263,17 +273,8 @@ export function Plan() {
             {!busy && choice && !answer && <button type="button" className="h-again" onClick={() => search(choice)}>{t("again")}<Icon name="arrow" /></button>}
           </div>}
 
-          {answer && found > 0 && (
-            <div className="h-card">
-              <h2><Icon name="pin" />{t("pointsToPlan")}</h2>
-              {pins.filter((p) => p.ok).map((p) => (
-                <div className="p-pick" key={`${p.lat},${p.lon}`}>
-                  <span><b>{p.label}</b><small>{coords(p, lang)}</small></span>
-                  <AddPoint pack={answer.request.pack ?? answer.outcome.pack} point={{ lat: p.lat, lon: p.lon, species: places(answer.outcome.evidence.candidates).find((c) => samePlace(c, p))?.species ?? [] }} />
-                </div>
-              ))}
-            </div>
-          )}
+          {answer && (origin ?? center) && <FishPoints outcome={answer.outcome} origin={(origin ?? center)!} pack={answer.request.pack ?? answer.outcome.pack} />}
+          {answer && <RiskPoints outcome={answer.outcome} />}
 
           {answer && (
             <Result outcome={answer.outcome} request={asked ?? answer.request} places={pins.length} visit={found} radiusKm={shownRadius}

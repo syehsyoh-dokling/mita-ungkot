@@ -1,0 +1,79 @@
+import { useState } from "react";
+import { AddPoint } from "./AddPoint";
+import { Icon } from "./brand";
+import { haversineKm } from "./geo";
+import { useI18n, type Key } from "./i18n";
+import { coords, fishList, locale } from "./names";
+import type { Lang, Outcome, Position } from "./types";
+
+const PAGE = 10;
+const km = (v: number, lang: Lang) => `${v.toLocaleString(locale(lang), { maximumFractionDigits: v < 10 ? 1 : 0 })} km`;
+
+function More({ shown, total, onMore }: { shown: number; total: number; onMore: () => void }) {
+  const { t } = useI18n();
+  if (shown >= total) return null;
+  return <button type="button" className="h-more" onClick={onMore}>{t("seeMore", { n: total - shown })}<Icon name="chevron" size={16} /></button>;
+}
+
+/** Every predicted fish place within the radius, nearest first: which fish, how well the water matches, and whether it can be taken today. */
+export function FishPoints({ outcome, origin, pack }: { outcome: Outcome; origin: Position; pack: string }) {
+  const { t, lang } = useI18n();
+  const [shown, setShown] = useState(PAGE);
+  const ev = outcome.evidence;
+  const open = outcome.status === "answered" && outcome.answer?.decision === "go";
+  // zones of several species can share water: keep the best one per place
+  const best = [...ev.candidates].sort((a, b) => Number(b.feasible) - Number(a.feasible) || b.habitat_score - a.habitat_score);
+  const unique: typeof best = [];
+  for (const c of best) if (!unique.some((u) => haversineKm(u.lat, u.lon, c.lat, c.lon) < 3)) unique.push(c);
+  const list = unique
+    .map((c) => ({ ...c, km: haversineKm(origin.lat, origin.lon, c.lat, c.lon) }))
+    .sort((a, b) => a.km - b.km);
+  if (!list.length) return null;
+  return (
+    <div className="h-card h-list">
+      <h2><Icon name="fish" />{t("fishPointsTitle", { n: list.length })}</h2>
+      <p className="h-hint">{t("fishPointsLead")}</p>
+      <ol>
+        {list.slice(0, shown).map((c, i) => (
+          <li key={c.id} className={open && c.feasible ? "" : "dim"}>
+            <span className="h-no">{i + 1}</span>
+            <span>
+              <b>{fishList(c.species, t, ev.species_names)}</b>
+              <small>{km(c.km, lang)} · {t("habitat")} {Math.round(c.habitat_score * 100)}%{c.season_rate !== undefined ? ` · ${t("seasonShort")} ${Math.round(c.season_rate * 100)}%` : ""} · {coords(c, lang)}</small>
+              {!(open && c.feasible) && <small className="h-why">{c.blockers.length ? t("notToday") : t("notTodayTrip")}</small>}
+            </span>
+            {open && c.feasible && <AddPoint pack={pack} point={{ lat: c.lat, lon: c.lon, species: c.species }} />}
+          </li>
+        ))}
+      </ol>
+      <More shown={shown} total={list.length} onMore={() => setShown((s) => s + PAGE)} />
+    </div>
+  );
+}
+
+/** Places within the radius where waves, wind or current are a risk for this boat during the trip window. */
+export function RiskPoints({ outcome }: { outcome: Outcome }) {
+  const { t, lang } = useI18n();
+  const [shown, setShown] = useState(PAGE);
+  const list = outcome.evidence.hazard_points;
+  if (!list) return null;
+  return (
+    <div className="h-card h-list">
+      <h2><Icon name="warn" />{t("riskPointsTitle", { n: list.length })}</h2>
+      <p className="h-hint">{t("riskPointsLead")}</p>
+      {!list.length && <p className="h-box">{t("noRiskPoints")}</p>}
+      <ol>
+        {list.slice(0, shown).map((p, i) => (
+          <li key={`${p.lat},${p.lon}`}>
+            <span className="h-no bad">{i + 1}</span>
+            <span>
+              <b>{p.risks.map((r) => `${t(`risk_${r.kind}` as Key)} ${r.value.toLocaleString(locale(lang))} ${r.unit}`).join(" · ")}</b>
+              <small>{km(p.distance_km, lang)} · {coords(p, lang)}</small>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <More shown={shown} total={list.length} onMore={() => setShown((s) => s + PAGE)} />
+    </div>
+  );
+}

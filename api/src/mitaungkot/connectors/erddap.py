@@ -50,11 +50,19 @@ SPECS: dict[str, GridSpec] = {
     "chlorophyll": GridSpec(
         "chlorophyll",
         "erdMH1chla1day_R2022NRT",
-        {"chlorophyll": ("chlor_a", "mg m-3", "Chlorophyll-a concentration, gaps filled with the window mean")},
+        {"chlorophyll": ("chlor_a", "mg m-3", "Chlorophyll-a concentration as observed; cloud gaps left empty")},
         "NASA OBPG Aqua MODIS (R2022 NRT), served by NOAA CoastWatch",
         "NASA data policy, free to use and redistribute",
         steps=8,
-        fill_gaps_over_time=True,
+    ),
+    # monsoon cloud can hide a coast for a whole week: the same sensor's monthly composite fills what the days miss
+    "chlorophyll_month": GridSpec(
+        "chlorophyll_month",
+        "erdMH1chlamday_R2022NRT",
+        {"chlorophyll": ("chlor_a", "mg m-3", "Chlorophyll-a concentration, monthly composite")},
+        "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "NASA data policy, free to use and redistribute",
+        steps=2,
     ),
     "sea_level_currents": GridSpec(
         "sea_level_currents",

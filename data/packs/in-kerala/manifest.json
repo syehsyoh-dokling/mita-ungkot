@@ -18,10 +18,187 @@
         "lat": 9.965,
         "lon": 76.19,
         "position": "approximate"
+      },
+      {
+        "id": "osm-w802021312",
+        "name": "Ajanur Fishing Harbour",
+        "lat": 12.3362,
+        "lon": 75.06524,
+        "position": "mapped",
+        "source": "OpenStreetMap way/802021312"
+      },
+      {
+        "id": "osm-n7448381146",
+        "name": "Ayikkara Fishing Harbour",
+        "lat": 11.85665,
+        "lon": 75.37551,
+        "position": "mapped",
+        "source": "OpenStreetMap node/7448381146"
+      },
+      {
+        "id": "osm-w1270376059",
+        "name": "Thalai Fishing Harbor",
+        "lat": 11.73199,
+        "lon": 75.50697,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1270376059"
+      },
+      {
+        "id": "osm-w484321290",
+        "name": "Fishing Harbour Lane",
+        "lat": 11.6981,
+        "lon": 75.5278,
+        "position": "mapped",
+        "source": "OpenStreetMap way/484321290"
+      },
+      {
+        "id": "osm-w484321294",
+        "name": "Fishing Harbour Lane",
+        "lat": 11.69587,
+        "lon": 75.53208,
+        "position": "mapped",
+        "source": "OpenStreetMap way/484321294"
+      },
+      {
+        "id": "osm-r6033291",
+        "name": "Puthiyappa Fishing Harbour",
+        "lat": 11.31908,
+        "lon": 75.7454,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/6033291"
+      },
+      {
+        "id": "osm-n10994982184",
+        "name": "Vellayil Fishing Harbour",
+        "lat": 11.26445,
+        "lon": 75.76395,
+        "position": "mapped",
+        "source": "OpenStreetMap node/10994982184"
+      },
+      {
+        "id": "osm-w843756797",
+        "name": "Pantalancheri Kulam",
+        "lat": 11.23382,
+        "lon": 76.07202,
+        "position": "mapped",
+        "source": "OpenStreetMap way/843756797"
+      },
+      {
+        "id": "osm-w836734865",
+        "name": "Pantalancheri Velu-Kulam",
+        "lat": 11.21937,
+        "lon": 76.07058,
+        "position": "mapped",
+        "source": "OpenStreetMap way/836734865"
+      },
+      {
+        "id": "osm-n4570924490",
+        "name": "Tanur Fishing Harbor",
+        "lat": 10.97697,
+        "lon": 75.86802,
+        "position": "mapped",
+        "source": "OpenStreetMap node/4570924490"
+      },
+      {
+        "id": "osm-n8900466617",
+        "name": "Munakkakadav Fish landing centre",
+        "lat": 10.52754,
+        "lon": 76.03094,
+        "position": "mapped",
+        "source": "OpenStreetMap node/8900466617"
+      },
+      {
+        "id": "osm-w661712434",
+        "name": "Fish Landing Centre",
+        "lat": 10.43094,
+        "lon": 76.07794,
+        "position": "mapped",
+        "source": "OpenStreetMap way/661712434"
+      },
+      {
+        "id": "osm-w722702820",
+        "name": "Thoppumpady Fishing Harbour",
+        "lat": 9.93867,
+        "lon": 76.26235,
+        "position": "mapped",
+        "source": "OpenStreetMap way/722702820"
+      },
+      {
+        "id": "osm-n5645327250",
+        "name": "Chethi Fishing Harbour",
+        "lat": 9.62373,
+        "lon": 76.29591,
+        "position": "mapped",
+        "source": "OpenStreetMap node/5645327250"
+      },
+      {
+        "id": "osm-w632826791",
+        "name": "Punappara Fish Landing Centre",
+        "lat": 9.42422,
+        "lon": 76.33676,
+        "position": "mapped",
+        "source": "OpenStreetMap way/632826791"
+      },
+      {
+        "id": "osm-w802009633",
+        "name": "Old Fishing Harbour",
+        "lat": 9.11774,
+        "lon": 76.47669,
+        "position": "mapped",
+        "source": "OpenStreetMap way/802009633"
+      },
+      {
+        "id": "osm-n7499282065",
+        "name": "Onambalam Fish Landing Centre",
+        "lat": 8.99806,
+        "lon": 76.6643,
+        "position": "mapped",
+        "source": "OpenStreetMap node/7499282065"
+      },
+      {
+        "id": "osm-w389894101",
+        "name": "Fishing Harbour Road",
+        "lat": 8.93796,
+        "lon": 76.53881,
+        "position": "mapped",
+        "source": "OpenStreetMap way/389894101"
+      },
+      {
+        "id": "osm-n14102634211",
+        "name": "Fishing Harbour Main entrance",
+        "lat": 8.88235,
+        "lon": 76.57526,
+        "position": "mapped",
+        "source": "OpenStreetMap node/14102634211"
+      },
+      {
+        "id": "osm-w401389956",
+        "name": "Perumathura Fishing Harbour",
+        "lat": 8.63604,
+        "lon": 76.78579,
+        "position": "mapped",
+        "source": "OpenStreetMap way/401389956"
+      },
+      {
+        "id": "osm-n3983551458",
+        "name": "Poonthura Fishing Harbour",
+        "lat": 8.43517,
+        "lon": 76.94943,
+        "position": "mapped",
+        "source": "OpenStreetMap node/3983551458"
+      },
+      {
+        "id": "osm-w1081579630",
+        "name": "Erayumanthurai Fishing Harbour",
+        "lat": 8.24286,
+        "lon": 77.16562,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1081579630"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +218,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -147,7 +324,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -156,7 +333,7 @@
         "lon": 97
       },
       "valid_fraction": {
-        "chlor_a": 0.3482
+        "chlor_a": 0.0439
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -172,11 +349,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 43790,
-          "sha256": "01ace50939c96b9aad38ed915432cdb915b3eac4d47c212a4d9f4f9b636ef64f"
+          "bytes": 37630,
+          "sha256": "8695816e38d617f8ba8a9578b6e88f749e8f2f861be095cca881ff746e7c17ac"
         }
       ],
-      "fetched_at": "2026-12-13T03:13:49Z"
+      "fetched_at": "2026-12-13T04:03:14Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -301,8 +478,43 @@
           "sha256": "99bc76595bb14013d2226997817bdff4c08835c80df197fdcaf24d2cee0c1e7e"
         }
       ],
-      "fetched_at": "2026-12-13T03:13:46Z"
+      "fetched_at": "2026-12-13T04:03:13Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 109,
+        "lon": 97
+      },
+      "valid_fraction": {
+        "chlor_a": 0.4086
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(8.0):1:(12.5)][(73.5):1:(77.5)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 54529,
+          "sha256": "670f185e292bc865714d3c3ec085b32849d37ea3264f4db76fa5727517b651c2"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:39Z"
     }
   },
-  "built_at": "2026-12-13T03:13:49Z"
+  "built_at": "2026-12-13T04:17:39Z"
 }

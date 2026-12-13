@@ -197,6 +197,11 @@ def test_engine_picks_the_departure_time_among_candidates(client, advice_body):
 def test_advice_accepts_radius_and_stops(client, advice_body):
     r = client.post(f"{API}/advice", json={**advice_body, "radius_km": 60, "stops": 2}).json()
     ev = r["evidence"]
-    assert ev["radius_km"] == 60 and ev["itinerary"]["requested"] == 2 and ev["itinerary"]["achieved"] >= 1
+    assert ev["radius_km"] == 60
+    # a trip is planned only when some place in the radius can be reached and fished safely today
+    if any(c["feasible"] for c in ev["candidates"]):
+        assert ev["itinerary"]["requested"] == 2 and ev["itinerary"]["achieved"] >= 1
+    else:
+        assert "itinerary" not in ev and r["answer"]["decision"] == "no_go"
     assert client.post(f"{API}/advice", json={**advice_body, "radius_km": 1}).status_code == 422
     assert client.post(f"{API}/advice", json={**advice_body, "stops": 9}).status_code == 422

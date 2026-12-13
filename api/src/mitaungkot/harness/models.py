@@ -138,7 +138,7 @@ class OpenAICompatModel:
 
     def __init__(
         self, base_url: str, api_key: str, model: str, timeout: float = 30.0, client: httpx.Client | None = None,
-        extra_headers: dict[str, str] | None = None,
+        extra_headers: dict[str, str] | None = None, fallbacks: tuple[str, ...] = (),
     ) -> None:
         self.endpoint = base_url.rstrip("/")
         if not self.endpoint.endswith("/chat/completions"):
@@ -146,19 +146,25 @@ class OpenAICompatModel:
         self.api_key, self.model, self.timeout = api_key, model, timeout
         self._client = client
         self.extra_headers = extra_headers or {}
+        #: tried in order when the provider cannot serve a model right now (taken down, degraded, empty reply)
+        self.fallbacks = tuple(m for m in fallbacks if m and m != model)
 
     def __call__(self, request: dict[str, Any], evidence: dict[str, Any], feedback: list[dict[str, str]]) -> dict[str, Any]:
-        body = {
-            "model": self.model,
-            "temperature": 0,
-            "messages": [{"role": "user", "content": build_prompt(request, evidence, feedback)}],
-        }
+        prompt = build_prompt(request, evidence, feedback)
         headers = {"Authorization": f"Bearer {self.api_key}", **self.extra_headers}
         client = self._client or httpx.Client(timeout=self.timeout)
         try:
-            response = client.post(self.endpoint, json=body, headers=headers)
-            response.raise_for_status()
-            return _tidy(parse_json_answer(response.json()["choices"][0]["message"]["content"]))
+            for index, model in enumerate((self.model, *self.fallbacks)):
+                body = {"model": model, "temperature": 0, "messages": [{"role": "user", "content": prompt}]}
+                response = client.post(self.endpoint, json=body, headers=headers)
+                content = response.json()["choices"][0]["message"].get("content") if response.status_code == 200 else None
+                if content or index == len(self.fallbacks):
+                    response.raise_for_status()
+                    if not content:
+                        raise ValueError(f"{model} returned an empty reply")
+                    self.used = model
+                    return _tidy(parse_json_answer(content))
+            raise AssertionError("unreachable")
         finally:
             if self._client is None:
                 client.close()

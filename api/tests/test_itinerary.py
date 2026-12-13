@@ -54,7 +54,8 @@ def test_several_stops_are_ordered_routed_and_fuelled_for_the_whole_trip(pack):
     one = build_evidence(pack, {**BASE, "stops": 1}, AS_OF, lang="en")["itinerary"]
     assert 1 <= it["achieved"] <= 3 and it["requested"] == 3
     assert len(it["stops"]) == it["achieved"] == len(it["stop_waypoint_index"])
-    assert it["waypoints"][0] == [LAMPULO["lat"], LAMPULO["lon"]]
+    # the route starts at the water next to the given origin (the official harbour position, KKP PIPP)
+    assert float(haversine_km(LAMPULO["lat"], LAMPULO["lon"], *it["waypoints"][0])) < 3
     for stop, idx in zip(it["stops"], it["stop_waypoint_index"], strict=True):
         assert it["waypoints"][idx] == [stop["lat"], stop["lon"]]
     assert it["fuel"]["fits_tank"] and it["safety"]["status"] == "ok"

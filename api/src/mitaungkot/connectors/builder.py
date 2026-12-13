@@ -26,7 +26,7 @@ from .erddap import SPECS, ConnectorError, describe, fetch_grid, source_url
 from .regions import Region
 
 SCHEMA_VERSION = 1
-REFRESHABLE = ("sst", "chlorophyll", "sea_level_currents", "marine_forecast")
+REFRESHABLE = ("sst", "chlorophyll", "chlorophyll_month", "sea_level_currents", "marine_forecast")
 BUILD_ORDER = ("bathymetry", *REFRESHABLE)
 REQUIRED_FOR_BUILD = ("bathymetry", "sst", "marine_forecast")
 LICENSE_FORECAST = "CC BY 4.0; free API tier is for non-commercial use"
@@ -77,7 +77,7 @@ def _fetch_layer(layer: str, bbox: list[float], client: httpx.Client) -> tuple[x
     try:
         ds = fetch_grid(spec, bbox, client)
     except ConnectorError:
-        if not (spec.fill_gaps_over_time and spec.steps):
+        if not (spec.layer == "chlorophyll" and spec.steps):  # a cloudy week: look further back
             raise
         spec = replace(spec, steps=spec.steps * 4)
         ds = fetch_grid(spec, bbox, client)

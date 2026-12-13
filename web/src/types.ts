@@ -9,10 +9,10 @@ export interface Vessel {
 }
 export type BoatSpecs = Partial<Pick<Vessel, "speed_kn" | "cruise_lph" | "tank_l" | "max_wave_m" | "max_wind_ms">>;
 export interface Species { id: string; name_id: string; name_en: string; gears: string[]; calibration?: { label: string } }
-export interface Port { id: string; name: string; lat: number; lon: number }
+export interface Port { id: string; name: string; lat: number; lon: number; kind_name?: string; district?: string }
 
 export interface LayerInfo { status: string; time_end?: string; age_days?: number; provider?: string }
-export interface PackSummary { id: string; name: string; bbox: number[]; timezone: string; built_at: string; ports: Port[]; layers: Record<string, LayerInfo> }
+export interface PackSummary { id: string; name: string; bbox: number[]; timezone: string; built_at: string; ports: Port[]; ports_source?: string; layers: Record<string, LayerInfo> }
 
 export interface RegionAt { status: "ready" | "building" | "unavailable"; pack?: string; reason?: string; launch?: { lat: number; lon: number; km: number } | null }
 
@@ -25,7 +25,7 @@ export interface SeaState { status: string; max_wave_m?: number; max_wind_ms?: n
 export interface Candidate {
   id: string; species: string[]; lat: number; lon: number; habitat_score: number; feasible: boolean;
   blockers: string[]; route: Route | null; fuel: FuelPlan | null; safety: SeaState | null;
-  drivers: Record<string, number>;
+  drivers: Record<string, number | null> & { chl_borrowed?: boolean; chl_front_distance_km?: number | null; area_radius_km?: number };
   season_rate?: number;
   species_scores?: Record<string, number>;
   climate?: Record<string, SeasonCompare>;
@@ -38,6 +38,7 @@ export interface DataState { status: string; age_days?: number; time_end?: strin
 export interface Receipt { id: string; quantity: string; unit: string; primary: { engine: string; value: unknown }; secondary: { engine: string; value: unknown } | null; difference: number | null; status: string; extra?: { sandbox_id?: string } }
 export interface Evidence {
   radius_km?: number; itinerary?: Itinerary; region_limited?: unknown; season?: { rates: Record<string, number>; years: [number, number]; source: string };
+  hazard_points?: { lat: number; lon: number; distance_km: number; risks: { kind: string; value: number; unit: string; limit: number }[] }[];
   recommended_id: string | null; candidates: Candidate[]; blockers: Blocker[]; confidence: "high" | "medium" | "low";
   data: Record<string, DataState>; species_names: Record<string, string>; origin: Position; depart_time: string; timezone: string;
   verification?: { status: string; counts: { agree: number; disagree: number; unavailable: number }; receipts: Receipt[]; engines: { primary: string; secondary: string[] }; sandbox?: { status: string; reason?: string; sandbox_id?: string; provider?: string } };

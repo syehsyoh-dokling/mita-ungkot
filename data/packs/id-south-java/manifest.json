@@ -13,15 +13,1494 @@
     "timezone": "Asia/Jakarta",
     "ports": [
       {
-        "id": "pelabuhan-ratu",
-        "name": "Pelabuhan Ratu",
-        "lat": -7.0,
-        "lon": 106.55,
-        "position": "approximate"
+        "id": "kkp-572.18.09",
+        "name": "PPP. Kota Agung",
+        "lat": -5.50048,
+        "lon": 104.62006,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Tanggamus",
+        "source": "KKP PIPP 572.18.09"
+      },
+      {
+        "id": "kkp-572.18.04",
+        "name": "PPI. Rangai",
+        "lat": -5.54064,
+        "lon": 105.36391,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Lampung Selatan",
+        "source": "KKP PIPP 572.18.04"
+      },
+      {
+        "id": "kkp-572.18.14",
+        "name": "CP. Guring",
+        "lat": -5.58617,
+        "lon": 104.5564,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pesisir Barat",
+        "source": "KKP PIPP 572.18.14"
+      },
+      {
+        "id": "kkp-572.18.10",
+        "name": "CP. Tegineneng",
+        "lat": -5.61061,
+        "lon": 104.79607,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Tanggamus",
+        "source": "KKP PIPP 572.18.10"
+      },
+      {
+        "id": "kkp-572.18.17",
+        "name": "PP. Durian",
+        "lat": -5.61986,
+        "lon": 105.18236,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pasawaran",
+        "source": "KKP PIPP 572.18.17"
+      },
+      {
+        "id": "kkp-572.18.12",
+        "name": "CP. Tanjung Jaya",
+        "lat": -5.62155,
+        "lon": 104.82922,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Tanggamus",
+        "source": "KKP PIPP 572.18.12"
+      },
+      {
+        "id": "kkp-572.18.15",
+        "name": "PP. Bengkunat",
+        "lat": -5.63419,
+        "lon": 104.30745,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pesisir Barat",
+        "source": "KKP PIPP 572.18.15"
+      },
+      {
+        "id": "kkp-572.18.01",
+        "name": "PPI. Ketapang",
+        "lat": -5.74122,
+        "lon": 105.79686,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Lampung Selatan",
+        "source": "KKP PIPP 572.18.01"
+      },
+      {
+        "id": "kkp-572.18.03",
+        "name": "PPI. Kalianda",
+        "lat": -5.74219,
+        "lon": 105.58854,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Lampung Selatan",
+        "source": "KKP PIPP 572.18.03"
+      },
+      {
+        "id": "kkp-712.31.07",
+        "name": "CP. Pulau Pramuka",
+        "lat": -5.74283,
+        "lon": 106.61408,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Administrasi Kepulauan Seribu",
+        "source": "KKP PIPP 712.31.07"
+      },
+      {
+        "id": "kkp-572.18.11",
+        "name": "CP. Penyandingan",
+        "lat": -5.77547,
+        "lon": 105.10734,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Tanggamus",
+        "source": "KKP PIPP 572.18.11"
+      },
+      {
+        "id": "kkp-572.18.07",
+        "name": "PP. Kunjir",
+        "lat": -5.8361,
+        "lon": 105.64721,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Lampung Selatan",
+        "source": "KKP PIPP 572.18.07"
+      },
+      {
+        "id": "kkp-572.18.06",
+        "name": "PP. Way Muli",
+        "lat": -5.83742,
+        "lon": 105.63914,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Lampung Selatan",
+        "source": "KKP PIPP 572.18.06"
+      },
+      {
+        "id": "kkp-572.18.02",
+        "name": "PP. Kramat",
+        "lat": -5.84989,
+        "lon": 105.76645,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Lampung Selatan",
+        "source": "KKP PIPP 572.18.02"
+      },
+      {
+        "id": "kkp-572.18.05",
+        "name": "PPI. Muara Piluk Bakauheni",
+        "lat": -5.86324,
+        "lon": 105.75819,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Lampung Selatan",
+        "source": "KKP PIPP 572.18.05"
+      },
+      {
+        "id": "kkp-712.36.08",
+        "name": "PP. Pulokali",
+        "lat": -5.90324,
+        "lon": 106.08768,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Serang",
+        "source": "KKP PIPP 712.36.08"
+      },
+      {
+        "id": "kkp-712.36.04",
+        "name": "CP. Lontar",
+        "lat": -5.96811,
+        "lon": 106.30417,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Serang",
+        "source": "KKP PIPP 712.36.04"
+      },
+      {
+        "id": "kkp-712.36.07",
+        "name": "CP. Wadas",
+        "lat": -5.98493,
+        "lon": 106.08944,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Serang",
+        "source": "KKP PIPP 712.36.07"
+      },
+      {
+        "id": "kkp-712.32.47",
+        "name": "CP. Muara Gembong",
+        "lat": -5.98543,
+        "lon": 107.04247,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Bekasi",
+        "source": "KKP PIPP 712.32.47"
+      },
+      {
+        "id": "kkp-712.36.06",
+        "name": "CP. Terate",
+        "lat": -6.00297,
+        "lon": 106.09173,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Serang",
+        "source": "KKP PIPP 712.36.06"
+      },
+      {
+        "id": "kkp-712.36.01",
+        "name": "CP. Tanjung Pasir",
+        "lat": -6.01874,
+        "lon": 106.67115,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Tangerang",
+        "source": "KKP PIPP 712.36.01"
+      },
+      {
+        "id": "kkp-712.36.05",
+        "name": "PPN. Karangantu",
+        "lat": -6.03052,
+        "lon": 106.16397,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kota Serang",
+        "source": "KKP PIPP 712.36.05"
+      },
+      {
+        "id": "kkp-712.36.02",
+        "name": "PP. Cituis",
+        "lat": -6.03156,
+        "lon": 106.57747,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Tangerang",
+        "source": "KKP PIPP 712.36.02"
+      },
+      {
+        "id": "kkp-572.36.09",
+        "name": "CP. Anyer",
+        "lat": -6.04732,
+        "lon": 105.92345,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Serang",
+        "source": "KKP PIPP 572.36.09"
+      },
+      {
+        "id": "kkp-712.36.03",
+        "name": "PP. Kronjo",
+        "lat": -6.05479,
+        "lon": 106.4277,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Tangerang",
+        "source": "KKP PIPP 712.36.03"
+      },
+      {
+        "id": "kkp-712.32.24",
+        "name": "PP. Sungaibuntu",
+        "lat": -6.05624,
+        "lon": 107.41165,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Karawang",
+        "source": "KKP PIPP 712.32.24"
+      },
+      {
+        "id": "kkp-712.32.23",
+        "name": "PP. Pal jaya",
+        "lat": -6.0815,
+        "lon": 107.00174,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Bekasi",
+        "source": "KKP PIPP 712.32.23"
+      },
+      {
+        "id": "kkp-712.32.27",
+        "name": "PP. Pakisjaya",
+        "lat": -6.08152,
+        "lon": 107.0014,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Karawang",
+        "source": "KKP PIPP 712.32.27"
+      },
+      {
+        "id": "kkp-712.31.03",
+        "name": "PP. Kamal Muara",
+        "lat": -6.09162,
+        "lon": 106.72558,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Administrasi Jakarta Utara",
+        "source": "KKP PIPP 712.31.03"
+      },
+      {
+        "id": "kkp-712.31.06",
+        "name": "CP. Kalibaru Cilincing Marunda (KCM)",
+        "lat": -6.09623,
+        "lon": 106.93611,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kota Administrasi Jakarta Utara",
+        "source": "KKP PIPP 712.31.06"
+      },
+      {
+        "id": "kkp-712.31.04",
+        "name": "PP. Cilincing",
+        "lat": -6.09793,
+        "lon": 106.93944,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Administrasi Jakarta Utara",
+        "source": "KKP PIPP 712.31.04"
+      },
+      {
+        "id": "kkp-712.31.02",
+        "name": "PPS. Nizam Zachman",
+        "lat": -6.09954,
+        "lon": 106.79976,
+        "position": "official",
+        "kind": "PPS",
+        "kind_name": "Pelabuhan Perikanan Samudera",
+        "district": "Kota Administrasi Jakarta Utara",
+        "source": "KKP PIPP 712.31.02"
+      },
+      {
+        "id": "kkp-712.31.05",
+        "name": "PP. Kalibaru",
+        "lat": -6.10247,
+        "lon": 106.91999,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Administrasi Jakarta Utara",
+        "source": "KKP PIPP 712.31.05"
+      },
+      {
+        "id": "kkp-712.31.01",
+        "name": "PPN. Muara Angke",
+        "lat": -6.10953,
+        "lon": 106.77401,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kota Administrasi Jakarta Utara",
+        "source": "KKP PIPP 712.31.01"
+      },
+      {
+        "id": "kkp-712.36.21",
+        "name": "CP. Argawana",
+        "lat": -6.11697,
+        "lon": 106.15181,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Serang",
+        "source": "KKP PIPP 712.36.21"
+      },
+      {
+        "id": "kkp-712.32.26",
+        "name": "PPP. Ciparage",
+        "lat": -6.15944,
+        "lon": 107.49106,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Karawang",
+        "source": "KKP PIPP 712.32.26"
+      },
+      {
+        "id": "kkp-712.32.25",
+        "name": "PP. Pasir putih",
+        "lat": -6.17881,
+        "lon": 107.54808,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Karawang",
+        "source": "KKP PIPP 712.32.25"
+      },
+      {
+        "id": "kkp-572.36.10",
+        "name": "CP. Pasauran",
+        "lat": -6.23287,
+        "lon": 105.8304,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Serang",
+        "source": "KKP PIPP 572.36.10"
+      },
+      {
+        "id": "kkp-712.32.28",
+        "name": "PPP. Muara ciasem",
+        "lat": -6.23757,
+        "lon": 107.70129,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Subang",
+        "source": "KKP PIPP 712.32.28"
+      },
+      {
+        "id": "kkp-572.36.11",
+        "name": "CP. Sukanagara",
+        "lat": -6.25696,
+        "lon": 105.82974,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pandeglang",
+        "source": "KKP PIPP 572.36.11"
+      },
+      {
+        "id": "kkp-712.32.29",
+        "name": "PPP. Blanakan",
+        "lat": -6.26899,
+        "lon": 107.66298,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Subang",
+        "source": "KKP PIPP 712.32.29"
+      },
+      {
+        "id": "kkp-712.32.30",
+        "name": "PP. Sukahaji (bugel)",
+        "lat": -6.30184,
+        "lon": 108.01361,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.30"
+      },
+      {
+        "id": "kkp-712.32.32",
+        "name": "PP. Pabean Udik",
+        "lat": -6.30644,
+        "lon": 108.35616,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.32"
+      },
+      {
+        "id": "kkp-712.32.31",
+        "name": "PP. Karangsong",
+        "lat": -6.30715,
+        "lon": 108.35695,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.31"
+      },
+      {
+        "id": "kkp-712.32.35",
+        "name": "PPP. Eretan",
+        "lat": -6.32414,
+        "lon": 108.08775,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.35"
+      },
+      {
+        "id": "kkp-572.36.12",
+        "name": "PPP. Labuan",
+        "lat": -6.37192,
+        "lon": 105.82266,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Pandeglang",
+        "source": "KKP PIPP 572.36.12"
+      },
+      {
+        "id": "kkp-712.32.37",
+        "name": "PP. Majakerta",
+        "lat": -6.3849,
+        "lon": 108.40627,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.37"
+      },
+      {
+        "id": "kkp-712.32.33",
+        "name": "PP. Juntinyuat (Glayem)",
+        "lat": -6.41442,
+        "lon": 108.43212,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.33"
+      },
+      {
+        "id": "kkp-712.32.34",
+        "name": "PP. Dadap",
+        "lat": -6.43831,
+        "lon": 108.45821,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.34"
+      },
+      {
+        "id": "kkp-712.32.36",
+        "name": "PP. Tegal agung",
+        "lat": -6.46235,
+        "lon": 108.48332,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Indramayu",
+        "source": "KKP PIPP 712.32.36"
+      },
+      {
+        "id": "kkp-572.36.13",
+        "name": "PP. Sidamukti",
+        "lat": -6.48944,
+        "lon": 105.79942,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pandeglang",
+        "source": "KKP PIPP 572.36.13"
+      },
+      {
+        "id": "kkp-572.36.14",
+        "name": "PP. Panimbang",
+        "lat": -6.49183,
+        "lon": 105.79697,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pandeglang",
+        "source": "KKP PIPP 572.36.14"
+      },
+      {
+        "id": "kkp-712.32.41",
+        "name": "PP. Bungko lor",
+        "lat": -6.54658,
+        "lon": 108.51799,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cirebon",
+        "source": "KKP PIPP 712.32.41"
+      },
+      {
+        "id": "kkp-712.32.42",
+        "name": "PP. Karang reja",
+        "lat": -6.62922,
+        "lon": 108.52601,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cirebon",
+        "source": "KKP PIPP 712.32.42"
+      },
+      {
+        "id": "kkp-712.32.43",
+        "name": "PPP. Bondet",
+        "lat": -6.64818,
+        "lon": 108.5527,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Cirebon",
+        "source": "KKP PIPP 712.32.43"
+      },
+      {
+        "id": "kkp-572.36.15",
+        "name": "CP. Sumur",
+        "lat": -6.65689,
+        "lon": 105.58234,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pandeglang",
+        "source": "KKP PIPP 572.36.15"
+      },
+      {
+        "id": "kkp-712.32.40",
+        "name": "PP. Kasenden",
+        "lat": -6.69369,
+        "lon": 108.55987,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Cirebon",
+        "source": "KKP PIPP 712.32.40"
+      },
+      {
+        "id": "kkp-712.32.38",
+        "name": "PP. Pesisir",
+        "lat": -6.70489,
+        "lon": 108.5676,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kota Cirebon",
+        "source": "KKP PIPP 712.32.38"
+      },
+      {
+        "id": "kkp-712.32.39",
+        "name": "PPN. Kejawanan",
+        "lat": -6.73414,
+        "lon": 108.5814,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kota Cirebon",
+        "source": "KKP PIPP 712.32.39"
+      },
+      {
+        "id": "kkp-712.32.44",
+        "name": "PP. Selopenganten (Bandengan-Citemu)",
+        "lat": -6.76526,
+        "lon": 108.6004,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cirebon",
+        "source": "KKP PIPP 712.32.44"
+      },
+      {
+        "id": "kkp-572.36.16",
+        "name": "CP. Taman Jaya",
+        "lat": -6.77433,
+        "lon": 105.50509,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pandeglang",
+        "source": "KKP PIPP 572.36.16"
+      },
+      {
+        "id": "kkp-712.33.23",
+        "name": "PP. Kaliwlingi",
+        "lat": -6.80262,
+        "lon": 109.01865,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.23"
+      },
+      {
+        "id": "kkp-712.33.30",
+        "name": "PP. Sawojajar",
+        "lat": -6.80497,
+        "lon": 109.00886,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.30"
+      },
+      {
+        "id": "kkp-712.32.46",
+        "name": "PP. Gebang mekar",
+        "lat": -6.80672,
+        "lon": 108.73133,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cirebon",
+        "source": "KKP PIPP 712.32.46"
+      },
+      {
+        "id": "kkp-712.33.29",
+        "name": "PP. Karangdempel",
+        "lat": -6.80858,
+        "lon": 108.84701,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.29"
+      },
+      {
+        "id": "kkp-712.32.45",
+        "name": "PP. Ender",
+        "lat": -6.81106,
+        "lon": 108.6992,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cirebon",
+        "source": "KKP PIPP 712.32.45"
+      },
+      {
+        "id": "kkp-712.33.35",
+        "name": "PP. Mojo",
+        "lat": -6.81148,
+        "lon": 109.52351,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pemalang",
+        "source": "KKP PIPP 712.33.35"
+      },
+      {
+        "id": "kkp-712.33.28",
+        "name": "PP. Prapag Kidul",
+        "lat": -6.81771,
+        "lon": 108.85478,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.28"
+      },
+      {
+        "id": "kkp-712.33.36",
+        "name": "PP. Ketapang",
+        "lat": -6.82911,
+        "lon": 109.54449,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Pemalang",
+        "source": "KKP PIPP 712.33.36"
+      },
+      {
+        "id": "kkp-712.33.25",
+        "name": "PP. Pulolampes",
+        "lat": -6.83858,
+        "lon": 108.94778,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.25"
+      },
+      {
+        "id": "kkp-573.36.18",
+        "name": "PP. Binuangeun",
+        "lat": -6.83862,
+        "lon": 105.88371,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Lebak",
+        "source": "KKP PIPP 573.36.18"
+      },
+      {
+        "id": "kkp-573.36.20",
+        "name": "CP. Banten Selatan",
+        "lat": -6.83862,
+        "lon": 105.88371,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pandeglang dan Kab. Lebak",
+        "source": "KKP PIPP 573.36.20"
+      },
+      {
+        "id": "kkp-573.36.17",
+        "name": "PP. Cikeusik",
+        "lat": -6.8387,
+        "lon": 105.88227,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pandeglang",
+        "source": "KKP PIPP 573.36.17"
+      },
+      {
+        "id": "kkp-712.33.40",
+        "name": "PPP. Wonokerto",
+        "lat": -6.84189,
+        "lon": 109.62349,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Pekalongan",
+        "source": "KKP PIPP 712.33.40"
+      },
+      {
+        "id": "kkp-712.33.27",
+        "name": "PP. Pengaradan",
+        "lat": -6.84254,
+        "lon": 108.87275,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.27"
+      },
+      {
+        "id": "kkp-712.33.26",
+        "name": "PP. Krakahan",
+        "lat": -6.84777,
+        "lon": 108.88591,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.26"
+      },
+      {
+        "id": "kkp-712.33.33",
+        "name": "PPN. Tegalsari",
+        "lat": -6.85054,
+        "lon": 109.12748,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kota Tegal",
+        "source": "KKP PIPP 712.33.33"
+      },
+      {
+        "id": "kkp-712.33.34",
+        "name": "PPP. Asemdoyong",
+        "lat": -6.85303,
+        "lon": 109.41586,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Pemalang",
+        "source": "KKP PIPP 712.33.34"
+      },
+      {
+        "id": "kkp-712.33.41",
+        "name": "PPN. Pekalongan",
+        "lat": -6.85911,
+        "lon": 109.69259,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kota Pekalongan",
+        "source": "KKP PIPP 712.33.41"
+      },
+      {
+        "id": "kkp-712.33.31",
+        "name": "PPI. Larangan",
+        "lat": -6.86151,
+        "lon": 109.19262,
+        "position": "official",
+        "kind": "PPI",
+        "kind_name": "Pangkalan Pendaratan Ikan",
+        "district": "Kab. Tegal",
+        "source": "KKP PIPP 712.33.31"
+      },
+      {
+        "id": "kkp-712.33.37",
+        "name": "PP. Tanjungsari",
+        "lat": -6.86386,
+        "lon": 109.36848,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pemalang",
+        "source": "KKP PIPP 712.33.37"
+      },
+      {
+        "id": "kkp-712.33.39",
+        "name": "PP. Jambean",
+        "lat": -6.86678,
+        "lon": 109.64437,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pekalongan",
+        "source": "KKP PIPP 712.33.39"
+      },
+      {
+        "id": "kkp-712.33.24",
+        "name": "PP. Kluwut",
+        "lat": -6.8731,
+        "lon": 108.92001,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Brebes",
+        "source": "KKP PIPP 712.33.24"
+      },
+      {
+        "id": "kkp-712.33.32",
+        "name": "PP. Suradadi",
+        "lat": -6.87367,
+        "lon": 109.26869,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Tegal",
+        "source": "KKP PIPP 712.33.32"
+      },
+      {
+        "id": "kkp-712.33.43",
+        "name": "PPP. Klidang Lor",
+        "lat": -6.88032,
+        "lon": 109.74956,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Batang",
+        "source": "KKP PIPP 712.33.43"
+      },
+      {
+        "id": "kkp-712.33.38",
+        "name": "PP. Nyamplungsari",
+        "lat": -6.89764,
+        "lon": 109.44965,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pemalang",
+        "source": "KKP PIPP 712.33.38"
+      },
+      {
+        "id": "kkp-712.33.44",
+        "name": "PP. Roban",
+        "lat": -6.90949,
+        "lon": 109.84157,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Batang",
+        "source": "KKP PIPP 712.33.44"
+      },
+      {
+        "id": "kkp-712.33.42",
+        "name": "PP. Celong",
+        "lat": -6.91584,
+        "lon": 109.93454,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Batang",
+        "source": "KKP PIPP 712.33.42"
+      },
+      {
+        "id": "kkp-573.32.02",
+        "name": "PP. Cisolok",
+        "lat": -6.95226,
+        "lon": 106.44034,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Sukabumi",
+        "source": "KKP PIPP 573.32.02"
+      },
+      {
+        "id": "kkp-573.32.01",
+        "name": "CP. Cibangban",
+        "lat": -6.95822,
+        "lon": 106.42779,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Sukabumi",
+        "source": "KKP PIPP 573.32.01"
+      },
+      {
+        "id": "kkp-573.36.19",
+        "name": "CP. Cirendeu",
+        "lat": -6.98888,
+        "lon": 106.38173,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Lebak",
+        "source": "KKP PIPP 573.36.19"
+      },
+      {
+        "id": "kkp-573.32.05",
+        "name": "PPN. Palabuhanratu",
+        "lat": -6.98993,
+        "lon": 106.54326,
+        "position": "official",
+        "kind": "PPN",
+        "kind_name": "Pelabuhan Perikanan Nusantara",
+        "district": "Kab. Sukabumi",
+        "source": "KKP PIPP 573.32.05"
+      },
+      {
+        "id": "kkp-573.32.03",
+        "name": "PP. Ciwaru",
+        "lat": -7.18753,
+        "lon": 106.45548,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Sukabumi",
+        "source": "KKP PIPP 573.32.03"
+      },
+      {
+        "id": "kkp-573.32.06",
+        "name": "PP. Ujung genteng",
+        "lat": -7.37278,
+        "lon": 106.40475,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Sukabumi",
+        "source": "KKP PIPP 573.32.06"
+      },
+      {
+        "id": "kkp-573.32.04",
+        "name": "PP. Minajaya",
+        "lat": -7.39802,
+        "lon": 106.51411,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Sukabumi",
+        "source": "KKP PIPP 573.32.04"
+      },
+      {
+        "id": "kkp-573.32.07",
+        "name": "PP. Jayanti",
+        "lat": -7.49872,
+        "lon": 107.38629,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cianjur",
+        "source": "KKP PIPP 573.32.07"
+      },
+      {
+        "id": "kkp-573.32.11",
+        "name": "PP. Ranca buaya",
+        "lat": -7.53181,
+        "lon": 107.48066,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Garut",
+        "source": "KKP PIPP 573.32.11"
+      },
+      {
+        "id": "kkp-432.33.01",
+        "name": "CP. Sumberejo",
+        "lat": -7.55015,
+        "lon": 109.80924,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Wonosobo",
+        "source": "KKP PIPP 432.33.01"
+      },
+      {
+        "id": "kkp-432.33.02",
+        "name": "CP. Tritis",
+        "lat": -7.55015,
+        "lon": 109.80924,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Wonosobo",
+        "source": "KKP PIPP 432.33.02"
+      },
+      {
+        "id": "kkp-432.33.03",
+        "name": "CP. Erorejo",
+        "lat": -7.55015,
+        "lon": 109.80924,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Wonosobo",
+        "source": "KKP PIPP 432.33.03"
+      },
+      {
+        "id": "kkp-573.32.10",
+        "name": "PP. Cimarimuara",
+        "lat": -7.58257,
+        "lon": 107.61642,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Garut",
+        "source": "KKP PIPP 573.32.10"
+      },
+      {
+        "id": "kkp-573.32.09",
+        "name": "PPP. Cilauteureun",
+        "lat": -7.6617,
+        "lon": 107.68651,
+        "position": "official",
+        "kind": "PPP",
+        "kind_name": "Pelabuhan Perikanan Pantai",
+        "district": "Kab. Garut",
+        "source": "KKP PIPP 573.32.09"
+      },
+      {
+        "id": "kkp-573.32.21",
+        "name": "PP. Majingklak",
+        "lat": -7.67389,
+        "lon": 108.80049,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.21"
+      },
+      {
+        "id": "kkp-573.32.16",
+        "name": "PP. Cikidang",
+        "lat": -7.68215,
+        "lon": 108.67215,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.16"
+      },
+      {
+        "id": "kkp-573.33.07",
+        "name": "PP. Menganti Kisik",
+        "lat": -7.68944,
+        "lon": 109.08003,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cilacap",
+        "source": "KKP PIPP 573.33.07"
+      },
+      {
+        "id": "kkp-573.32.22",
+        "name": "CP. Palatar Agung",
+        "lat": -7.68966,
+        "lon": 108.7899,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.22"
+      },
+      {
+        "id": "kkp-573.33.04",
+        "name": "PP. Lengkong",
+        "lat": -7.6914,
+        "lon": 109.06701,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cilacap",
+        "source": "KKP PIPP 573.33.04"
+      },
+      {
+        "id": "kkp-573.33.03",
+        "name": "PP. Kemiren",
+        "lat": -7.69569,
+        "lon": 109.05711,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cilacap",
+        "source": "KKP PIPP 573.33.03"
+      },
+      {
+        "id": "kkp-573.32.08",
+        "name": "PP. Cijeruk",
+        "lat": -7.70407,
+        "lon": 107.83667,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Garut",
+        "source": "KKP PIPP 573.32.08"
+      },
+      {
+        "id": "kkp-573.32.17",
+        "name": "PP. Bojong Salawe",
+        "lat": -7.71293,
+        "lon": 108.50044,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.17"
+      },
+      {
+        "id": "kkp-573.33.01",
+        "name": "PP. Tegalkatilayu",
+        "lat": -7.7153,
+        "lon": 109.02836,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cilacap",
+        "source": "KKP PIPP 573.33.01"
+      },
+      {
+        "id": "kkp-573.33.10",
+        "name": "PP. Logending",
+        "lat": -7.71935,
+        "lon": 109.39464,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Kebumen",
+        "source": "KKP PIPP 573.33.10"
+      },
+      {
+        "id": "kkp-573.33.08",
+        "name": "PP. Jetis",
+        "lat": -7.72303,
+        "lon": 109.3928,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cilacap",
+        "source": "KKP PIPP 573.33.08"
+      },
+      {
+        "id": "kkp-573.32.15",
+        "name": "PP. Nusawiru",
+        "lat": -7.72533,
+        "lon": 108.49133,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.15"
+      },
+      {
+        "id": "kkp-573.33.02",
+        "name": "PPS. Cilacap",
+        "lat": -7.72705,
+        "lon": 109.02339,
+        "position": "official",
+        "kind": "PPS",
+        "kind_name": "Pelabuhan Perikanan Samudera",
+        "district": "Kab. Cilacap",
+        "source": "KKP PIPP 573.33.02"
+      },
+      {
+        "id": "kkp-573.33.12",
+        "name": "PP. Argopeni",
+        "lat": -7.73273,
+        "lon": 109.39171,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kebumen",
+        "source": "KKP PIPP 573.33.12"
+      },
+      {
+        "id": "kkp-573.33.06",
+        "name": "CP. Pandanarang",
+        "lat": -7.73645,
+        "lon": 109.02048,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Cilacap",
+        "source": "KKP PIPP 573.33.06"
+      },
+      {
+        "id": "kkp-573.32.14",
+        "name": "CP. Batukaras",
+        "lat": -7.73851,
+        "lon": 108.49694,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.14"
+      },
+      {
+        "id": "kkp-573.33.05",
+        "name": "PP. Sentolokawat",
+        "lat": -7.74256,
+        "lon": 109.01047,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Cilacap",
+        "source": "KKP PIPP 573.33.05"
+      },
+      {
+        "id": "kkp-573.33.16",
+        "name": "PP. Surorejan",
+        "lat": -7.76192,
+        "lon": 109.49984,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kebumen",
+        "source": "KKP PIPP 573.33.16"
+      },
+      {
+        "id": "kkp-573.33.11",
+        "name": "PP. Pasir",
+        "lat": -7.76693,
+        "lon": 109.43641,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Kebumen",
+        "source": "KKP PIPP 573.33.11"
+      },
+      {
+        "id": "kkp-573.33.09",
+        "name": "PP. Karang Duwur",
+        "lat": -7.77064,
+        "lon": 109.41329,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Kebumen",
+        "source": "KKP PIPP 573.33.09"
+      },
+      {
+        "id": "kkp-573.32.13",
+        "name": "PP. Pamayangsari",
+        "lat": -7.7714,
+        "lon": 108.087,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Tasikmalaya",
+        "source": "KKP PIPP 573.32.13"
+      },
+      {
+        "id": "kkp-573.33.17",
+        "name": "PP. Tegalretno",
+        "lat": -7.77796,
+        "lon": 109.60554,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kebumen",
+        "source": "KKP PIPP 573.33.17"
+      },
+      {
+        "id": "kkp-573.33.13",
+        "name": "PP. Tanggulangin",
+        "lat": -7.78022,
+        "lon": 109.62209,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Kebumen",
+        "source": "KKP PIPP 573.33.13"
+      },
+      {
+        "id": "kkp-573.32.19",
+        "name": "PP. Madasari",
+        "lat": -7.79786,
+        "lon": 108.48308,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.19"
+      },
+      {
+        "id": "kkp-573.33.14",
+        "name": "PP. Rowo",
+        "lat": -7.80643,
+        "lon": 109.83206,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kebumen",
+        "source": "KKP PIPP 573.33.14"
+      },
+      {
+        "id": "kkp-573.32.18",
+        "name": "PP. Legokjawa",
+        "lat": -7.81384,
+        "lon": 108.44739,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.18"
+      },
+      {
+        "id": "kkp-573.32.12",
+        "name": "PP. Nusa cimanuk",
+        "lat": -7.81395,
+        "lon": 108.32088,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Tasikmalaya",
+        "source": "KKP PIPP 573.32.12"
+      },
+      {
+        "id": "kkp-573.32.20",
+        "name": "CP. Muaragatah",
+        "lat": -7.81506,
+        "lon": 108.36535,
+        "position": "official",
+        "kind": "CP",
+        "kind_name": "Pendaratan ikan (calon pelabuhan)",
+        "district": "Kab. Pangandaran",
+        "source": "KKP PIPP 573.32.20"
+      },
+      {
+        "id": "kkp-573.33.15",
+        "name": "PP. Lembupurwo",
+        "lat": -7.82464,
+        "lon": 109.80061,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kebumen",
+        "source": "KKP PIPP 573.33.15"
+      },
+      {
+        "id": "kkp-573.33.22",
+        "name": "PP. Kertojayan",
+        "lat": -7.83108,
+        "lon": 109.82521,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Purworejo",
+        "source": "KKP PIPP 573.33.22"
+      },
+      {
+        "id": "kkp-573.33.20",
+        "name": "PP. Keburuhan",
+        "lat": -7.85451,
+        "lon": 109.91431,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Purworejo",
+        "source": "KKP PIPP 573.33.20"
+      },
+      {
+        "id": "kkp-573.33.21",
+        "name": "PP. Pagak",
+        "lat": -7.86434,
+        "lon": 109.94344,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Purworejo",
+        "source": "KKP PIPP 573.33.21"
+      },
+      {
+        "id": "kkp-573.33.19",
+        "name": "PP. Jatimalang",
+        "lat": -7.87986,
+        "lon": 109.98446,
+        "position": "official",
+        "kind": "PP",
+        "kind_name": "Pelabuhan Perikanan",
+        "district": "Kab. Purworejo",
+        "source": "KKP PIPP 573.33.19"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "KKP, Pusat Informasi Pelabuhan Perikanan (pipp.kkp.go.id)"
   },
   "layers": {
     "reference": {
@@ -41,8 +1520,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5840,
+          "sha256": "8358c19dc8776aeae3436600d20e3010074f4428f5396c6df783a6a943609d81"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -147,7 +1626,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -156,7 +1635,7 @@
         "lon": 145
       },
       "valid_fraction": {
-        "chlor_a": 0.0843
+        "chlor_a": 0.0107
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -172,11 +1651,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 39040,
-          "sha256": "ec0946399bb20bd80473a76fb851c595d0a29024ea300f3ba58a969a4499dea6"
+          "bytes": 31433,
+          "sha256": "549300e619a8b7369f3b4a2a187e0a0efcca224be61aa6dbe05cf879737b3e57"
         }
       ],
-      "fetched_at": "2026-12-13T03:11:56Z"
+      "fetched_at": "2026-12-13T04:02:33Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -301,8 +1780,43 @@
           "sha256": "9f52ad1433f9570b59681544628b4a7b7b9569095251c25f12e022352e35347e"
         }
       ],
-      "fetched_at": "2026-12-13T03:11:55Z"
+      "fetched_at": "2026-12-13T04:02:32Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 121,
+        "lon": 145
+      },
+      "valid_fraction": {
+        "chlor_a": 0.5586
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(-10.5):1:(-5.5)][(104.0):1:(110.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 92172,
+          "sha256": "04fd98b3e8f134cd586b2d46027190cd67815e4425f4c5afebc4e25f3d9d895c"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:26Z"
     }
   },
-  "built_at": "2026-12-13T03:11:56Z"
+  "built_at": "2026-12-13T04:17:26Z"
 }

@@ -18,10 +18,91 @@
         "lat": 6.03,
         "lon": 80.22,
         "position": "approximate"
+      },
+      {
+        "id": "osm-r11278578",
+        "name": "Thoothukudi Fishing Harbour",
+        "lat": 8.79464,
+        "lon": 78.16029,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/11278578"
+      },
+      {
+        "id": "osm-w1413326164",
+        "name": "Palugahathurei Fishing Village",
+        "lat": 8.4749,
+        "lon": 79.86293,
+        "position": "mapped",
+        "source": "OpenStreetMap way/1413326164"
+      },
+      {
+        "id": "osm-w306093996",
+        "name": "Valaichchenai Fishing Harbour",
+        "lat": 7.92704,
+        "lon": 81.52984,
+        "position": "mapped",
+        "source": "OpenStreetMap way/306093996"
+      },
+      {
+        "id": "osm-n1794115819",
+        "name": "Modara Fisheries Harbour",
+        "lat": 6.71665,
+        "lon": 79.90144,
+        "position": "mapped",
+        "source": "OpenStreetMap node/1794115819"
+      },
+      {
+        "id": "osm-r18378227",
+        "name": "Okanda Fishing Village",
+        "lat": 6.65183,
+        "lon": 81.77387,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/18378227"
+      },
+      {
+        "id": "osm-w128601778",
+        "name": "Beruwala Fishing Harbour",
+        "lat": 6.4747,
+        "lon": 79.97894,
+        "position": "mapped",
+        "source": "OpenStreetMap way/128601778"
+      },
+      {
+        "id": "osm-r18226825",
+        "name": "Amaduwa Fishing Village",
+        "lat": 6.27984,
+        "lon": 81.42665,
+        "position": "mapped",
+        "source": "OpenStreetMap relation/18226825"
+      },
+      {
+        "id": "osm-w229404767",
+        "name": "Mirissa Fisheries Harbour",
+        "lat": 5.94851,
+        "lon": 80.44994,
+        "position": "mapped",
+        "source": "OpenStreetMap way/229404767"
+      },
+      {
+        "id": "osm-n1813588070",
+        "name": "Gandara Fishing Harbour",
+        "lat": 5.93756,
+        "lon": 80.619,
+        "position": "mapped",
+        "source": "OpenStreetMap node/1813588070"
+      },
+      {
+        "id": "osm-n1813529942",
+        "name": "Dondra Fishing Harbour",
+        "lat": 5.9216,
+        "lon": 80.58436,
+        "position": "mapped",
+        "source": "OpenStreetMap node/1813529942"
       }
     ],
     "profile_status": "unvalidated",
-    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region."
+    "notes": "Environmental data only. Species and vessel profiles are starter values copied from the Aceh pack and have not been validated for this region.",
+    "ports_source": "OpenStreetMap contributors (ODbL), via Overpass API"
   },
   "layers": {
     "reference": {
@@ -41,8 +122,8 @@
         },
         {
           "path": "reference/species_profiles.json",
-          "bytes": 5845,
-          "sha256": "79cccd06c8d069f049a2dc1ebe1c959bbfa01524a3f3fddc5886c9575c1c9063"
+          "bytes": 5149,
+          "sha256": "8bdde40688b969f149f4b523f714d033a7b62c22f41dccbc3e388bc6c82b3ff3"
         },
         {
           "path": "reference/vessel_profiles.json",
@@ -147,7 +228,7 @@
       "variables": {
         "chlor_a": {
           "units": "mg m-3",
-          "long_name": "Chlorophyll-a concentration, gaps filled with the window mean"
+          "long_name": "Chlorophyll-a concentration as observed; cloud gaps left empty"
         }
       },
       "shape": {
@@ -156,7 +237,7 @@
         "lon": 121
       },
       "valid_fraction": {
-        "chlor_a": 0.189
+        "chlor_a": 0.0236
       },
       "resolution_deg": 0.04167,
       "time_start": "2026-12-04T12:00:00Z",
@@ -172,11 +253,11 @@
       "files": [
         {
           "path": "chlorophyll/chlorophyll.nc",
-          "bytes": 38813,
-          "sha256": "99aec582d257fd4cbef1e403798085db55763368bec8138750a5888e0ca73b13"
+          "bytes": 33320,
+          "sha256": "222b7a5df5b3e9478c7fdd4b93a1160479c294a83b74b4446d5baa9a184964ba"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:27Z"
+      "fetched_at": "2026-12-13T04:04:07Z"
     },
     "sea_level_currents": {
       "variables": {
@@ -301,8 +382,43 @@
           "sha256": "32a18cfcf072439ebf9df6d1788992797463f82fc1cf7f05572e4d6675414ee4"
         }
       ],
-      "fetched_at": "2026-12-13T03:14:26Z"
+      "fetched_at": "2026-12-13T04:04:05Z"
+    },
+    "chlorophyll_month": {
+      "variables": {
+        "chlor_a": {
+          "units": "mg m-3",
+          "long_name": "Chlorophyll-a concentration, monthly composite"
+        }
+      },
+      "shape": {
+        "time": 2,
+        "lat": 109,
+        "lon": 121
+      },
+      "valid_fraction": {
+        "chlor_a": 0.7421
+      },
+      "resolution_deg": 0.04167,
+      "time_start": "2026-10-16T00:00:00Z",
+      "time_end": "2026-11-16T00:00:00Z",
+      "source": {
+        "provider": "NASA OBPG Aqua MODIS (R2022 NRT, monthly), served by NOAA CoastWatch",
+        "dataset": "erdMH1chlamday_R2022NRT",
+        "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/erdMH1chlamday_R2022NRT.nc?chlorophyll[last-1:1:last][(4.5):1:(9.0)][(78.0):1:(83.0)]",
+        "license": "NASA data policy, free to use and redistribute"
+      },
+      "status": "ok",
+      "kind": "grid",
+      "files": [
+        {
+          "path": "chlorophyll_month/chlorophyll_month.nc",
+          "bytes": 86203,
+          "sha256": "5ad2a7b9531850403726cc2257c66725b8394173e5bdf3749ee36225e4ade2d6"
+        }
+      ],
+      "fetched_at": "2026-12-13T04:17:56Z"
     }
   },
-  "built_at": "2026-12-13T03:14:27Z"
+  "built_at": "2026-12-13T04:17:56Z"
 }
