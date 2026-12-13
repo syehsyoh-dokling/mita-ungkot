@@ -31,6 +31,20 @@ def _pack(name: str | None = None) -> Pack:
     return _registry(str(settings.packs_dir), settings.default_pack).get(name)
 
 
+def _threats(pack: Pack, lat: float, lon: float, now: datetime) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The same safety inputs the REST API uses: official warnings in force for these waters and a nearby cyclone."""
+    from .db import session_scope
+    from .marine import cyclones
+    from .marine.service import active_warnings
+
+    session = session_scope()
+    try:
+        warnings = active_warnings(session, pack.id, now)
+    finally:
+        session.close()
+    return warnings, cyclones.nearby(lat, lon, now)
+
+
 def _archive(request: dict[str, Any], body: dict[str, Any]) -> None:
     from . import archive
     from .db import session_scope
@@ -89,7 +103,9 @@ def plan_trip(
     if species:
         request["species"] = species
     chosen = _pack(pack)
-    body = orchestrate(request, chosen, template_model, lang=lang, climate=baseline.provider(chosen.id))
+    now = datetime.now(UTC)
+    warnings, storm = _threats(chosen, lat, lon, now)
+    body = orchestrate(request, chosen, template_model, now=now, lang=lang, warnings=warnings, climate=baseline.provider(chosen.id), storm=storm)
     _archive(request, body)
     body["evidence"] = {k: v for k, v in body["evidence"].items() if k != "candidates"} | {
         "candidates": [{k: v for k, v in c.items() if k != "sky"} for c in body["evidence"]["candidates"]]
@@ -104,7 +120,9 @@ def _evidence(lat: float, lon: float, radius_km: float, vessel: str, depart_time
     request: dict[str, Any] = {"origin": {"lat": lat, "lon": lon}, "vessel": vessel, "radius_km": min(max(radius_km, 5.0), 500.0)}
     if depart_time:
         request["depart_time"] = depart_time
-    return chosen, build_evidence(chosen, request, datetime.now(UTC), lang="en", climate=baseline.provider(chosen.id))
+    now = datetime.now(UTC)
+    warnings, storm = _threats(chosen, lat, lon, now)
+    return chosen, build_evidence(chosen, request, now, lang="en", official_warning=bool(warnings), climate=baseline.provider(chosen.id), storm=storm)
 
 
 @mcp.tool()

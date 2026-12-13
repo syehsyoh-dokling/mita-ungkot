@@ -1,6 +1,6 @@
 """Offline route planning on the pack's bathymetry grid.
 
-A straight line when the water allows it, otherwise A* around land and shallows. The grid is a
+A straight line when the water allows it, otherwise Dijkstra around land and shallows. The grid is a
 coarse public bathymetry: this is trip planning, not navigation.
 """
 

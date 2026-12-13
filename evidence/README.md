@@ -10,6 +10,7 @@ is kept for comparison (73 API tests and 11 web tests then). How the code got he
 | `ruff.txt`, `web-types.txt` | lint clean; TypeScript type check clean (an empty file means no errors) |
 | `web-tests.txt` | 38 web tests in 9 files (geometry, offline queue, i18n parity, boat, departure point, gear, outlook, region, trip) |
 | `scenarios.md` / `.json` | 9 fixed scenarios through the full pipeline: request, answer or refusal, engine evidence, independent cross-check receipts, orchestrator trace |
+| `live-mcp.json` | an MCP client (as an agent would) calling the live server: tool list, `list_regions`, `data_freshness`, `landing_sites`, `plan_trip`; made by `../live_mcp.py` |
 | `../run_scenarios.py` | re-runs the scenarios: from `api/`, `.venv/Scripts/python ../evidence/run_scenarios.py ../evidence/<date>` |
 
 Run the API tests and the scenarios from the `api/` folder. From the repository root the app reads the

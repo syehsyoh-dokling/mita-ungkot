@@ -62,7 +62,7 @@ The archive lives in the box's SQLite file on its persistent disk, so it survive
 ## Baseline ("what is normal here this week")
 
 `GET /api/v1/baseline` lists what is stored. `GET /api/v1/baseline/{pack}/{variable}?lat=&lon=&on=YYYY-MM-DD[&value=]`
-(`variable`: `sst`, `chlorophyll`, `sea_level`) returns the usual range for the cell and week (mean, 10/50/90th percentile,
+(`variable`: `sst`, `chlorophyll`, `sea_level`, `wind`, `wave_height`, `rain`) returns the usual range for the cell and week (mean, 10/50/90th percentile,
 years covered, sample count, source and licence); with `value` it also returns the z-score and `below_normal` / `normal` /
 `above_normal`. The MCP tool `baseline_lookup` does the same. See `INFRASTRUCTURE.md` for how it is built.
 

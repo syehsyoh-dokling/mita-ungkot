@@ -198,7 +198,7 @@ export function Dashboard() {
               <dd>{today ? <button type="button" className={`d-verdict ${today.storm && today.verdict === "go" ? "unknown" : today.verdict}`} onClick={() => { setDate(today.date); scrollTo("advice"); }}>{t(today.storm && today.verdict === "go" ? "goStorm" : VERDICT[today.verdict])}</button> : week.loading ? t("checking") : "–"}</dd></div>
           </dl>
           {!fix && <button type="button" className="d-gps" onClick={() => spot.startGps(true)} disabled={gps === "wait"}><Icon name="gps" />{t(gps === "wait" ? "gpsWaiting" : "useGpsPhone")}</button>}
-          {gps === "denied" && !fix && <p className="d-note" role="alert">{t("gpsDenied")}</p>}
+          {(gps === "denied" || gps === "nofix") && !fix && <p className="d-note" role="alert">{t(gps === "denied" ? "gpsDenied" : "gpsNoFix")}</p>}
           {(!fix || spot.outside) && spot.packs.length > 0 && (
             <label className="d-pick">
               <span>{t("regionLabel")}</span>

@@ -35,7 +35,7 @@ export function Move() {
         setFix(at);
         setFrom((old) => (old && haversineKm(old.at.lat, old.at.lon, at.lat, at.lon) < 2 ? old : { at, time: new Date().toISOString() }));
       },
-      () => setDenied(true),
+      (e) => { if (e.code === 1) setDenied(true); },
       { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 },
     );
     return () => navigator.geolocation.clearWatch(watch);

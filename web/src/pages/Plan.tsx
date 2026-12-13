@@ -199,7 +199,7 @@ export function Plan() {
               <Icon name="pin" size={16} />
               {fix ? t(fix.source === "gps" ? "detectedAt" : "manualAt", { p: coords(fix, lang) }) : t("notDetected")}
             </p>
-            {gps === "denied" && <p className="h-warn" role="alert">{t("gpsDenied")}</p>}
+            {(gps === "denied" || gps === "nofix") && <p className="h-warn" role="alert">{t(gps === "denied" ? "gpsDenied" : "gpsNoFix")}</p>}
             {here?.status === "building" && <p className="h-hint" role="status">{t("regionBuilding")}</p>}
             {here?.status === "unavailable" && here.reason && <p className="h-warn">{t(here.reason === "daily_limit" ? "regionLimit" : "regionNone")}</p>}
             {outside && pack && here?.status !== "building" && <p className="h-warn">{t("outsidePack", { name: regionName(pack, t, lang) })}</p>}

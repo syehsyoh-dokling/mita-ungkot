@@ -1,6 +1,2 @@
-
- Test Files  9 passed (9)
-      Tests  38 passed (38)
-   Start at  18:24:56
-   Duration  1.57s (transform 1.13s, setup 0ms, collect 2.42s, tests 85ms, environment 3ms, prepare 4.49s)
-
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m

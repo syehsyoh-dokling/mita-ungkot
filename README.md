@@ -2,7 +2,7 @@
 
 **A verified, offline-capable fishing-trip advisor for small-scale fishers**, first for Aceh and now for 16 coasts in
 Indonesia, India, Sri Lanka, Thailand, Vietnam and the Philippines.
-Built for the lablab.ai *AGENT STACK 48 – AI Agents & Tools* hackathon (Track 01: Specialized AI Agents).
+Built for the lablab.ai *AGENT STACK 48 – AI Agents & Tools* hackathon (submitted to Track 01: Specialized AI Agents; its MCP server and API also serve Track 02, and it answers the Human+Tech Week brief. The mapping of every brief item to code and proof is in [docs/SUBMISSION.md](docs/SUBMISSION.md)).
 
 *Mita Ungkot* means "searching for the shoal" in Acehnese. A fisher asks where to go, and the
 system answers with a **GO / NO-GO decision, a target zone, a route around land and a sea-state check**,
@@ -37,7 +37,9 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
   a footnote. Between "aging" and the limit it is **degraded**: the answer carries low confidence
   and a mandatory caveat.
 - A manually entered **official warning** (with an explicit validity window) blocks a trip.
-- A **live tropical cyclone** within 200 km blocks a trip; a farther one is a warning (GDACS feed, European Union, CC BY 4.0).
+- A **live tropical cyclone** within 200 km blocks a trip; one 200–400 km away is a warning. It is checked for today and
+  tomorrow, the only days the live feed can speak for (GDACS feed, European Union, CC BY 4.0). The REST API and the MCP tools
+  apply the same check and the same official warnings.
 - Fuel aboard never decides go or no-go (a full tank is assumed); it is a checklist item before leaving.
 
 ## What is in the box
@@ -49,7 +51,7 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
 | **Independent engines** (`api/src/mitaungkot/engines`) | Second opinions, recorded as receipts in `evidence.verification`: route length and bearing against a WGS84 geodesic (pyproj / GeographicLib), sunrise, sunset and moon illumination against the JPL DE421 ephemeris (Skyfield), and the fuel figure rebuilt from hours and burn rates with unit checking (pint). A check that cannot run is reported as unavailable, never skipped silently. |
 | **Orchestrator** (`api/src/mitaungkot/orchestrator`) | A fixed sequence (data freshness, official warnings, engine evidence, cross-check, wording and verification, template fallback) that returns a per-step `trace` with tool, status and time. Deterministic by design: the language model words an answer, it never picks tools or numbers. |
 | **REST API** (`/api/v1`, OpenAPI at `/docs`) | Advice, evidence, route, sky, distance; accounts (JWT); missions with offline packages; idempotent trip sync; marine snapshots and official warnings. |
-| **MCP server** (`mita-mcp` over stdio, and `/mcp` over streamable HTTP) | Tools `plan_trip`, `fish_points` (predicted fish aggregation points), `risk_points` (waves, wind, current, cyclones), `landing_sites` (official KKP ports), `baseline_lookup`, `data_freshness`, `route_between`, `distance_and_bearing`, `list_regions`; resources `mitaungkot://vessels`, `mitaungkot://species`. Any MCP client or agent can plan a trip. |
+| **MCP server** (`mita-mcp` over stdio, and `/mcp` over streamable HTTP) | Tools `plan_trip`, `fish_points` (predicted fish aggregation points), `risk_points` (waves, wind, current, cyclones), `landing_sites` (KKP in Indonesia, OpenStreetMap elsewhere), `baseline_lookup`, `data_freshness`, `route_between`, `distance_and_bearing`, `list_regions`; resources `mitaungkot://vessels`, `mitaungkot://species`. Any MCP client or agent can plan a trip. |
 | **Data connectors** (`api/src/mitaungkot/connectors`) | Official sources -> data pack -> database provenance. NOAA ERDDAP (sea temperature, chlorophyll, sea level and currents, ETOPO depth) and Open-Meteo (waves, current, wind, rain) for 16 prepared coasts in Indonesia, India, Sri Lanka, Thailand, Vietnam and the Philippines, with other points built on demand. A scheduled job refreshes every installed pack (default every 6 h in Docker) and records source URL, SHA-256 and time range per layer; a failed layer keeps its previous file. |
 | **Android app** (`mobile/`) | The web app wrapped with Capacitor, plus a native plugin (`LocalModelPlugin.java`) that checks the phone and runs an on-phone language model offline. Saved plans, sea conditions and the compass work without signal; advice calls the server when online. See below. |
 | **Web app** (`web/`) | React + TypeScript PWA, Indonesian and English. Front page with downloads, seven-day outlook, sea map from the pack's land polygons, a route page per fish point, an offline compass, sea conditions within 100 km, a seven-day plan with boat and logistics checks, offline package and trip-event queue, sync when back online. |
@@ -172,9 +174,10 @@ only words answers the engine decided and the harness re-checks.
 
 ## Data and honest limits
 
-- **Sources:** Natural Earth (land), NOAA NCEI ETOPO 2022 (bathymetry), NASA JPL MUR SST and NOAA
+- **Sources:** NOAA NCEI ETOPO 2022 (bathymetry, and land for every pack), NASA JPL MUR SST and NOAA
   CoastWatch/NESDIS (chlorophyll) via NOAA CoastWatch, Open-Meteo (marine and weather forecast),
-  OBIS (species occurrence), KKP PIPP (Indonesian landing sites) and OpenStreetMap (landing sites elsewhere).
+  KKP PIPP (Indonesian landing sites) and OpenStreetMap (landing sites elsewhere). The Aceh pack also carries
+  Natural Earth land polygons and OBIS species occurrences, used to set up its species profiles.
   Each layer's provider, dataset URL, fetch time and SHA-256 are in `manifest.json`; the server refreshes
   the packs every six hours.
 - **Landing sites are checked against the sea.** A listed landing site more than 10 km from navigable water
@@ -182,7 +185,7 @@ only words answers the engine decided and the harness re-checks.
 - **Data ages are enforced, not hidden.** Sea temperature from the MUR analysis lags real time by a
   few days; when a required layer passes its limit the engine refuses to advise and says why. The
   connector re-fetches every six hours, but it cannot make the upstream newer than it is. Chlorophyll
-  is now read from the Aqua MODIS 1-day product, with gaps filled from the same eight-day window.
+  is now read from the Aqua MODIS 1-day product; gaps are filled from the eight-day mean, then from the monthly composite.
 - **Other regions are environment-only.** Species and vessel profiles for the non-Aceh regions are
   starter values copied from Aceh; their manifest says `profile_status: unvalidated`.
 - **On-phone model.** Its speed depends on the phone; it has been checked in the build and in a simulated
@@ -203,7 +206,7 @@ api/    FastAPI app, engine, verification harness, MCP server, tests (uv, Python
 web/    React + TypeScript PWA (Vite)
 mobile/ Capacitor wrapper and APK build script
 deploy/ BoxLite deployment script
-data/   data packs (read-only inputs); runtime state is created outside the code tree
+data/   data packs (read-only inputs); runtime state (database, packages) goes to git-ignored data/ locally, /app/state in Docker
 ```
 
 ## Hackathon note

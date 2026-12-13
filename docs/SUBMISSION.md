@@ -8,9 +8,9 @@ Mita Ungkot: verified, offline fishing-trip advisor for small-scale fishers
 
 ## Short description (≤ 280 characters)
 
-A fishing-trip agent that says go or postpone with the reason in numbers, finds fish within the boat's reach,
-routes around land and checks the sea. Every number is verified by independent engines. Works offline on
-Android with an on-phone model.
+A fishing-trip agent for small-scale fishers: go or postpone with the reason in numbers, fish within the
+boat's reach, a route around land, the sea checked. Key figures re-derived by independent engines. Works offline
+on Android with an on-phone model.
 
 ## Long description (≥ 100 words)
 
@@ -25,8 +25,9 @@ data: no fish place within reach, a hazard on every route, a cyclone within 200 
 Risks off the route come back as warnings with distance and direction.
 
 A language model only words the answer. A harness checks every number against the evidence, and independent
-engines (pyproj geodesy, Skyfield ephemeris, pint units and a Sandcovery sandbox) re-derive distance, bearing,
-sun and fuel. A "go" that any of them contradicts is refused.
+engines re-derive the key figures: pyproj geodesy (distance, bearing), Skyfield ephemeris (sun and moon), pint
+units (fuel), and a Sandcovery sandbox (route length and fuel, in code that shares nothing with the engine). A
+"go" that any of them contradicts is refused.
 
 At sea the Android app keeps working without signal. It has a compass that points to the landing site on land
 and to the next fish point at sea, the sea conditions within 100 km, the saved plan, and an on-phone language
@@ -48,7 +49,7 @@ prizes). The project also delivers Track 02 and the Human+Tech Week brief; say s
 | Reason → Connect → Act → Prove | Engine decides, connectors fetch live sources, plan + navigation, harness and independent cross-check return receipts | docs/ARCHITECTURE.md request flow |
 | Human+Tech: defined human need | Daily go / no-go decision of small-scale fishers, often without signal at sea | README intro |
 | Human+Tech: preserves human agency | Advice only; the fisher reads and ticks each caveat and decides; the decision is stored | docs/ADOPTION.md "Human oversight built in" |
-| Human+Tech: trust, accountability, consent | Every number re-derived by independent engines, refusals explain why, every advice archived; location only on request | docs/ARCHITECTURE.md, docs/AUDIT.md |
+| Human+Tech: trust, accountability, consent | Every number re-derived by independent engines, refusals explain why, every advice archived | docs/ARCHITECTURE.md, docs/AUDIT.md |
 | Human+Tech: improvement over existing approaches | One verified answer with fuel, route around land, sea along the route and a 7-day reason, offline at sea | docs/VALIDATION.md (honest limits included) |
 | Human+Tech: realistic adoption path | Cooperative pilot, ground-truth logging, calibration, per-country superadmin | docs/ADOPTION.md |
 | Sponsor: Wellknown | Listed live as `mita-ungkot`; the app also discovers tools through Wellknown | docs/INTEGRATIONS.md, `evidence/2026-12-12/live-wellknown.json` |

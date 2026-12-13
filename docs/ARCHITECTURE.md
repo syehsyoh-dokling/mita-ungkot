@@ -77,7 +77,7 @@ flowchart LR
 | Public address, TLS | **Cloudflare** Worker `mitaungkot-proxy` | `https://mitaungkot.muwahid.org` forwards to the box. Cloudflare also blocks scripted clients without a browser signature (error 1010). |
 | Database | **SQLite** (WAL mode) on the box disk, `/app/state/mitaungkot.sqlite` | Accounts and roles, missions, trip logs, advice archive, API keys, encrypted provider keys, admin settings, BMKG snapshots, baseline statistics. Any SQLAlchemy URL works through `MITA_DATABASE_URL` (Postgres when there is more than one writer). |
 | Backups | box disk + `deploy/boxlite/pull_backup.py` | Nightly verified, compressed SQLite copy, 14 kept on the box; the script copies one off the box. |
-| Data packs (current sea) | box disk, `/app/state/packs` | One pack per region (18 today: Indonesia, India, Sri Lanka, Philippines, Thailand, Vietnam, plus packs built on demand). Refreshed every 6 h. |
+| Data packs (current sea) | box disk, `/app/state/packs` | One pack per region (16 in the repository: Indonesia, India, Sri Lanka, Philippines, Thailand, Vietnam; the box may hold more built on demand). Refreshed every 6 h. |
 | Long history (20+ years) | box disk, `/app/state/baseline` + statistics in SQLite | Raw yearly NetCDF per variable; per-cell, per-week mean, spread and percentiles in the database. Refreshed weekly. |
 | Offline mission packages | box disk, `/app/state/packages`; device storage | JSON with a SHA-256 over a canonical form, re-checked on the phone. |
 | MCP server | same box: **streamable HTTP at `/mcp`**; also `mita-mcp` over stdio | 9 tools on the same engine as the app. Server card at `/.well-known/mcp.json`. |
@@ -99,11 +99,11 @@ flowchart LR
 | Fishing ports (Indonesia) | **KKP**, Pusat Informasi Pelabuhan Perikanan | `pipp.kkp.go.id` | landing sites (TPI) to start from |
 | Fishing ports (elsewhere) | **OpenStreetMap** contributors (ODbL) | Overpass API | landing sites |
 | Official marine warnings | **BMKG** | allow-listed BMKG products, snapshots with URL and SHA-256 | an active warning stops a trip |
-| Tropical cyclones | **GDACS** | `gdacs.org/xml/rss_tc_7d.xml` | within 200 km: no-go; farther: warning |
+| Tropical cyclones | **GDACS** | `gdacs.org/xml/rss_tc_7d.xml` | within 200 km: no-go; 200–400 km: warning; today and tomorrow, REST and MCP alike |
 | Long history | **NOAA OISST v2.1**, **Aqua MODIS**, altimetry, **ERA5 / ECMWF** reanalysis via **Open-Meteo** | yearly files | "is this unusual for this week?" |
 | Sun and moon | **JPL DE421** ephemeris via Skyfield | bundled | sunrise, sunset, moon phase |
-| Land polygons | **Natural Earth** | 10 m land | map, compass on land or at sea |
-| Species records | **OBIS** | occurrence API | which species live in the region |
+| Land polygons | **ETOPO 2022** (every pack); **Natural Earth** 10 m (Aceh pack) | from the bathymetry grid | map, compass on land or at sea |
+| Species records | **OBIS** | occurrence API | Aceh pack: which species live in the region (other packs: profiles not yet validated) |
 | On-phone model | **Qwen2.5 0.5B / 1.5B Instruct** (Apache-2.0), LiteRT conversion by **litert-community** on **Hugging Face** | copied to GitHub Releases by `.github/workflows/models.yml` | offline answers on the phone |
 
 Each pack's `manifest.json` records every layer's provider, dataset, URL, time range and age, and every

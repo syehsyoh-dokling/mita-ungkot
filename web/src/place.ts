@@ -24,7 +24,7 @@ export function usePlace(radius: number, { locate = true, region: wanted }: { lo
   const [land, setLand] = useState<GeoJSON | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [gps, setGps] = useState<"idle" | "wait" | "denied">("idle");
+  const [gps, setGps] = useState<"idle" | "wait" | "denied" | "nofix">("idle");
   const { fix, manual } = state;
   const region = wanted || state.region; // a plan keeps the region its places are in
   const pack = regionFor(packs, region, fix, here?.status === "ready" ? here.pack : undefined);
@@ -89,7 +89,9 @@ export function usePlace(radius: number, { locate = true, region: wanted }: { lo
     };
     // a rough position first: it arrives in a second or two, then the precise one replaces it
     navigator.geolocation.getCurrentPosition(onPosition, () => undefined, { enableHighAccuracy: false, maximumAge: 600_000, timeout: 8_000 });
-    watch.current = navigator.geolocation.watchPosition(onPosition, () => setGps(place.fix ? "idle" : "denied"), { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 });
+    // code 1 = the person or the phone refused; 2 and 3 = no fix yet (indoors, GPS off): keep listening
+    const onError = (e: GeolocationPositionError) => setGps(place.fix ? "idle" : e.code === 1 ? "denied" : "nofix");
+    watch.current = navigator.geolocation.watchPosition(onPosition, onError, { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 });
   }, [stopGps, update]);
   useEffect(() => {
     if (!locate) return;

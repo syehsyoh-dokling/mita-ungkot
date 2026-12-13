@@ -73,7 +73,7 @@ export function MapPage() {
             <div className="h-box">
               <Icon name="pin" />
               <div>
-                <span>{t(spot.gps === "denied" ? "gpsDenied" : "mapNeedsPosition")}</span>
+                <span>{t(spot.gps === "denied" ? "gpsDenied" : spot.gps === "nofix" ? "gpsNoFix" : "mapNeedsPosition")}</span>
                 <button type="button" className="d-gps" onClick={() => spot.startGps(true)} disabled={spot.gps === "wait"}><Icon name="gps" />{t(spot.gps === "wait" ? "gpsWaiting" : "useGpsPhone")}</button>
                 <Link to="/search">{t("actFind")}</Link>
               </div>
