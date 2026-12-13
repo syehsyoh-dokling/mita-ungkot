@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { CurrentPlanSection } from "./CurrentPlan";
+import { WeekPlan } from "./WeekPlan";
 import { Icon } from "../brand";
 import { ErrorNote } from "../components";
 import { useI18n } from "../i18n";
@@ -18,6 +19,7 @@ export function Missions() {
   useEffect(() => { if (hash === "#saved") document.getElementById("saved")?.scrollIntoView(); }, [hash]);
   return (
     <section className="screen">
+      <WeekPlan />
       <CurrentPlanSection />
       <SavedPlans />
     </section>

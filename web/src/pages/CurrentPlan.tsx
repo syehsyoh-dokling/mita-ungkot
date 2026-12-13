@@ -47,7 +47,7 @@ export function CurrentPlanSection() {
   };
 
   return (
-    <div className="p-screen">
+    <div className="p-screen" id="current">
       <h2>{t("planTitle")}</h2>
       {!plan.points.length && <p className="lead">{t("noPlan")}</p>}
 

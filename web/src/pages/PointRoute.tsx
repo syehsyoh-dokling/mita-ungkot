@@ -127,7 +127,8 @@ export function PointRoute() {
               </div>
             )}
             {spot.pack && plan && (
-              <div className="p-actions">
+              // adding the point keeps this start, so the plan's route leaves from the same landing site
+              <div className="p-actions" onClickCapture={() => { if (tpi) trip.choice = { kind: "port", id: tpi.id }; }}>
                 <AddPoint pack={spot.pack.id} point={{ ...goal, species }} />
               </div>
             )}
