@@ -10,7 +10,10 @@ import { amount, clockAt, Departure, RouteState, SeaAlong } from "../PlanParts";
 import { storedLand, usePlanRoute } from "../planRoute";
 import { FishPoints, fishPlaces } from "../PointLists";
 import { useSession } from "../state";
-import { samePlace } from "../trip";
+import { samePlace, setPlan, trip } from "../trip";
+import { haversineKm } from "../geo";
+import { PORT_REACH_KM } from "../place";
+import { contains } from "../region";
 import { Legend, RouteMap } from "../RouteMap";
 import type { Evidence, Outcome } from "../types";
 import { DataLayers } from "./Data";
@@ -45,13 +48,15 @@ export function MapPage() {
   };
   const sum = (i: number, f: (l: NonNullable<typeof route>["legs"][number]) => number) => legsTo(i).reduce((s, l) => s + f(l), 0);
 
-  const fishKey = body ? JSON.stringify([body.origin, body.pack, body.radius_km, body.vessel, body.depart_time]) : "";
+  // the fish places are searched around the fisher (GPS) so they stay put when another landing site is chosen
+  const fishAt = body ? { ...body, origin: current.me && spot.pack && contains(spot.pack, current.me) ? current.me : body.origin } : null;
+  const fishKey = fishAt ? JSON.stringify([fishAt.origin, fishAt.pack, fishAt.radius_km, fishAt.vessel, fishAt.depart_time]) : "";
   useEffect(() => {
-    if (!fishOpen || !body) return;
+    if (!fishOpen || !fishAt) return;
     let live = true;
     setFish({ evidence: null, error: null, loading: true });
     // the engine numbers alone (about a second): every predicted place in the radius, each with its own trip check
-    api.evidence(body).then((evidence) => live && setFish({ evidence, error: null, loading: false }), (error) => live && setFish({ evidence: null, error, loading: false }));
+    api.evidence(fishAt!).then((evidence) => live && setFish({ evidence, error: null, loading: false }), (error) => live && setFish({ evidence: null, error, loading: false }));
     return () => { live = false; };
   }, [fishOpen, fishKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -77,6 +82,34 @@ export function MapPage() {
           {!!fish.error && <div className="h-warn" role="alert">{errorText(fish.error, t)}</div>}
           {fish.evidence && origin && (
             <>
+              {(() => {
+                // the landing site with the shortest average run to the predicted places (those fit for today first)
+                const places = fishPlaces(fish.evidence, origin);
+                const aim = places.some((c) => c.feasible) ? places.filter((c) => c.feasible) : places;
+                // a small boat leaves from close to home: only landing sites within PORT_REACH_KM of the fisher
+                const home = current.me ?? origin;
+                const reach = Math.min(trip.radius, PORT_REACH_KM);
+                const best = aim.length ? spot.ranked
+                  .filter((p) => p.id !== "launch" && haversineKm(home.lat, home.lon, p.lat, p.lon) <= reach)
+                  .map((p) => ({ p, avg: aim.reduce((s, c) => s + haversineKm(p.lat, p.lon, c.lat, c.lon), 0) / aim.length }))
+                  .sort((a, b) => a.avg - b.avg)[0] : undefined;
+                if (!best) return null;
+                const already = from?.id === best.p.id;
+                return (
+                  <div className="h-box p-bestport">
+                    <Icon name="port" />
+                    <div>
+                      <b>{t("bestPort", { p: portName(best.p, lang) })}</b>
+                      <p>{t("bestPortWhy", { km: amount(best.avg, lang, 0), n: aim.length, r: reach })}</p>
+                      {already ? <small>{t("bestPortUsed")}</small> : (
+                        <button type="button" className="h-again" onClick={() => { const c = { kind: "port" as const, id: best.p.id }; trip.choice = c; setPlan({ from: c }); }}>
+                          {t("bestPortUse")}<Icon name="arrow" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
               <div className="h-card">
                 <RouteMap land={land} home={origin} homeLabel={homeName} routes={[]}
                   points={fishPlaces(fish.evidence, origin).map((c, i) => ({ lat: c.lat, lon: c.lon, label: String(i + 1), done: !c.feasible }))} />
