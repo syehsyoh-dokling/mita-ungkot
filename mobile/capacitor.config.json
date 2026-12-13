@@ -2,6 +2,15 @@
   "appId": "org.muwahid.mitaungkot",
   "appName": "Mita Ungkot",
   "webDir": "../web/dist-android",
-  "android": { "allowMixedContent": false },
-  "server": { "androidScheme": "https" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
 }

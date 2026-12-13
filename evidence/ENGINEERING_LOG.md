@@ -30,6 +30,7 @@ Short history of the changes that led to the final tested version. Times are loc
 | 19 | Blank screen on the first start of Android 1.2.1 fixed (the native bridge returns a listener handle, not a promise); a crash guard now shows a message instead of a blank page. Android 1.2.2 | found when the owner installed the APK on a phone |
 | 20 | Full architecture page, docs brought up to date, fresh evidence in `2026-12-13/` | the submission must describe what is built |
 | 21 | Independent review against the event brief: the MCP tools now apply the same cyclone and official-warning checks as the REST API (test added); `/` is the front page and `/dashboard` the app; Android 1.2.3 asks for location permission (1.2.2 could not use GPS); a slow first GPS fix is no longer called "not allowed"; docs corrected where they claimed more than the code (landing-site sources, Natural Earth and OBIS in the Aceh pack only, cyclone 200–400 km warning band) | claims must match the code |
+| 22 | Android 1.2.4: API calls go through Capacitor's native HTTP (the BoxLite proxy adds its own CORS header next to the app's, two values the WebView refuses, so the app showed no landing site, sync or advice); the debug signing key is kept in a Docker volume so updates install over the previous version | found when the owner installed the APK on a phone |
 
 ## Known limits at this version
 

@@ -1,6 +1,6 @@
 # Android build
 
-Built and published: version 1.2.3 (versionCode 6) on 13 Dec 2026, debug-signed, in GitHub Release
+Built and published: version 1.2.4 (versionCode 7) on 13 Dec 2026, debug-signed, in GitHub Release
 `v1.0.0-hackathon` next to the two on-phone model files; the release notes carry the APK's SHA-256.
 
 ## What the APK is
@@ -12,14 +12,14 @@ Offline use relies on the saved package (plan, data layers, base map) and the Ja
 1. The website is final, deployed, and `python deploy/build_info.py verify` prints MATCH.
 2. API tests, ruff, web `tsc` and `vitest` pass; the online smoke test passes.
 3. Release signing key decided (see below).
-4. `versionCode` / `versionName` in `mobile/android/app/build.gradle` raised (now 6 / "1.2.3").
+4. `versionCode` / `versionName` in `mobile/android/app/build.gradle` raised (now 7 / "1.2.4").
 5. The owner has said "build" in chat.
 
 ## Steps
 1. `cd web && set VITE_API_BASE=https://mitaungkot.muwahid.org && npm run build -- --outDir dist-android` (web bundle for the shell).
 2. `cd mobile && npx cap sync android` (copies the bundle into the Android project).
 3. Build in the Linux container, as in `mobile/build-apk.sh` (Gradle cannot open loopback sockets on the host):
-   `docker run --rm -v "%CD%/mobile:/work" -v mita-gradle:/root/.gradle -v mita-androidsdk:/sdk eclipse-temurin:21-jdk sh /work/build-apk.sh`
+   `docker run --rm -v "%CD%/mobile:/work" -v mita-gradle:/root/.gradle -v mita-androidsdk:/sdk -v mita-android:/root/.android eclipse-temurin:21-jdk sh /work/build-apk.sh`
    For production change `assembleDebug` to `assembleRelease` and sign (below).
 4. Verify: `apksigner verify --print-certs`, install on a test phone and a tablet, run the checklist below.
 5. Publish: replace the asset `mita-ungkot-debug.apk` (rename to `mita-ungkot.apk`) in GitHub Release `v1.0.0-hackathon`
