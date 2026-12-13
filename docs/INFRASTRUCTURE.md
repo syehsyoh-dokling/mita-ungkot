@@ -1,12 +1,12 @@
 # Where things live
 
-Status as of 12 Dec 2026. "Now" is what is deployed; "Should be" is the recommended layout.
+Status as of 13 Dec 2026. The whole system on one page: [ARCHITECTURE.md](ARCHITECTURE.md). "Now" is what is deployed; "Should be" is the recommended layout.
 
 ## Map
 
 | Thing | Now | Should be | Why |
 | --- | --- | --- | --- |
-| Source code, docs, evidence | GitHub (`syehsyoh-dokling/mita-ungkot`) | same | versioned, public for the hackathon |
+| Source code, docs, evidence | GitHub (`syehsyoh-dokling/mita-ungkot`) | same | versioned, public |
 | Web app + API + MCP | BoxLite box `mita-ungkot` (1 vCPU, 2 GiB, 8 GB disk, sleeps when idle) | same | pay only while awake |
 | Public name, TLS, edge | Cloudflare Worker `mitaungkot-proxy` on `mitaungkot.muwahid.org` | same | BoxLite custom domains need a paid plan |
 | Accounts, missions, trip logs, advice archive, API keys, settings | SQLite file on the box disk | **Postgres** once there is more than one writer or more than demo traffic; SQLite on the box stays as a cache | one disk is one failure; SQLite is fine for one process only |
@@ -16,8 +16,8 @@ Status as of 12 Dec 2026. "Now" is what is deployed; "Should be" is the recommen
 | Engines (route, fuel, habitat, checks) | in the repo (deterministic code) | same | they are code, not weights |
 | Model weights, if any | none in the repo | **Hugging Face Hub** (model repo, private or public) | weights are large and versioned; BoxLite is only the runtime |
 | APK | GitHub Release asset | same, plus the web download page | |
-| MCP listing | Wellknown (`mita-ungkot`, live, unverified) | claim it with the owner account | |
-| Sandbox cross-check | Sandcovery trial key | same | |
+| MCP listing | Wellknown (`mita-ungkot`, live) | same | lets other agents find `/mcp` |
+| Sandbox cross-check | Sandcovery | same | third, independent check of distance and fuel |
 | Secrets | `.env` (laptop, git-ignored), `state/secret` on the box | a secret manager if more than one person deploys | |
 | Backups | **built**: nightly verified, compressed SQLite backup on the box (14 kept) + `deploy/boxlite/pull_backup.py` copies one off the box | also push the pulled copy to private object storage | an on-box copy survives mistakes and bad deploys, not the loss of the disk |
 
@@ -36,7 +36,7 @@ What is built (`api/src/mitaungkot/baseline.py`, endpoints `/api/v1/baseline`, a
 4. Provenance: every raw year records its steps, size and SHA-256 in the metadata, with the provider, licence and dataset ids; a lookup returns them.
 5. Rebuild, do not edit: statistics are recomputed from the raw years, so a fix needs no new download. A weekly job refreshes the current year (`MITA_BASELINE_REFRESH_INTERVAL_SEC`).
 6. Use: every advice answer carries `baseline` (the usual range at the origin for the departure week), kept outside the verified evidence; the public endpoint and the MCP tool also take an observed value and return its z-score and whether it is below, within or above the usual range. A coastal cell with too little data borrows the nearest valid cell within 0.5 degree and says so (`nearest_valid_cell`).
-7. The engines use the baseline in one place: a forecast of waves or wind above the 90th percentile of past years for that place and week, and already near the vessel limit, makes the zone "rough for the season" and blocks it. Sea and chlorophyll temperature comparisons are shown as context only. The rule is conservative and not tuned on field outcomes.
+7. The engines use the baseline in one place: a forecast of waves or wind above the 90th percentile of past years for that place and week, and already near the vessel limit, makes the zone "rough for the season": a warning shown with the advice, not a no-go, since the sea is still within the boat's limits. Sea and chlorophyll temperature comparisons are shown as context only. The rule is conservative and not tuned on field outcomes.
 
 Sources and what to check first:
 
@@ -63,7 +63,8 @@ Sizing and hosting choices (these cost money or need a card on file, so they are
 * Baseline: sea level covers about 10 years only (the satellite record available here); wind, rain and wave history come from ERA5 and ECMWF reanalysis through Open-Meteo on a 1-degree point grid (non-commercial use, attribution kept in the API), so they are coarser than the satellite layers.
 
 ## Wording model (production)
-- `nvidia/nemotron-3.5-bolt-e4b` through NVIDIA NIM (OpenAI-compatible), chosen on 12 Dec 2026 by running the real harness on the same trip in Indonesian and English. It was the only one that was both fast (5-10 s) and valid after one retry in both languages. Larger models were slower or failed the schema; Gemma 3 and Mistral Large were not available to the account.
-- The model only words the answer. If its output fails any of the checks twice, the verified template wording is shown instead.
+- NVIDIA NIM (OpenAI-compatible): `nvidia/nemotron-3.5-bolt-e4b` first, chosen on 12 Dec 2026 by running the real harness on the same trip in Indonesian and English (fast, valid after one retry in both languages). When it errors, `nvidia/nemotron-3-ultra-550b-a55b` is tried next (`MITA_LLM_FALLBACK_MODELS`).
+- Each call has a 40 s limit. After a model error the deterministic template words the answer for the rest of that request, so a slow provider never holds the fisher up.
+- The model only words the answer. If its output fails any of the checks, the verified template wording is shown instead.
 - The key lives in the git-ignored `.env`, is copied to the box as `/app/state/outside.env` (mode 600) at deploy, and is never in the repository or the bundle.
 - Free-tier limits of the NIM account apply; the template path keeps the service working if the model is unreachable.

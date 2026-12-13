@@ -7,6 +7,9 @@ Built for the lablab.build *AGENT STACK 48 – AI Agents & Tools* hackathon (Tra
 system answers with a **GO / NO-GO decision, a target zone, a route around land, a fuel check and
 a sea-state check** — and refuses honestly when the data does not support an answer.
 
+**Full system architecture** (what runs where, every provider, where data is stored, MCP, request flow):
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## The idea: the model never gets the last word
 
 Most "AI advisors" let a language model write a confident answer from whatever it was given.
@@ -27,7 +30,8 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
   a footnote. Between "aging" and the limit it is **degraded**: the answer carries low confidence
   and a mandatory caveat.
 - A manually entered **official warning** (with an explicit validity window) blocks a trip.
-- A **live tropical cyclone** within 400 km blocks a trip (GDACS feed, European Union, CC BY 4.0).
+- A **live tropical cyclone** within 200 km blocks a trip; a farther one is a warning (GDACS feed, European Union, CC BY 4.0).
+- Fuel aboard never decides go or no-go (a full tank is assumed); it is a checklist item before leaving.
 
 ## What is in the box
 
@@ -44,7 +48,7 @@ request ─▶ evidence engine ─▶ wording (template or optional LLM) ─▶ 
 | **Web app** (`web/`) | React + TypeScript PWA, Indonesian and English. Sea map from the pack's land polygons, GPS navigation (bearing and distance to the zone), offline package and trip-event queue, sync when back online. |
 | **Data pack** (`data/packs/id-aceh`) | NetCDF/GeoJSON layers with a manifest recording the source URL and SHA-256 of every file. |
 
-In the app: a seven-day go / postpone outlook, fishing places within reach of the fuel aboard, a trip map with
+In the app: a seven-day go / postpone outlook, fishing places within the boat's reach, a trip map with
 places to avoid, plans with up to five points, guidance to the next point, a gear checklist and questions in
 plain words.
 
